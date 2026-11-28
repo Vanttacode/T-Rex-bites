@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import subprocess
+from pathlib import Path
 
 log = logging.getLogger("trexbites.bedtime")
 
@@ -132,17 +133,34 @@ class TVPower:
         return self._run(["systemctl", "--user", *args], env=env,
                          capture_output=True, text=True, timeout=20)
 
-    def restart_tv(self):
+    def _point_screen(self, screen, link):
+        """The sleep screen shows `link`; restart it when the picture changes."""
+        try:
+            current = os.readlink(link) if link.is_symlink() else None
+        except OSError:
+            current = None
+        if current == str(screen) or not screen.exists():
+            return
+        tmp = link.with_name(link.name + ".tmp")
+        tmp.unlink(missing_ok=True)
+        tmp.symlink_to(screen)
+        os.replace(tmp, link)
+        self._systemctl("try-restart", BEDTIME_UNIT)
+
+    def restart_tv(self, force=False):
         """Restart the player and the on-screen display, only if they are on
         (at bedtime they stay off). Returns True on success."""
-        result = self._systemctl("try-restart", "fs42.service", "fs42-osd.service")
+        # force: start it even if it crashed (the watchdog), not only if running
+        result = self._systemctl("restart" if force else "try-restart", "fs42.service", "fs42-osd.service")
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip() or "no se pudo reiniciar la tele")
         return True
 
-    def apply(self, state):
+    def apply(self, state, screen=None, link=None):
         unit = UNITS[state]
         try:
+            if state == "off" and screen and link:
+                self._point_screen(Path(screen), Path(link))
             if self._systemctl("is-active", "--quiet", unit).returncode != 0:
                 log.info("switching TV to %s", unit)
                 # each unit conflicts with the other, so starting one stops the other

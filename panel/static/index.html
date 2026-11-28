@@ -58,6 +58,23 @@
         <button class="rbtn big" data-remote="volume_down" aria-label="Bajar volumen">VOL －</button>
         <button class="rbtn" data-remote="guide">📺 Guía</button>
         <button class="rbtn" data-remote="mute">🔇 Silencio</button>
+        <button class="rbtn" data-remote="audio">🗣 Idioma</button>
+        <button class="rbtn" data-remote="subtitles">💬 Subtítulos</button>
+      </div>
+      <div class="card" id="extras-card">
+        <h3>⏲ Apagar en…</h3>
+        <div class="btn-row" id="timer-buttons">
+          <button class="btn small ghost" data-timer="30">30 min</button>
+          <button class="btn small ghost" data-timer="60">1 hora</button>
+          <button class="btn small ghost" data-timer="90">1 h 30</button>
+          <button class="btn small ghost" data-timer="0" id="timer-cancel" hidden>Cancelar</button>
+        </div>
+        <p class="muted small" id="timer-line"></p>
+        <h3>💬 Mensaje a la tele</h3>
+        <div class="add-cat">
+          <input type="text" id="msg-text" maxlength="120" placeholder="Ej: ¡A comer! 🍝">
+          <button class="btn small" id="msg-send" type="button">Enviar</button>
+        </div>
       </div>
       <div class="card" id="pin-pad-card" hidden>
         <h2>🔒 Este canal pide PIN</h2>
@@ -68,6 +85,8 @@
       <div class="col">
       <h3 class="section-title">Canales</h3>
       <div class="channel-list" id="channel-buttons"></div>
+      <h3 class="section-title">¿Qué dan ahora?</h3>
+      <div class="card" id="now-next"><p class="muted">…</p></div>
       <a class="btn ghost wide mobile-only" href="/ver">📱 Ver un canal en este aparato</a>
       </div>
       </div>
@@ -153,6 +172,16 @@
 
     <!-- Settings: the TV in general -->
     <section id="tab-settings" class="tab masonry" hidden>
+      <div class="card" id="status-card">
+        <div class="card-head"><h2>🩺 Estado de la tele</h2><button class="btn small ghost" id="st-refresh">Actualizar</button></div>
+        <div id="st-summary"><p class="muted">Revisando…</p></div>
+        <details id="st-details"><summary>Ver el detalle</summary><div id="st-body"></div></details>
+        <div class="btn-row">
+          <button class="btn" id="st-repair">🛠 Reparar</button>
+          <a class="btn ghost" href="/api/diagnostics/report" download>📄 Descargar informe</a>
+        </div>
+        <p class="muted small">"Reparar" vuelve a revisar todos los videos y rearma la programación sin cortar lo que se está viendo. Si algo falla, descarga el informe y mándalo.</p>
+      </div>
       <div class="card" id="wifi-card">
         <div class="card-head">
           <h2>📶 WiFi</h2>
@@ -195,8 +224,29 @@
         <label class="field">Al cambiar de canal
           <select id="tv-transition"></select>
         </label>
+        <label class="field">Pantalla
+          <select id="tv-display"></select>
+        </label>
+        <div class="row2">
+          <label class="field">Volumen al encender <span class="muted" id="tv-vstart-v"></span><input type="range" id="tv-vstart" min="5" max="150" step="5"></label>
+          <label class="field">Volumen máximo <span class="muted" id="tv-vmax-v"></span><input type="range" id="tv-vmax" min="5" max="150" step="5"></label>
+        </div>
+        <label class="field">Límite de tele por día
+          <select id="tv-limit">
+            <option value="0">Sin límite</option><option value="30">30 minutos</option><option value="60">1 hora</option>
+            <option value="90">1 hora y media</option><option value="120">2 horas</option><option value="180">3 horas</option>
+            <option value="240">4 horas</option>
+          </select>
+        </label>
+        <p class="muted small" id="tv-watched"></p>
         <label class="switch"><input type="checkbox" id="tv-convert"> Convertir videos pesados automáticamente <small>(para que no se traben y se vean en el teléfono)</small></label>
         <label class="switch"><input type="checkbox" id="tv-normalize"> Volumen parejo en todos los videos</label>
+        <label class="field">Cuándo convertir
+          <select id="tv-convert-when">
+            <option value="night">De noche o mientras la tele duerme (recomendado)</option>
+            <option value="always">Apenas se suben</option>
+          </select>
+        </label>
         <button class="btn small ghost" id="tv-convert-all">Aplicar a los videos que ya están</button>
         <p class="muted small" id="tv-converting"></p>
         <label class="field">PIN de canales (4 números) <input type="password" inputmode="numeric" maxlength="4" id="tv-pin" placeholder="Sin PIN" autocomplete="off"></label>
@@ -204,6 +254,17 @@
         <button class="btn" id="tv-save">Guardar opciones</button>
         <p class="error" id="tv-msg" role="status"></p>
       </div>
+      <div class="card" id="remote-card">
+        <h2>📱 Control remoto (control.local)</h2>
+        <label class="field">Quién puede usarlo
+          <select id="rc-mode"></select>
+        </label>
+        <label class="field" id="rc-pin-field">PIN para niños (4 a 8 números) <input type="password" inputmode="numeric" maxlength="8" id="rc-pin" autocomplete="off" placeholder="Déjalo vacío para no cambiarlo"></label>
+        <p class="muted small">Con el PIN de niños (o sin PIN) solo se usa el control: canales, volumen y guía. El panel completo y apagar la tele siguen con el PIN de padres.</p>
+        <button class="btn" id="rc-save">Guardar</button>
+        <p class="error" id="rc-msg" role="status"></p>
+      </div>
+
       <div class="card" id="guide-card">
         <h2>🗒 Canal guía</h2>
         <p class="muted small">Un canal con la grilla de lo que pasa cada canal ahora y después, como el cable de los 2000.</p>
@@ -225,6 +286,8 @@
           <label class="btn ghost">Restaurar…<input type="file" id="backup-file" accept=".zip,application/zip" hidden></label>
         </div>
         <p class="error" id="backup-msg" role="status"></p>
+        <label class="switch"><input type="checkbox" id="bk-auto"> Respaldo automático cada semana <small>(se guarda en la tele; quedan los últimos 6)</small></label>
+        <ul class="cat-list" id="bk-list"></ul>
       </div>
       <div class="card">
         <h2>📊 Qué se vio</h2>
@@ -239,6 +302,7 @@
           <button class="btn" id="upd-apply" hidden>Actualizar</button>
         </div>
         <p class="error" id="upd-error" role="alert"></p>
+        <label class="switch"><input type="checkbox" id="upd-auto"> Actualizar sola de noche <small>(a las 4 de la mañana, si hay una versión nueva)</small></label>
       </div>
       <div class="card" id="pin-card">
         <h2>🔒 Cambiar PIN</h2>

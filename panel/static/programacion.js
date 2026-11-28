@@ -20,6 +20,7 @@ const st = {
   selected: null,        // {day, index}
   undo: [], redo: [], clipboard: null, drag: null,
   viewFrom: "auto",
+  templates: {},
 };
 
 // visible part of the day: from the first hour anything is scheduled (or 6:00)
@@ -599,6 +600,14 @@ function wireDialogs() {
     toast("Programación al azar lista. Revísala y guarda.");
   });
 
+  $("open-templates").addEventListener("click", openTemplates);
+  $("tpl-save").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const name = $("tpl-name").value.trim();
+    if (!name) { $("tpl-error").textContent = "Escribe un nombre."; return; }
+    const all = { ...st.templates, [name]: clone(st.week) };
+    if (await saveTemplates(all)) { $("tpl-name").value = ""; toast(`Plantilla "${name}" guardada.`); }
+  });
   $("open-dup").addEventListener("click", () => {
     $("dup-src").textContent = st.channel.long_name;
     $("dup-name").value = `${st.channel.long_name} 2`;
@@ -623,6 +632,44 @@ function wireDialogs() {
       $("dup-error").textContent = err.message;
     }
   });
+}
+
+// ---------- week templates ----------
+
+async function openTemplates() {
+  $("tpl-error").textContent = "";
+  try {
+    st.templates = (await api(`/api/channels/${encodeURIComponent(st.channel.name)}/templates`)).templates;
+  } catch (e) { toast(e.message); return; }
+  drawTemplates();
+  $("dlg-templates").showModal();
+}
+
+function drawTemplates() {
+  const names = Object.keys(st.templates);
+  $("tpl-list").replaceChildren(...(names.length ? names.map((name) => el("li", {},
+    el("b", {}, name),
+    el("button", { type: "button", onclick: () => {
+      if (isDirty() && !confirm("Hay cambios sin guardar. ¿Reemplazarlos con la plantilla?")) return;
+      commit(() => { st.week = clone(st.templates[name]); for (const [d] of DAYS) st.week[d] = st.week[d] || []; st.selected = null; });
+      $("dlg-templates").close();
+      toast(`Plantilla "${name}" aplicada. Revisa y guarda.`);
+    } }, "Usar"),
+    el("button", { type: "button", class: "danger", onclick: async () => {
+      if (!confirm(`¿Borrar la plantilla "${name}"?`)) return;
+      const rest = { ...st.templates };
+      delete rest[name];
+      await saveTemplates(rest);
+    } }, "Borrar"))) : [el("li", { class: "hint" }, "Todavía no hay plantillas.")]));
+}
+
+async function saveTemplates(all) {
+  try {
+    st.templates = (await api(`/api/channels/${encodeURIComponent(st.channel.name)}/templates`, { method: "PUT", json: { templates: all } })).templates;
+    $("tpl-error").textContent = "";
+    drawTemplates();
+    return true;
+  } catch (e) { $("tpl-error").textContent = e.message; return false; }
 }
 
 // ---------- keyboard ----------

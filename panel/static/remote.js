@@ -6,6 +6,9 @@ let channels = [];
 let pin = "";
 let power = null;
 let playing = null;
+let role = null;        // "parent" | "kids" | "open"
+let previous = null;    // the channel before the current one
+let typed = "";
 
 async function api(path, options = {}) {
   const opts = { credentials: "same-origin", ...options };
@@ -68,7 +71,8 @@ function press(k) {
 
 async function login() {
   try {
-    await api("/api/login", { json: { pin } });
+    const r = await api("/api/remote-login", { json: { pin } });
+    role = r.role;
     start();
   } catch (e) {
     $("login-error").textContent = e.message;
@@ -111,7 +115,14 @@ async function refresh() {
     $("pinpad").hidden = !(s.online && tvOn && p.awaiting_pin);
     const ch = channels.find((c) => c.number === p.channel_number);
     const now = tvOn && s.online ? p.channel_number : null;
-    if (now !== playing) { playing = now; drawChannels(); }
+    if (now !== playing) {
+      if (playing !== null && now !== null) previous = playing;
+      playing = now;
+      drawChannels();
+    }
+    const t = power.timer;
+    $("timer-cancel").hidden = !t;
+    $("timer-line").textContent = t ? `⏲ La tele se apaga a las ${t.slice(11, 16)}.` : "";
     if (!tvOn) {
       $("now-logo").hidden = true;
       $("now-ch").textContent = power.state === "setup" ? "📶 Falta configurar el WiFi" : "😴 La tele está durmiendo";
@@ -132,6 +143,58 @@ async function refresh() {
   }
 }
 
+async function loadNowNext() {
+  try {
+    const r = await api("/api/now-next");
+    $("nownext").replaceChildren(...r.channels.map((c) => el("div", { class: "nn" },
+      el("span", { class: "n" }, String(c.number)),
+      el("span", { class: "t" }, el("b", {}, c.long_name),
+        el("span", {}, c.now ? `Ahora: ${c.now.title}` : "Fuera del aire"),
+        el("small", {}, c.next ? `${c.next.start} · ${c.next.title}` : "")))));
+  } catch (_) { /* optional */ }
+}
+
+function pressNumber(k) {
+  buzz();
+  if (k === "⌫") typed = typed.slice(0, -1);
+  else if (k === "OK") { goTyped(); return; }
+  else if (typed.length < 2) typed += k;
+  $("typed").textContent = typed || "–";
+  clearTimeout(pressNumber.t);
+  // like a real remote: a moment after the last digit, it changes
+  if (typed) pressNumber.t = setTimeout(goTyped, 1600);
+}
+
+function goTyped() {
+  clearTimeout(pressNumber.t);
+  const n = Number(typed);
+  typed = "";
+  $("typed").textContent = "–";
+  if (!n) return;
+  if (!channels.some((c) => c.number === n)) { toast(`No hay canal ${n}`); return; }
+  send("channel", n);
+}
+
+async function setTimer(minutes) {
+  buzz();
+  try {
+    const r = await api("/api/sleep-timer", { json: { minutes } });
+    power = r.power;
+    toast(minutes ? `⏲ La tele se apaga en ${minutes} minutos` : "Temporizador cancelado");
+    refresh();
+  } catch (e) { toast(e.message); }
+}
+
+async function sendMessage() {
+  const text = $("msg").value.trim();
+  if (!text) return;
+  try {
+    await api("/api/message", { json: { text } });
+    $("msg").value = "";
+    toast("💬 Mensaje enviado");
+  } catch (e) { toast(e.message); }
+}
+
 async function togglePower() {
   if (!power) return;
   const on = power.state === "on";
@@ -148,13 +211,19 @@ async function togglePower() {
 async function start() {
   $("login").hidden = true;
   $("remote").hidden = false;
+  // power, timer and messages are for parents
+  $("power").hidden = role !== "parent";
+  $("parents").hidden = role !== "parent";
   try {
     channels = (await api("/api/remote-channels")).channels;
   } catch (e) { toast(e.message); }
   drawChannels();
   refresh();
+  loadNowNext();
   clearInterval(start.timer);
   start.timer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+  clearInterval(start.nn);
+  start.nn = setInterval(() => { if (!document.hidden) loadNowNext(); }, 60000);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -164,9 +233,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     .map((k) => el("button", { type: "button", onclick: () => k && digit(k === "⌫" ? "clear" : k) }, k)));
   document.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => send(b.dataset.a)));
   $("power").addEventListener("click", togglePower);
+  $("num-keys").replaceChildren(...["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"]
+    .map((k) => el("button", { type: "button", onclick: () => pressNumber(k) }, k)));
+  $("numbers-toggle").addEventListener("click", () => { $("numbers").hidden = !$("numbers").hidden; });
+  $("prev").addEventListener("click", () => {
+    if (previous === null) { toast("Todavía no cambiaste de canal"); return; }
+    send("channel", previous);
+  });
+  document.querySelectorAll("[data-timer]").forEach((b) => b.addEventListener("click", () => setTimer(Number(b.dataset.timer))));
+  $("msg-send").addEventListener("click", sendMessage);
+  $("msg").addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("remote").hidden) refresh(); });
   try {
-    const s = await api("/api/session");
-    if (s.logged_in) start(); else showLogin();
+    const s = await api("/api/remote-session");
+    role = s.role;
+    $("login-hint").textContent = s.mode === "kids" ? "Ingresa tu PIN" : "Ingresa el PIN de padres";
+    if (role) start(); else showLogin();
   } catch (_) { showLogin(); }
 });

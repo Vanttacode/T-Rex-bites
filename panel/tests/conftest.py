@@ -61,16 +61,21 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("TREXBITES_CONVERT", "none")
     monkeypatch.setenv("TREXBITES_MEDIA_DIR", str(tmp_path / "srv"))
     monkeypatch.setenv("TREXBITES_LOGO_IMAGE", str(tmp_path / "media" / "logo.png"))
+    monkeypatch.setenv("TREXBITES_REFRESH", str(tmp_path / "no-refresh.py"))
     (tmp_path / "VERSION").write_text("0.2.0-beta")
     monkeypatch.setenv("TREXBITES_VERSION_FILE", str(tmp_path / "VERSION"))
     monkeypatch.setenv("TREXBITES_UPDATE_STATE", str(tmp_path / "state" / "update.json"))
     monkeypatch.setenv("TREXBITES_FS42_URL", "http://127.0.0.1:9")
 
+    # settings are read when the modules load: reload them all with this test's folders
+    from trexbites_panel import core, routes_channels, routes_library, routes_settings, routes_tv, routes_watch
+    for module in (core, routes_library, routes_channels, routes_settings, routes_tv, routes_watch):
+        importlib.reload(module)
     from trexbites_panel import app as app_module
     app_module = importlib.reload(app_module)
     fs42_client = app_module.app.state.fs42
     rebuilds, restarts = [], []
-    fs42_client.schedule_rebuild = lambda name, restart=False: rebuilds.append((name, restart))
+    fs42_client.schedule_rebuild = lambda name, restart=False, delay=None: rebuilds.append((name, restart))
     fs42_client.schedule_restart = lambda: restarts.append(True)
     stations = FakeFS42Stations(fs42 / "confs")
     fs42_client.create_station = stations.create_station

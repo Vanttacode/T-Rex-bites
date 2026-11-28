@@ -67,6 +67,8 @@ WHEN_MONTHS = {
     "September": "Septiembre", "October": "Octubre", "November": "Noviembre", "December": "Diciembre",
 }
 
+# T-Rex Bites' own "end of broadcast" video (made by the installer)
+TREX_SIGNOFF = "/opt/trexbites/media/fin_transmision.mp4"
 # runtime files that FieldStation42's installer puts in place
 RUNTIME_MEDIA = {
     "sign_off_video": "runtime/signoff.mp4",
@@ -420,6 +422,7 @@ def _write_week(conf, week, valid_tags):
         conf[day] = dict(sorted(slots.items(), key=lambda kv: int(kv[0])))
     used = schedule_tags(conf)
     conf["fallback_tag"] = used[0].split("/")[0] if used else conf.get("fallback_tag")
+    apply_specials(conf)
 
 
 def set_blocks(conf, week, valid_tags):
@@ -433,6 +436,81 @@ def set_blocks(conf, week, valid_tags):
     conf = copy.deepcopy(conf)
     _write_week(conf, week, set(valid_tags))
     return conf
+
+
+# ---------- special days and week templates ----------
+MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+               "October", "November", "December")
+MAX_SPECIALS = 30
+MAX_TEMPLATES = 8
+
+
+def _month_day(value):
+    """"12-24" -> "December 24" (FieldStation42's date format)."""
+    try:
+        month, day = (int(x) for x in str(value).split("-"))
+        dt_ok = 1 <= month <= 12 and 1 <= day <= 31
+    except (TypeError, ValueError):
+        dt_ok = False
+    if not dt_ok:
+        raise ChannelError("Las fechas van como mes-día, por ejemplo 12-24.")
+    return f"{MONTH_NAMES[month - 1]} {day}"
+
+
+def specials(conf):
+    return list((conf.get("trexbites") or {}).get("specials") or [])
+
+
+def apply_specials(conf):
+    """Each special day plays the schedule of the weekday chosen for it
+    (FieldStation42 week_overrides, keyed "December 24 - December 26")."""
+    overrides = {}
+    for item in specials(conf):
+        key = f"{_month_day(item['from'])} - {_month_day(item['to'])}"
+        like = conf.get(item["like"]) or {}
+        overrides[key] = {day: copy.deepcopy(like) for day in DAYS}
+    if overrides:
+        conf["week_overrides"] = overrides
+    else:
+        conf.pop("week_overrides", None)
+
+
+def set_specials(conf, items):
+    """items: [{"label", "from": "12-24", "to": "12-26", "like": "sunday"}]"""
+    if kind(conf) != "schedule":
+        raise ChannelError("Los días especiales son para canales con horario.")
+    if not isinstance(items, list) or len(items) > MAX_SPECIALS:
+        raise ChannelError("Lista de días especiales inválida.")
+    clean = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise ChannelError("Día especial inválido.")
+        label = clean_label(item.get("label"), "El nombre del día especial")
+        start, end = str(item.get("from", "")), str(item.get("to") or item.get("from", ""))
+        _month_day(start), _month_day(end)
+        if item.get("like") not in DAYS:
+            raise ChannelError("Elige qué programación usa ese día.")
+        clean.append({"label": label, "from": start, "to": end, "like": item["like"]})
+    conf.setdefault("trexbites", {})["specials"] = clean
+    apply_specials(conf)
+
+
+def templates(conf):
+    return dict((conf.get("trexbites") or {}).get("templates") or {})
+
+
+def set_templates(conf, items, valid_tags):
+    """items: {"Semana de colegio": {day: [block]}, ...}; each week is checked like a real one."""
+    if kind(conf) != "schedule":
+        raise ChannelError("Las plantillas son para canales con horario.")
+    if not isinstance(items, dict) or len(items) > MAX_TEMPLATES:
+        raise ChannelError(f"Puede haber hasta {MAX_TEMPLATES} plantillas.")
+    clean = {}
+    for name, week in items.items():
+        label = clean_label(name, "El nombre de la plantilla")
+        set_blocks(conf, week, valid_tags)  # raises if a block is invalid
+        clean[label] = {d: list(week.get(d) or []) for d in DAYS}
+    conf.setdefault("trexbites", {})["templates"] = clean
 
 
 # ---------- all-day channels ----------
@@ -479,6 +557,8 @@ def channel_summaries(confs_dir, fs42_dir):
             "pautas": pautas,
             "logo": logo_settings(conf, fs42_dir),
             "parental": bool(conf.get("parental_controls")),
+            "specials": specials(conf) if k == "schedule" else [],
+            "templates": sorted(templates(conf)) if k == "schedule" else [],
             "tags": schedule_tags(conf),
             "folders": [{"tag": tag, "label": folder_label(tag, pautas), "path": str(path)}
                         for tag, path in station_folders(conf, fs42_dir)],
@@ -564,6 +644,7 @@ def new_station_conf(stations, long_name, number, kind_, tags, valid_tags, mode=
         "break_strategy": "end",
         "break_duration": 120,
         **RUNTIME_MEDIA,
+        **({"sign_off_video": TREX_SIGNOFF} if Path(TREX_SIGNOFF).is_file() else {}),
         "trexbites": {"kind": kind_, "folder": unique_channel_folder(name, stations, fs42_dir)},
     }
     conf["bump_dir"] = f"{channel_dir(conf)}/{BUMP_DIR}"

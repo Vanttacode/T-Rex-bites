@@ -62,8 +62,20 @@
 - [x] Subir arrastrando a la carpeta abierta; categorías y programas se crean ahí mismo.
 - [x] Nuevo canal paso a paso.
 
+## ✅ Versión 1.0
+
+- [x] Actualizar canales sin cortar lo que está en el aire, agrupando cambios y respetando el orden de capítulos.
+- [x] Vigilante del motor, Estado de la tele, Reparar y Descargar informe.
+- [x] HDMI automático (imagen y sonido), volumen al encender y máximo.
+- [x] Temporizador para apagar, límite diario, mensaje a la tele, idioma y subtítulos.
+- [x] Control con canal anterior, números, "¿Qué dan ahora?" y PIN de niños.
+- [x] Subidas que se reanudan, ordenar capítulos, renombrar y borrar repetidos.
+- [x] Días especiales y plantillas de semana.
+- [x] Conversión de noche, respaldo semanal y actualizaciones automáticas.
+- [x] Actualizaciones que vuelven solas a la versión anterior si fallan.
+- [x] Pruebas automáticas con el motor real y con navegador en cada versión.
+
 ## 🔜 Después
 
 - [ ] Imagen para Raspberry Pi.
 - [ ] Versión programa (Linux y Windows), sin instalar un sistema.
-- [ ] Programación por fecha (feriados, cumpleaños).

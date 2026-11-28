@@ -1,0 +1,15 @@
+# Screens and sound: picture and sound to the TV when it is plugged in by HDMI,
+# volume at or below the maximum chosen in the panel (/var/lib/trexbites/tv.env).
+[Unit]
+Description=T-Rex Bites - pantalla (HDMI) y sonido
+After=graphical-session.target
+PartOf=trexbites-x11.target
+
+[Service]
+Type=simple
+ExecStart=/opt/trexbites/bin/trexbites-tvhelper
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=trexbites-x11.target

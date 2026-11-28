@@ -99,3 +99,36 @@ def resolve_media(fs42_dir, media_path, allowed_roots):
         if path == root or root in path.parents:
             return path if path.is_file() else None
     return None
+
+
+def now_next(fs42_dir, network_name, now=None):
+    """{"now": {"title", "start", "end"} | None, "next": {...} | None} from the schedule."""
+    now = now or dt.datetime.now()
+    path = db_path(fs42_dir)
+    empty = {"now": None, "next": None}
+    if not path.is_file():
+        return empty
+    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+        try:
+            rows = con.execute(
+                "SELECT start_time, end_time, title FROM liquid_blocks WHERE station = ? AND end_time > ? "
+                "ORDER BY start_time LIMIT 2", (network_name, stamp)).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return empty
+    items = []
+    for start, end, title in rows:
+        s, e = _parse(start), _parse(end)
+        if s and e:
+            items.append({"title": title, "start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"),
+                          "on_air": s <= now})
+    result = dict(empty)
+    if items and items[0]["on_air"]:
+        result["now"] = items[0]
+        result["next"] = items[1] if len(items) > 1 else None
+    elif items:
+        result["next"] = items[0]
+    return result

@@ -22,6 +22,7 @@
       <span class="sep"></span>
       <button id="open-copy" title="Copiar la programación de un día a otros">📋 Copiar día</button>
       <button id="open-random" title="Generar una programación al azar">🎲 Al azar</button>
+      <button id="open-templates" title="Guardar esta semana o usar una guardada">📑 Plantillas</button>
       <button id="open-dup" title="Crear otro canal igual a este">⧉ Duplicar canal</button>
       <span class="sep"></span>
       <span id="save-state" class="save-state"></span>
@@ -203,6 +204,17 @@
       <p class="hint small">Pasa los mismos videos de la biblioteca y copia sus comerciales, cortinillas y videos fijos.</p>
       <p class="error" id="dup-error"></p>
       <menu><button value="cancel">Cancelar</button><button id="dup-go" class="primary" value="ok">Crear canal</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-templates">
+    <form method="dialog" class="dlg">
+      <h2>📑 Plantillas de semana</h2>
+      <p class="hint">Guarda semanas completas (ej: "Semana de colegio", "Vacaciones") y cámbialas con un clic.</p>
+      <ul class="tpl-list" id="tpl-list"></ul>
+      <label>Guardar la semana que estás viendo como <input type="text" id="tpl-name" maxlength="30" placeholder="Ej: Vacaciones"></label>
+      <p class="error" id="tpl-error"></p>
+      <menu><button value="cancel">Cerrar</button><button id="tpl-save" class="primary" value="ok">Guardar plantilla</button></menu>
     </form>
   </dialog>
 

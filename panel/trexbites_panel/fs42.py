@@ -17,11 +17,17 @@ REMOTE_ACTIONS = {
     "volume_up": ("POST", "/player/volume/up"),
     "volume_down": ("POST", "/player/volume/down"),
     "mute": ("POST", "/player/volume/mute"),
+    # videos with several languages or subtitles
+    "audio": ("POST", "/player/mpv/cycle-audio"),
+    "subtitles": ("POST", "/player/mpv/cycle-subtitles"),
 }
 
 TASK_TIMEOUT = 60 * 60
 POLL_SECONDS = 3
 REBUILD_DELAY = 5
+# group changes: refresh once nothing changed for BATCH_DELAY seconds
+BATCH_DELAY = 20
+BATCH_MAX_WAIT = 120
 
 
 class FS42Error(Exception):
@@ -34,8 +40,12 @@ class FS42Client:
         self.base_url = base_url.rstrip("/")
         self.fs42_dir = Path(fs42_dir)
         self.rebuilds = {}
-        self._pending = {}
         self._dirty = set()
+        self._batch_task = None
+        self._batch_wait = BATCH_DELAY
+        self._last_change = 0.0
+        # command that refreshes channels without cutting the air (None: use the API)
+        self.refresh_cmd = None
         self._restart_wanted = False
         self._restart_task = None
         # optional: restart the TV services without going through FieldStation42
@@ -128,36 +138,81 @@ class FS42Client:
             self.rebuilds[network_name] = {"status": "error", "detail": str(e)}
 
     def _busy(self):
-        """True while a rebuild other than the calling one is still waiting or running."""
+        """True while a batch of refreshes is waiting or running."""
         try:
             current = asyncio.current_task()
         except RuntimeError:
             current = None
-        return any(not task.done() and task is not current for task in self._pending.values())
+        task = self._batch_task
+        return bool(task and not task.done() and task is not current)
 
-    def schedule_rebuild(self, network_name, restart=False):
-        """Rebuild a channel shortly. Changes that arrive while a rebuild is
-        already waiting or running are picked up by one more pass afterwards.
+    async def refresh_channels(self, names):
+        """Rescan videos and rebuild the schedule after the program on the air,
+        for several channels in one go (see system/trexbites-refresh.py)."""
+        for name in names:
+            self.rebuilds[name] = {"status": "running", "detail": ""}
+        if not self.refresh_cmd:
+            for name in names:  # development: FieldStation42's own (cutting) rebuild
+                await self.rebuild_channel(name)
+            return
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *self.refresh_cmd, *names, cwd=str(self.fs42_dir),
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+            out, err = await asyncio.wait_for(proc.communicate(), timeout=TASK_TIMEOUT)
+        except (OSError, asyncio.TimeoutError) as e:
+            for name in names:
+                self.rebuilds[name] = {"status": "error", "detail": f"No se pudo actualizar: {e}"}
+            return
+        reported = set()
+        for line in out.decode(errors="replace").splitlines():
+            try:
+                item = json.loads(line)
+            except ValueError:
+                continue
+            name = item.get("name")
+            reported.add(name)
+            self.rebuilds[name] = ({"status": "done", "detail": ""} if item.get("ok")
+                                   else {"status": "error", "detail": item.get("error") or "Error"})
+        for name in names:
+            if name not in reported:
+                tail = err.decode(errors="replace").strip().splitlines()[-3:]
+                self.rebuilds[name] = {"status": "error", "detail": " ".join(tail) or "Error desconocido"}
+        for name in names:
+            if self.rebuilds[name]["status"] == "error":
+                log.warning("refresh of %s failed: %s", name, self.rebuilds[name]["detail"])
 
-        restart=True also restarts the player once every rebuild is done: the
-        player only learns about new, deleted or renumbered channels on start."""
+    def schedule_rebuild(self, network_name, restart=False, delay=None):
+        """Refresh a channel soon. Changes are grouped: the refresh runs once
+        nothing changed for a little while (uploading 20 videos = 1 refresh).
+
+        restart=True also restarts the player afterwards: it only learns about
+        new, deleted or renumbered channels when it starts."""
         if restart:
             self._restart_wanted = True
-        if network_name in self._pending and not self._pending[network_name].done():
-            self._dirty.add(network_name)
-            return
+        self._dirty.add(network_name)
         self.rebuilds[network_name] = {"status": "waiting", "detail": ""}
+        self._last_change = asyncio.get_running_loop().time()
+        wait = BATCH_DELAY if delay is None else delay
+        self._batch_wait = min(self._batch_wait, wait) if self._batch_task and not self._batch_task.done() else wait
+        if self._batch_task and not self._batch_task.done():
+            return
 
-        async def delayed():
-            while True:
-                await asyncio.sleep(REBUILD_DELAY)
-                self._dirty.discard(network_name)
-                await self.rebuild_channel(network_name)
-                if network_name not in self._dirty:
-                    break
+        async def batch():
+            loop = asyncio.get_running_loop()
+            first = loop.time()
+            while self._dirty:
+                # wait for a quiet moment, but never more than BATCH_MAX_WAIT
+                while (loop.time() - self._last_change < self._batch_wait
+                       and loop.time() - first < BATCH_MAX_WAIT):
+                    await asyncio.sleep(1)
+                names = sorted(self._dirty)
+                self._dirty.clear()
+                await self.refresh_channels(names)
+                first = loop.time()
             self._maybe_restart()
 
-        self._pending[network_name] = asyncio.get_running_loop().create_task(delayed())
+        self._batch_task = asyncio.get_running_loop().create_task(batch())
 
     def schedule_restart(self):
         self._restart_wanted = True

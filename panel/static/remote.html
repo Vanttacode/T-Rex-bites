@@ -18,7 +18,7 @@
   <section id="login" class="login" hidden>
     <img src="/static/icon.svg" alt="" class="login-logo">
     <h1>Control de la tele</h1>
-    <p class="muted">Ingresa el PIN de padres</p>
+    <p class="muted" id="login-hint">Ingresa el PIN</p>
     <div class="dots" id="dots"></div>
     <div class="keypad" id="login-keys"></div>
     <p class="error" id="login-error" role="alert"></p>
@@ -47,10 +47,35 @@
       <button class="key vol down" data-a="volume_down" aria-label="Bajar volumen">VOL<b>－</b></button>
       <button class="key flat" data-a="mute">🔇 Silencio</button>
       <button class="key flat" data-a="guide">📺 Guía</button>
+      <button class="key flat" id="prev">↩ Canal anterior</button>
+      <button class="key flat" id="numbers-toggle">🔢 Números</button>
+      <button class="key flat" data-a="audio">🗣 Idioma</button>
+      <button class="key flat" data-a="subtitles">💬 Subtítulos</button>
+    </div>
+    <div class="numbers" id="numbers" hidden>
+      <div class="typed" id="typed">–</div>
+      <div class="keypad small" id="num-keys"></div>
+    </div>
+
+    <div class="parents" id="parents" hidden>
+      <h2>Solo para adultos</h2>
+      <div class="row">
+        <button class="key flat" data-timer="30">⏲ 30 min</button>
+        <button class="key flat" data-timer="60">⏲ 1 hora</button>
+        <button class="key flat" data-timer="0" id="timer-cancel" hidden>Cancelar ⏲</button>
+      </div>
+      <p class="muted small" id="timer-line"></p>
+      <div class="msg-row">
+        <input type="text" id="msg" maxlength="120" placeholder="💬 Mensaje a la tele: ¡A comer! 🍝">
+        <button class="key flat" id="msg-send">Enviar</button>
+      </div>
     </div>
 
     <h2>Canales</h2>
     <div class="channels" id="channels"></div>
+
+    <h2>¿Qué dan ahora?</h2>
+    <div class="nownext" id="nownext"></div>
 
     <footer>
       <p>Para subir videos y armar la programación, abre en el computador<br><b>http://trexbites.local</b></p>

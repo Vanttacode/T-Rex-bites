@@ -262,7 +262,37 @@ if [ ! -f "$IDENT" ]; then
         -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest \
         "$IDENT"
 fi
-chmod 644 "$PLACEHOLDER" "$MEDIA_ASSETS/a_dormir.png" "$MEDIA_ASSETS/configurar_wifi.png" "$IDENT"
+if [ ! -f "$MEDIA_ASSETS/se_acabo.png" ]; then
+    # daily limit reached (Ajustes → Opciones de la tele → Límite diario)
+    ffmpeg -hide_banner -loglevel error -y \
+        -f lavfi -i "color=c=0x12142b:size=1280x720" -frames:v 1 \
+        -vf "drawtext=fontfile=$FONT:text='¡Se acabó la tele por hoy!':fontsize=88:fontcolor=0xff8a1f:borderw=6:x=(w-tw)/2:y=h/2-110,drawtext=fontfile=$FONT:text='Mañana hay más T-Rex TV':fontsize=48:fontcolor=white:x=(w-tw)/2:y=h/2+50" \
+        "$MEDIA_ASSETS/se_acabo.png"
+fi
+SIGNOFF=$MEDIA_ASSETS/fin_transmision.mp4
+if [ ! -f "$SIGNOFF" ]; then
+    # T-Rex Bites' own "end of broadcast": logo, a goodnight and the test tone
+    ffmpeg -hide_banner -loglevel error -y \
+        -f lavfi -i "color=c=0x12142b:size=1280x720:rate=25" \
+        -f lavfi -i "sine=frequency=1000:sample_rate=48000" \
+        -t 30 \
+        -vf "drawtext=fontfile=$FONT:text='T-REX TV':fontsize=150:fontcolor=0xff8a1f:borderw=8:x=(w-tw)/2:y=h/2-200,drawtext=fontfile=$FONT:text='Fin de la transmisión':fontsize=64:fontcolor=white:x=(w-tw)/2:y=h/2,drawtext=fontfile=$FONT:text='¡Buenas noches! Volvemos mañana':fontsize=44:fontcolor=0xa9abc9:x=(w-tw)/2:y=h/2+100" \
+        -af "volume=0.03" \
+        -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest \
+        "$SIGNOFF"
+fi
+chmod 644 "$PLACEHOLDER" "$MEDIA_ASSETS/a_dormir.png" "$MEDIA_ASSETS/configurar_wifi.png" "$IDENT" \
+    "$MEDIA_ASSETS/se_acabo.png" "$SIGNOFF"
+trex_py trexbites_panel.migrate --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --signoff "$SIGNOFF"
+chown -R "$TV_USER:$TV_USER" "$FS42_DIR/confs"
+# what the sleep screen shows: the panel points it at a_dormir.png or se_acabo.png
+if [ ! -e "$STATE_DIR/pantalla.png" ]; then
+    as_tv ln -sfn "$MEDIA_ASSETS/a_dormir.png" "$STATE_DIR/pantalla.png"
+fi
+# screens and sound settings, read by the TV helper (the panel rewrites it)
+if [ ! -f "$STATE_DIR/tv.env" ]; then
+    printf 'TREX_DISPLAY=auto\nTREX_VOLUME_START=50\nTREX_VOLUME_MAX=100\n' | as_tv tee "$STATE_DIR/tv.env" >/dev/null
+fi
 
 # FieldStation42 needs at least one video per category: empty folders get the sample clip
 while IFS= read -r folder; do
@@ -307,6 +337,8 @@ install -m 644 "$SRC_DIR/VERSION" "$PREFIX/VERSION" 2>/dev/null || echo "0.0.0" 
 install -d "$PREFIX/bin"
 install -m 755 "$SRC_DIR/system/trexbites-update.sh" "$PREFIX/bin/trexbites-update"
 install -m 755 "$SRC_DIR/system/trexbites-alias.sh" "$PREFIX/bin/trexbites-alias"
+install -m 755 "$SRC_DIR/system/trexbites-tvhelper.sh" "$PREFIX/bin/trexbites-tvhelper"
+install -m 755 "$SRC_DIR/system/trexbites-refresh.py" "$PREFIX/bin/trexbites-refresh.py"
 install -m 644 "$SRC_DIR/upstream/trexbites.conf" "$PREFIX/trexbites.conf"
 
 # ---------------------------------------------------------------------------
@@ -332,6 +364,9 @@ chown -h "$TV_USER:$TV_USER" "$TV_HOME/.config/systemd/user/fs42.service.wants/f
 install -d -o "$TV_USER" -g "$TV_USER" "$TV_HOME/.config/systemd/user/trexbites-x11.target.wants"
 ln -sfn ../fs42.service "$TV_HOME/.config/systemd/user/trexbites-x11.target.wants/fs42.service"
 chown -h "$TV_USER:$TV_USER" "$TV_HOME/.config/systemd/user/trexbites-x11.target.wants/fs42.service"
+# picture and sound to the TV when it is plugged in by HDMI; volume limit
+ln -sfn ../trexbites-tvhelper.service "$TV_HOME/.config/systemd/user/trexbites-x11.target.wants/trexbites-tvhelper.service"
+chown -h "$TV_USER:$TV_USER" "$TV_HOME/.config/systemd/user/trexbites-x11.target.wants/trexbites-tvhelper.service"
 
 # keep the tv user's services manager running even before the screen session
 # starts, so the panel can always switch between the TV and "¡A dormir!"
@@ -438,5 +473,8 @@ if [ "$LIVE_SYSTEMD" = 1 ]; then
     systemctl --user --machine="$TV_USER@" daemon-reload 2>/dev/null || true
     if systemctl --user --machine="$TV_USER@" is-active --quiet fs42.service 2>/dev/null; then
         systemctl --user --machine="$TV_USER@" restart fs42.service || true
+    fi
+    if systemctl --user --machine="$TV_USER@" is-active --quiet trexbites-x11.target 2>/dev/null; then
+        systemctl --user --machine="$TV_USER@" restart trexbites-tvhelper.service || true
     fi
 fi

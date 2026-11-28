@@ -293,11 +293,30 @@ def sync_names(confs_dir):
     return changed
 
 
+def use_signoff(confs_dir, signoff):
+    """Channels still on FieldStation42's sign-off video get T-Rex Bites' own."""
+    if not Path(signoff).is_file():
+        return 0
+    changed = 0
+    for path, conf in channels._station_files(Path(confs_dir)):
+        if channels.is_channel(conf) and conf.get("sign_off_video") in (None, "runtime/signoff.mp4"):
+            conf["sign_off_video"] = str(signoff)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"station_conf": conf}, indent=2, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, path)
+            changed += 1
+    return changed
+
+
 def main():
     parser = argparse.ArgumentParser(description="Move T-Rex Bites channels into the shared library")
     parser.add_argument("--confs", required=True)
     parser.add_argument("--fs42", required=True)
+    parser.add_argument("--signoff", help="T-Rex Bites' sign-off video, for channels still on FieldStation42's")
     args = parser.parse_args()
+    if args.signoff:
+        use_signoff(args.confs, args.signoff)
+        return
     migrate(args.confs, args.fs42)
     sync_names(args.confs)
 

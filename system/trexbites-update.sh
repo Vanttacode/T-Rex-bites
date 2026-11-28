@@ -99,23 +99,69 @@ tar -xzf "$WORK/bundle.tar.gz" -C "$WORK/new"
 [ -x "$WORK/new/system/install-trexbites.sh" ] || { state error "Paquete de actualización inválido." "$TAG"; exit 1; }
 
 state running "Instalando $TAG (la tele puede reiniciarse un momento)…" "$TAG"
-BACKUP=$WORK/backup
+FS42_DIR=$PREFIX/fieldstation42
+LIBRARY_INDEX=/srv/trexbites/catalog/biblioteca/.trexbites.json
+# what goes back if the new version doesn't work: program files and settings
+# (videos are never touched by an update)
+BACKUP=$STATE_DIR/antes-de-actualizar
+rm -rf "$BACKUP"
 mkdir -p "$BACKUP"
 cp -a "$PREFIX/panel" "$BACKUP/panel"
+[ -d "$PREFIX/bin" ] && cp -a "$PREFIX/bin" "$BACKUP/bin"
+cp -a "$PREFIX/VERSION" "$BACKUP/VERSION" 2>/dev/null || true
 [ -d "$INSTALLER_DIR" ] && cp -a "$INSTALLER_DIR" "$BACKUP/installer"
+[ -d "$FS42_DIR/confs" ] && cp -a "$FS42_DIR/confs" "$BACKUP/confs"
+[ -f "$LIBRARY_INDEX" ] && cp -a "$LIBRARY_INDEX" "$BACKUP/biblioteca.json"
+cp -a /home/tv/.config/systemd/user "$BACKUP/user-units" 2>/dev/null || true
+
+restore() {
+    echo "!!! $1: vuelvo a la versión anterior"
+    rm -rf "$PREFIX/panel" "$INSTALLER_DIR"
+    cp -a "$BACKUP/panel" "$PREFIX/panel"
+    [ -d "$BACKUP/bin" ] && rm -rf "${PREFIX:?}/bin" && cp -a "$BACKUP/bin" "$PREFIX/bin"
+    [ -f "$BACKUP/VERSION" ] && cp -a "$BACKUP/VERSION" "$PREFIX/VERSION"
+    [ -d "$BACKUP/installer" ] && cp -a "$BACKUP/installer" "$INSTALLER_DIR"
+    if [ -d "$BACKUP/confs" ]; then
+        rm -rf "$FS42_DIR/confs" && cp -a "$BACKUP/confs" "$FS42_DIR/confs"
+    fi
+    [ -f "$BACKUP/biblioteca.json" ] && cp -a "$BACKUP/biblioteca.json" "$LIBRARY_INDEX"
+    if [ -d "$BACKUP/user-units" ]; then
+        rm -rf /home/tv/.config/systemd/user && cp -a "$BACKUP/user-units" /home/tv/.config/systemd/user
+    fi
+    systemctl restart trexbites-panel.service || true
+    systemctl --user --machine=tv@ daemon-reload 2>/dev/null || true
+    systemctl --user --machine=tv@ restart fs42.service 2>/dev/null || true
+    CURRENT=$(tr -d '[:space:]' < "$PREFIX/VERSION" 2>/dev/null || echo "$CURRENT")
+    state error "$1. Se volvió a la versión anterior. Detalle en $LOG" "$TAG"
+    exit 1
+}
+
+# the new version must answer: the panel, and the TV player if it was running
+healthy() {
+    local player_was_on=$1 _
+    for _ in $(seq 1 40); do
+        sleep 3
+        curl -fsS -m 3 -o /dev/null http://127.0.0.1/api/session || continue
+        if [ "$player_was_on" = 1 ]; then
+            systemctl --user --machine=tv@ is-active --quiet fs42.service 2>/dev/null || continue
+        fi
+        return 0
+    done
+    return 1
+}
+
+player_was_on=0
+systemctl --user --machine=tv@ is-active --quiet fs42.service 2>/dev/null && player_was_on=1
 
 rm -rf "$INSTALLER_DIR"
 cp -a "$WORK/new" "$INSTALLER_DIR"
-if "$INSTALLER_DIR/system/install-trexbites.sh"; then
-    CURRENT=$(tr -d '[:space:]' < "$PREFIX/VERSION")
-    state "done" "Actualizada a $TAG." "$TAG"
-    echo "=== Listo: $TAG ==="
-else
-    echo "!!! Falló la instalación: vuelvo a la versión anterior"
-    rm -rf "$PREFIX/panel" "$INSTALLER_DIR"
-    cp -a "$BACKUP/panel" "$PREFIX/panel"
-    [ -d "$BACKUP/installer" ] && cp -a "$BACKUP/installer" "$INSTALLER_DIR"
-    systemctl restart trexbites-panel.service || true
-    state error "La actualización falló y se volvió a la versión anterior. Detalle en $LOG" "$TAG"
-    exit 1
+if ! "$INSTALLER_DIR/system/install-trexbites.sh"; then
+    restore "Falló la instalación"
 fi
+state running "Revisando que la tele funcione con $TAG…" "$TAG"
+if ! healthy "$player_was_on"; then
+    restore "La versión nueva no arrancó bien"
+fi
+CURRENT=$(tr -d '[:space:]' < "$PREFIX/VERSION")
+state "done" "Actualizada a $TAG." "$TAG"
+echo "=== Listo: $TAG ==="

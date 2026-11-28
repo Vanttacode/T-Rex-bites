@@ -1,4 +1,4 @@
 [Unit]
 Description=T-Rex Bites - sesión de pantalla
 BindsTo=graphical-session.target
-Wants=fs42.service
+Wants=fs42.service trexbites-tvhelper.service

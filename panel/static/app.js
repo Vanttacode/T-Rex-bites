@@ -158,6 +158,8 @@ async function refreshStatus() {
       );
     }
     $("pin-pad-card").hidden = !(s.online && !notTv && p.awaiting_pin);
+    showTimer(s.power);
+    if (currentTab === "remote") loadNowNext();
     const working = Object.entries(s.rebuilds || {}).filter(([, r]) => r.status === "waiting" || r.status === "running");
     if (working.length) now.append(el("br"), el("span", { class: "muted" }, "Actualizando la programación…"));
   } catch (_) { /* toast already shown or logged out */ }
@@ -228,6 +230,9 @@ function uploadFiles(files, channel, tag, where, when = {}) {
   [...files].forEach((file) => uploadOne(file, channel, tag, where, when));
 }
 
+const CHUNK = 8 * 1024 * 1024;
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
 function uploadOne(file, channel, tag, where, when) {
   const bar = el("div");
   const label = el("span", {}, "En espera…");
@@ -237,47 +242,74 @@ function uploadOne(file, channel, tag, where, when) {
   $("uploads-dock").hidden = false;
   uploadsPending += 1;
   $("uploads-title").textContent = `Subiendo ${uploadsPending}…`;
-
-  uploadQueue = uploadQueue.then(() => new Promise((resolve) => {
-    const form = new FormData();
-    if (channel) form.append("channel", channel);
-    form.append("tag", tag || "");
-    for (const [k, v] of Object.entries(when || {})) if (v) form.append(k, v);
-    form.append("file", file);
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/upload");
-    xhr.upload.onprogress = (ev) => {
-      if (!ev.lengthComputable) return;
-      const pct = Math.round((ev.loaded / ev.total) * 100);
-      bar.style.width = pct + "%";
-      label.textContent = `Subiendo… ${pct}% (${formatSize(ev.loaded)} de ${formatSize(ev.total)})`;
-    };
-    const done = () => {
-      uploadsPending -= 1;
-      $("uploads-title").textContent = uploadsPending ? `Subiendo ${uploadsPending}…` : "✅ Subidas terminadas";
-      resolve();
-      if (!uploadsPending) afterUpload.forEach((fn) => fn());
-    };
-    xhr.onload = () => {
-      let detail = "";
-      try { detail = JSON.parse(xhr.responseText).detail || ""; } catch (_) { /* ignore */ }
-      if (xhr.status === 200) {
-        bar.style.width = "100%";
-        label.textContent = "✅ Listo. Los canales que lo usan lo pasan en unos minutos.";
-      } else {
-        item.classList.add("failed");
-        label.textContent = `❌ ${detail || "Error " + xhr.status}`;
-        if (xhr.status === 401) showLogin();
+  const show = (sent) => {
+    const pct = Math.round((sent / file.size) * 100);
+    bar.style.width = pct + "%";
+    label.textContent = `Subiendo… ${pct}% (${formatSize(sent)} de ${formatSize(file.size)})`;
+  };
+  uploadQueue = uploadQueue.then(async () => {
+    try {
+      // in pieces: if the WiFi drops, it continues where it stopped
+      const start = await api("/api/upload/start", { json: {
+        channel, tag, name: file.name, size: file.size,
+        fingerprint: `${file.name}|${file.size}|${file.lastModified}`, ...(when || {}),
+      } });
+      let offset = start.offset;
+      let failures = 0;
+      show(offset);
+      while (offset < file.size) {
+        const piece = file.slice(offset, Math.min(file.size, offset + CHUNK));
+        try {
+          offset = await putPiece(start.id, offset, piece, (n) => show(n));
+          failures = 0;
+        } catch (e) {
+          if (e.status === 409 && e.offset !== undefined) { offset = e.offset; continue; }
+          if (e.status && e.status < 500 && e.status !== 408) throw e;
+          failures += 1;
+          if (failures > 40) throw new Error("Se cortó la conexión con la tele demasiadas veces.");
+          label.textContent = `📶 Se cortó la conexión. Reintentando… (${formatSize(offset)} ya están en la tele)`;
+          await sleepMs(Math.min(30000, 2000 * failures));
+          try { offset = (await api("/api/upload/start", { json: {
+            channel, tag, name: file.name, size: file.size,
+            fingerprint: `${file.name}|${file.size}|${file.lastModified}`, ...(when || {}) } })).offset; } catch (_) { /* still offline */ }
+        }
       }
-      done();
-    };
-    xhr.onerror = () => {
+      await api(`/api/upload/${start.id}/finish`, { method: "POST" });
+      bar.style.width = "100%";
+      label.textContent = "✅ Listo. Los canales que lo usan lo pasan en unos minutos.";
+    } catch (e) {
       item.classList.add("failed");
-      label.textContent = "❌ Se cortó la conexión con la tele.";
-      done();
+      label.textContent = `❌ ${e.message}`;
+    }
+    uploadsPending -= 1;
+    $("uploads-title").textContent = uploadsPending ? `Subiendo ${uploadsPending}…` : "✅ Subidas terminadas";
+    if (!uploadsPending) afterUpload.forEach((fn) => fn());
+  });
+}
+
+// one piece; resolves with the new offset, rejects with {status, offset}
+function putPiece(id, offset, blob, progress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", `/api/upload/${id}?offset=${offset}`);
+    xhr.timeout = 120000;
+    xhr.upload.onprogress = (ev) => progress(offset + ev.loaded);
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch (_) { /* ignore */ }
+      if (xhr.status === 200) resolve(data.offset);
+      else {
+        if (xhr.status === 401) showLogin();
+        const err = new Error(data.detail || `Error ${xhr.status}`);
+        err.status = xhr.status;
+        err.offset = data.offset;
+        reject(err);
+      }
     };
-    xhr.send(form);
-  }));
+    xhr.onerror = () => reject(Object.assign(new Error("sin conexión"), { status: 0 }));
+    xhr.ontimeout = () => reject(Object.assign(new Error("sin conexión"), { status: 0 }));
+    xhr.send(blob);
+  });
 }
 
 // a hidden file picker shared by every "Subir" button

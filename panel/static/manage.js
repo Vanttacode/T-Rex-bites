@@ -89,6 +89,8 @@ async function setPower(mode) {
 
 function openSettingsTab() {
   redrawCurrent = () => {};
+  loadStatus();
+  loadBackups();
   loadBedtime();
   loadWifi();
   loadTvSettings();

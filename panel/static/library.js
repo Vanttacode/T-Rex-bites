@@ -70,6 +70,10 @@ function videoItem(channel, f, v, sizes) {
   const img = el("img", { alt: "", loading: "lazy", src: thumbUrl(channel, f.tag, v.name) });
   const item = el("label", { class: "vcard" + (box.checked ? " picked" : ""), title: v.file || v.name },
     box, img, el("span", { class: "vbody" }, el("span", { class: "vname" }, v.file || v.name), badges));
+  if (!v.placeholder) {
+    item.append(el("button", { class: "vedit", type: "button", title: "Cambiar nombre", "aria-label": `Cambiar nombre de ${v.file || v.name}`,
+      onclick: (e) => { e.preventDefault(); e.stopPropagation(); renameVideo(channel, f, v); } }, "✏️"));
+  }
   box.addEventListener("change", () => {
     if (box.checked) selection.set(k, { channel, tag: f.tag, name: v.name }); else selection.delete(k);
     item.classList.toggle("picked", box.checked);
@@ -121,11 +125,17 @@ function folderView(channel, f, opts = {}) {
     });
     redrawCurrent();
   });
+  const reorderable = real.length > 1 && !opts.small;
+  const dupNames = duplicatesIn(f, opts.sizes || sameSizeCount([f]));
   const head = el("div", { class: "pane-head" });
   if (opts.onBack) head.append(el("button", { class: "btn small ghost", type: "button", onclick: opts.onBack }, "←"));
   head.append(el("div", { class: "grow" }, el(opts.small ? "h3" : "h2", {}, opts.title || f.label),
     el("span", { class: "muted small" }, opts.subtitle || `${real.length} videos${total ? " · " + fmtDuration(total) : ""}`)));
   (opts.actions || []).forEach((a) => head.append(a));
+  if (reorderable) head.append(el("button", { class: "btn small ghost", type: "button", title: "Ordenar capítulos",
+    onclick: () => openReorder(channel, f) }, "🔢 Ordenar"));
+  if (dupNames.length) head.append(el("button", { class: "btn small ghost", type: "button",
+    onclick: () => deleteDuplicates(channel, f, dupNames) }, `🧹 Borrar ${dupNames.length} repetido${dupNames.length === 1 ? "" : "s"}`));
   head.append(el("button", { class: "btn small", type: "button", onclick: () => pickFiles(upload) }, "📤 Subir videos"));
 
   const zone = el("div", { class: "drop" }, el("span", {}, "📼 Arrastra videos aquí para subirlos a ", el("b", {}, where)));
@@ -144,6 +154,88 @@ function folderView(channel, f, opts = {}) {
   zone.addEventListener("click", () => pickFiles(upload));
   if (f.videos.some((v) => v.duration == null && !v.placeholder)) probeFolder(channel, f);
   return box;
+}
+
+// ---------- rename, order, duplicates ----------
+
+async function renameVideo(channel, f, v) {
+  const current = (v.file || v.name).replace(/\.[^.]+$/, "");
+  const name = (prompt("Nuevo nombre (así aparece en la guía y en \"Ahora\"):", current) || "").trim();
+  if (!name || name === current) return;
+  try {
+    await api("/api/library/rename", { json: { channel, tag: f.tag, name: v.name, new_name: name } });
+    toast("Nombre cambiado");
+    refreshAfterChange();
+  } catch (e) { toast(e.message); }
+}
+
+// in this folder, every video whose size already appeared earlier in the library
+function duplicatesIn(f, sizes) {
+  const seenSizes = new Set();
+  const order = libraryCache.folders.flatMap((x) => x.videos.filter((v) => !v.placeholder).map((v) => ({ f: x, v })));
+  const dups = [];
+  for (const { f: folder, v } of order) {
+    if (sizes[v.size] > 1 && seenSizes.has(v.size) && folder.tag === f.tag) dups.push(v.name);
+    seenSizes.add(v.size);
+  }
+  return dups;
+}
+
+async function deleteDuplicates(channel, f, names) {
+  if (!confirm(`¿Borrar ${names.length} video${names.length === 1 ? "" : "s"} repetido${names.length === 1 ? "" : "s"} de "${f.label}"? Queda la primera copia de cada uno.`)) return;
+  try {
+    const r = await api("/api/library/delete-many", { json: { items: names.map((name) => ({ channel, tag: f.tag, name })) } });
+    toast(`${r.deleted} repetidos borrados`);
+    refreshAfterChange();
+  } catch (e) { toast(e.message); }
+}
+
+function openReorder(channel, f) {
+  // only the videos directly in the folder (not the "when" subfolders)
+  let list = f.videos.filter((v) => !v.placeholder && !v.name.includes("/")).map((v) => v.name);
+  const box = el("div", { class: "card reorder" });
+  const draw = () => {
+    const rows = list.map((name, i) => {
+      const row = el("li", { draggable: "true", "data-i": String(i) },
+        el("span", { class: "grip" }, "⋮⋮"), el("b", {}, String(i + 1).padStart(2, "0")),
+        el("span", { class: "rname" }, name.replace(/^\s*\d{1,3}\s*[-_.)]?\s*/, "")),
+        el("button", { class: "btn small ghost", type: "button", "aria-label": "Subir", onclick: () => move(i, -1) }, "↑"),
+        el("button", { class: "btn small ghost", type: "button", "aria-label": "Bajar", onclick: () => move(i, 1) }, "↓"));
+      row.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", String(i)); row.classList.add("dragging"); });
+      row.addEventListener("dragend", () => row.classList.remove("dragging"));
+      row.addEventListener("dragover", (e) => e.preventDefault());
+      row.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const from = Number(e.dataTransfer.getData("text/plain"));
+        const [it] = list.splice(from, 1);
+        list.splice(i, 0, it);
+        draw();
+      });
+      return row;
+    });
+    box.replaceChildren(
+      el("div", { class: "pane-head" }, el("div", { class: "grow" }, el("h2", {}, `🔢 Orden de "${f.label.split(" › ").pop()}"`),
+        el("span", { class: "muted small" }, "Arrastra (o usa ↑ ↓). Al guardar, los videos quedan como 01, 02, 03… y \"Capítulos en orden\" sigue este orden.")),
+      el("button", { class: "btn small ghost", type: "button", onclick: () => redrawCurrent() }, "Cancelar"),
+      el("button", { class: "btn small", type: "button", onclick: save }, "Guardar orden")),
+      el("ol", { class: "reorder-list" }, ...rows));
+  };
+  const move = (i, d) => {
+    const j = i + d;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    draw();
+  };
+  const save = async () => {
+    try {
+      await api("/api/library/reorder", { json: { channel, tag: f.tag, names: list } });
+      toast("Orden guardado");
+      refreshAfterChange();
+    } catch (e) { toast(e.message); }
+  };
+  draw();
+  const pane = document.querySelector(".lib-pane") || document.querySelector(`#sub-${chSub}`);
+  if (pane) pane.replaceChildren(box);
 }
 
 async function probeFolder(channel, f) {

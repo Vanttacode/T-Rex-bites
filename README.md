@@ -116,6 +116,22 @@ El panel tiene **4 secciones**: en el teléfono están abajo y en el computador 
 | 📺 **Canales** | Una página por canal con 4 pestañas: **Programación** (qué pasa, o la línea de tiempo por hora), **Comerciales** (tandas, pautas y sus videos), **Apariencia** (logo, cortinillas y videos fijos) y **Ajustes** (nombre, número, PIN, duplicar, borrar). **＋ Nuevo canal** te guía en 3 pasos |
 | ⚙️ **Ajustes** | WiFi, hora de dormir, estática, conversión y volumen, canal guía, respaldo, actualizaciones, qué se vio y PIN |
 
+**Novedades de la versión 1.0:**
+
+- 📺 **La tele no se corta:** al subir, mover o convertir videos, la programación se actualiza **después** del programa que se está viendo, agrupando los cambios en una sola actualización, y el orden de capítulos se respeta.
+- 🛟 **Vigilante:** si el motor de la tele deja de responder, se reinicia solo.
+- 🖥 **HDMI:** al conectar una tele por HDMI, la imagen y el sonido pasan solos a ella (Ajustes → Opciones de la tele → Pantalla).
+- 🩺 **Estado de la tele** (Ajustes): qué pasa con cada canal, el motor, la pantalla, `control.local` y la conversión. Botones **Reparar** y **Descargar informe**.
+- 🔊 Volumen al encender y **volumen máximo**; ⏲ **apagar en 30 / 60 / 90 min**; ⌛ **límite de tele por día**.
+- 💬 **Mensaje a la tele** desde el teléfono; 🗣 idioma y subtítulos.
+- 📱 Control: **canal anterior**, **teclado numérico**, **"¿Qué dan ahora?"**, y acceso **con PIN de niños** o sin PIN (solo control).
+- 📶 **Subidas que no se pierden** si se corta el WiFi.
+- 🔢 **Ordenar capítulos arrastrando**, ✏️ renombrar videos y 🧹 borrar repetidos.
+- 📅 **Días especiales** (feriados, cumpleaños) y 📑 **plantillas de semana** en la programación.
+- 🌙 Conversión de videos **de noche**, **respaldo automático semanal**, **actualizaciones de noche** (opcional).
+- 🔒 Actualizaciones más seguras: si la versión nueva no arranca bien, vuelve sola a la anterior.
+- 🎬 Pantalla de **fin de transmisión** propia de T-Rex Bites.
+
 **Cómo se organiza (versión 0.6):**
 
 - 📚 **Una biblioteca para toda la tele**, con categorías y programas, por ejemplo *Videos musicales → Oliver Tree* o *Dibujos animados → Bluey*. Subes un video una sola vez y lo usa cualquier canal.

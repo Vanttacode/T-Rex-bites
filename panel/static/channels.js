@@ -127,7 +127,7 @@ function drawProg(c) {
     // the timeline editor, right here
     const frame = el("iframe", { class: "editor-frame", title: "Editor de programación",
       src: `/programacion?canal=${encodeURIComponent(c.name)}&embed=1` });
-    root.replaceChildren(frame);
+    root.replaceChildren(frame, specialsCard(c));
     return;
   }
   // phone: read the week; editing the timeline needs a bigger screen
@@ -141,7 +141,44 @@ function drawProg(c) {
   });
   root.replaceChildren(el("div", { class: "card" },
     el("p", { class: "warning" }, "💻 Para armar la programación (arrastrar bloques por hora) abre este panel en un computador: Canales → este canal → Programación."),
-    ...days));
+    ...days), specialsCard(c));
+}
+
+// holidays, birthdays, vacations: those dates use another weekday's schedule
+function specialsCard(c) {
+  const items = (c.specials || []).map((x) => ({ ...x }));
+  const dayName = Object.fromEntries(DAY_NAMES);
+  const fmt = (md) => { const [m, d] = md.split("-").map(Number); return new Date(2000, m - 1, d).toLocaleDateString("es", { day: "numeric", month: "long" }); };
+  const list = el("ul", { class: "cat-list" }, ...items.map((x, i) => el("li", {},
+    el("span", {}, `🎉 ${x.label}: ${fmt(x.from)}${x.to !== x.from ? ` al ${fmt(x.to)}` : ""} · como un ${dayName[x.like].toLowerCase()}`),
+    el("button", { class: "btn small danger", type: "button", "aria-label": `Quitar ${x.label}`, onclick: () => {
+      items.splice(i, 1);
+      save(items, "Día especial quitado");
+    } }, "✕"))));
+  const label = el("input", { type: "text", maxlength: "30", placeholder: "Ej: Navidad, Cumpleaños de Tomás" });
+  const from = el("input", { type: "date" });
+  const to = el("input", { type: "date" });
+  const like = el("select", {}, ...DAY_NAMES.map(([d, n]) => el("option", { value: d }, n)));
+  like.value = "sunday";
+  const md = (v) => (v ? v.slice(5) : "");
+  const save = async (list2, msg) => {
+    try {
+      await api(`/api/channels/${encodeURIComponent(c.name)}/specials`, { method: "PUT", json: { specials: list2 } });
+      toast(msg);
+      await loadChannels();
+      drawChannels();
+    } catch (e) { toast(e.message); }
+  };
+  return el("div", { class: "card specials" },
+    el("h3", {}, "📅 Días especiales"),
+    el("p", { class: "muted small" }, "Feriados, cumpleaños o vacaciones: esos días el canal pasa la programación de otro día de la semana (por ejemplo, la del domingo). Se repiten cada año."),
+    list,
+    el("div", { class: "row2" }, el("label", { class: "field" }, "Nombre", label), el("label", { class: "field" }, "Usa la programación del", like)),
+    el("div", { class: "row2" }, el("label", { class: "field" }, "Desde", from), el("label", { class: "field" }, "Hasta (opcional)", to)),
+    el("button", { class: "btn", type: "button", onclick: () => {
+      if (!label.value.trim() || !from.value) { toast("Escribe un nombre y la fecha."); return; }
+      save([...items, { label: label.value.trim(), from: md(from.value), to: md(to.value || from.value), like: like.value }], "Día especial agregado");
+    } }, "＋ Agregar día especial"));
 }
 
 function pautaList(c) {

@@ -146,8 +146,10 @@ def ffmpeg_command(src, dst, info, convert_video, normalize):
 class Converter:
     """One video at a time, in the background, at the lowest CPU priority."""
 
-    def __init__(self, info, settings, on_done=None, runner=subprocess.run):
+    def __init__(self, info, settings, on_done=None, runner=subprocess.run, allowed=None):
         self.info = info
+        # callable -> bool: heavy work waits for the night / the TV asleep
+        self.allowed = allowed
         self.settings = settings  # callable -> {"convert": bool, "normalize": bool}
         self.on_done = on_done    # callable(path) after a file was replaced
         self._run = runner
@@ -161,7 +163,8 @@ class Converter:
     def status(self):
         with self._lock:
             return {"current": str(self.current) if self.current else None,
-                    "waiting": [str(p) for p in self.queue], "failed": dict(self.failed)}
+                    "waiting": [str(p) for p in self.queue], "failed": dict(self.failed),
+                    "paused": bool(self.queue) and not self.current and self.allowed is not None and not self.allowed()}
 
     def add(self, path):
         path = Path(path)
@@ -182,13 +185,19 @@ class Converter:
 
     def _worker(self):
         while True:
+            if self.allowed is not None and self.queue and not self.allowed():
+                self._wake.wait(timeout=60)
+                self._wake.clear()
+                continue
             with self._lock:
                 path = self.queue.popleft() if self.queue else None
                 self.current = path
             if path is None:
                 self._wake.clear()
                 if not self._wake.wait(timeout=300):
-                    return
+                    with self._lock:
+                        if not self.queue:
+                            return
                 continue
             try:
                 self.process(path)
