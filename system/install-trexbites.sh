@@ -216,70 +216,44 @@ if [ ! -x "$FS42_DIR/env/bin/python3" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-step "Creando el video de ejemplo y la pantalla de \"¡A dormir!\""
-FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+step "Preparando las pantallas de T-Rex Bites"
 MEDIA_ASSETS=$PREFIX/media
+SCREENS=$SRC_DIR/system/media
 mkdir -p "$MEDIA_ASSETS"
+# raise BRAND when the screens in system/media change: updates then redo them all
+BRAND=2
+REBRAND=0
+[ "$(cat "$MEDIA_ASSETS/.marca" 2>/dev/null)" = "$BRAND" ] || REBRAND=1
+
+# a still screen with a soft tone, as a short video (same lengths as before,
+# so the schedules already built keep fitting)
+still_video() {  # screen.png seconds tone_hz volume out.mp4
+    ffmpeg -hide_banner -loglevel error -y \
+        -loop 1 -framerate 25 -i "$1" \
+        -f lavfi -i "sine=frequency=$3:sample_rate=48000" \
+        -t "$2" -vf "scale=1280:720,format=yuv420p" -af "volume=$4" \
+        -c:v libx264 -preset veryfast -tune stillimage -c:a aac -shortest "$5.tmp.mp4" \
+        && mv -f "$5.tmp.mp4" "$5"
+}
+
+for screen in a_dormir configurar_wifi se_acabo; do
+    if [ "$REBRAND" = 1 ] || [ ! -f "$MEDIA_ASSETS/$screen.png" ]; then
+        install -m 644 "$SCREENS/$screen.png" "$MEDIA_ASSETS/$screen.png"
+    fi
+done
 PLACEHOLDER=$MEDIA_ASSETS/_bienvenida_trexbites.mp4
-if [ ! -f "$PLACEHOLDER" ]; then
-    ffmpeg -hide_banner -loglevel error -y \
-        -f lavfi -i "smptebars=size=1280x720:rate=25" \
-        -f lavfi -i "sine=frequency=440:sample_rate=48000" \
-        -t 120 \
-        -vf "drawtext=fontfile=$FONT:text='T-REX BITES':fontsize=96:fontcolor=white:borderw=6:x=(w-tw)/2:y=h/2-140,drawtext=fontfile=$FONT:text='Sube tus programas desde el telefono':fontsize=42:fontcolor=white:borderw=4:x=(w-tw)/2:y=h/2,drawtext=fontfile=$FONT:text='http\://trexbites.local':fontsize=54:fontcolor=yellow:borderw=4:x=(w-tw)/2:y=h/2+80" \
-        -af "volume=0.05" \
-        -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest \
-        "$PLACEHOLDER"
-fi
-if [ ! -f "$MEDIA_ASSETS/a_dormir.png" ]; then
-    ffmpeg -hide_banner -loglevel error -y \
-        -f lavfi -i "color=c=0x12142b:size=1280x720" -frames:v 1 \
-        -vf "drawtext=fontfile=$FONT:text='zzz...':fontsize=72:fontcolor=0xa9abc9:x=(w-tw)/2:y=h/2-190,drawtext=fontfile=$FONT:text='¡A dormir!':fontsize=120:fontcolor=0xff8a1f:borderw=6:x=(w-tw)/2:y=h/2-90,drawtext=fontfile=$FONT:text='T-Rex TV vuelve mañana':fontsize=48:fontcolor=white:x=(w-tw)/2:y=h/2+80" \
-        "$MEDIA_ASSETS/a_dormir.png"
-fi
-if [ ! -f "$MEDIA_ASSETS/configurar_wifi.png" ]; then
-    # shown on the first start, until the WiFi is set up from a phone
-    ffmpeg -hide_banner -loglevel error -y \
-        -f lavfi -i "color=c=0x12142b:size=1280x720" -frames:v 1 \
-        -vf "drawtext=fontfile=$FONT:text='Configura el WiFi de T-Rex Bites':fontsize=56:fontcolor=0xff8a1f:x=(w-tw)/2:y=70,\
-drawtext=fontfile=$FONT:text='1.  En tu teléfono, conéctate a la red WiFi\:':fontsize=38:fontcolor=white:x=110:y=200,\
-drawtext=fontfile=$FONT:text='T-Rex Bites Config':fontsize=72:fontcolor=0x4cd964:x=(w-tw)/2:y=265,\
-drawtext=fontfile=$FONT:text='2.  Se abre sola la página de configuración':fontsize=38:fontcolor=white:x=110:y=400,\
-drawtext=fontfile=$FONT:text='(si no se abre, entra a http\://10.42.0.1)':fontsize=30:fontcolor=0xa9abc9:x=160:y=450,\
-drawtext=fontfile=$FONT:text='3.  PIN 1234, elige tu WiFi y escribe su clave':fontsize=38:fontcolor=white:x=110:y=530,\
-drawtext=fontfile=$FONT:text='Después la tele empieza sola':fontsize=32:fontcolor=0xa9abc9:x=(w-tw)/2:y=640" \
-        "$MEDIA_ASSETS/configurar_wifi.png"
+if [ "$REBRAND" = 1 ] || [ ! -f "$PLACEHOLDER" ]; then
+    still_video "$SCREENS/bienvenida.png" 120 440 0.05 "$PLACEHOLDER"
 fi
 IDENT=$MEDIA_ASSETS/_ident_trexbites.mp4
-if [ ! -f "$IDENT" ]; then
+if [ "$REBRAND" = 1 ] || [ ! -f "$IDENT" ]; then
     # short station ident that fills the gaps between programs
-    ffmpeg -hide_banner -loglevel error -y \
-        -f lavfi -i "color=c=0x12142b:size=1280x720:rate=25" \
-        -f lavfi -i "sine=frequency=660:sample_rate=48000" \
-        -t 10 \
-        -vf "drawtext=fontfile=$FONT:text='T-REX TV':fontsize=140:fontcolor=0xff8a1f:borderw=8:x=(w-tw)/2:y=h/2-110,drawtext=fontfile=$FONT:text='Ya volvemos...':fontsize=56:fontcolor=white:x=(w-tw)/2:y=h/2+70" \
-        -af "volume=0.03" \
-        -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest \
-        "$IDENT"
-fi
-if [ ! -f "$MEDIA_ASSETS/se_acabo.png" ]; then
-    # daily limit reached (Ajustes → Opciones de la tele → Límite diario)
-    ffmpeg -hide_banner -loglevel error -y \
-        -f lavfi -i "color=c=0x12142b:size=1280x720" -frames:v 1 \
-        -vf "drawtext=fontfile=$FONT:text='¡Se acabó la tele por hoy!':fontsize=88:fontcolor=0xff8a1f:borderw=6:x=(w-tw)/2:y=h/2-110,drawtext=fontfile=$FONT:text='Mañana hay más T-Rex TV':fontsize=48:fontcolor=white:x=(w-tw)/2:y=h/2+50" \
-        "$MEDIA_ASSETS/se_acabo.png"
+    still_video "$SCREENS/ident.png" 10 660 0.03 "$IDENT"
 fi
 SIGNOFF=$MEDIA_ASSETS/fin_transmision.mp4
-if [ ! -f "$SIGNOFF" ]; then
+if [ "$REBRAND" = 1 ] || [ ! -f "$SIGNOFF" ]; then
     # T-Rex Bites' own "end of broadcast": logo, a goodnight and the test tone
-    ffmpeg -hide_banner -loglevel error -y \
-        -f lavfi -i "color=c=0x12142b:size=1280x720:rate=25" \
-        -f lavfi -i "sine=frequency=1000:sample_rate=48000" \
-        -t 30 \
-        -vf "drawtext=fontfile=$FONT:text='T-REX TV':fontsize=150:fontcolor=0xff8a1f:borderw=8:x=(w-tw)/2:y=h/2-200,drawtext=fontfile=$FONT:text='Fin de la transmisión':fontsize=64:fontcolor=white:x=(w-tw)/2:y=h/2,drawtext=fontfile=$FONT:text='¡Buenas noches! Volvemos mañana':fontsize=44:fontcolor=0xa9abc9:x=(w-tw)/2:y=h/2+100" \
-        -af "volume=0.03" \
-        -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest \
-        "$SIGNOFF"
+    still_video "$SCREENS/fin_transmision.png" 30 1000 0.03 "$SIGNOFF"
 fi
 chmod 644 "$PLACEHOLDER" "$MEDIA_ASSETS/a_dormir.png" "$MEDIA_ASSETS/configurar_wifi.png" "$IDENT" \
     "$MEDIA_ASSETS/se_acabo.png" "$SIGNOFF"
@@ -301,6 +275,8 @@ while IFS= read -r folder; do
     # a category whose videos are all in program subfolders is not empty
     if [ -z "$(find "$folder" -type f ! -name '.*' -print -quit)" ]; then
         as_tv cp "$PLACEHOLDER" "$folder/_bienvenida_trexbites.mp4"
+    elif [ "$REBRAND" = 1 ] && [ -f "$folder/_bienvenida_trexbites.mp4" ]; then
+        as_tv cp "$PLACEHOLDER" "$folder/_bienvenida_trexbites.mp4"
     fi
 done < <(trex_py trexbites_panel.channels --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --print-dirs)
 
@@ -310,8 +286,11 @@ while IFS= read -r folder; do
     as_tv mkdir -p "$folder"
     if [ -z "$(find "$folder" -maxdepth 1 -type f -print -quit)" ]; then
         as_tv cp "$IDENT" "$folder/_ident_trexbites.mp4"
+    elif [ "$REBRAND" = 1 ] && [ -f "$folder/_ident_trexbites.mp4" ]; then
+        as_tv cp "$IDENT" "$folder/_ident_trexbites.mp4"
     fi
 done < <(trex_py trexbites_panel.channels --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --print-bump-dirs)
+echo "$BRAND" > "$MEDIA_ASSETS/.marca"
 
 step "Preparando la programación inicial"
 as_tv bash -c "cd '$FS42_DIR' && env/bin/python3 station_42.py --rebuild_catalog && env/bin/python3 station_42.py --add_week" \
@@ -355,6 +334,9 @@ chown -R "$TV_USER:$TV_USER" "$TV_HOME"
 if [ ! -f "$FS42_DIR/osd/osd.json" ]; then
     install -o "$TV_USER" -g "$TV_USER" -m 644 "$SRC_DIR/system/defaults/osd.json" "$FS42_DIR/osd/osd.json"
 fi
+# the channel name keeps the person's color; only the old default becomes the logo's yellow
+trex_py trexbites_panel.migrate --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --osd "$FS42_DIR/osd/osd.json" || true
+chown "$TV_USER:$TV_USER" "$FS42_DIR/osd/osd.json"
 # transparent background, so only the logo shows over the video
 install -m 644 "$SRC_DIR/panel/static/logo-trexbites.png" "$PREFIX/media/logo_trexbites.png"
 install -d -o "$TV_USER" -g "$TV_USER" "$TV_HOME/.config/systemd/user/fs42.service.wants"

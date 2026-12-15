@@ -1,5 +1,7 @@
 """Channels: create, edit, schedule, logo and the guide channel."""
 
+import json
+
 from fastapi import APIRouter
 
 from .core import *  # noqa: F401,F403
@@ -172,6 +174,11 @@ async def upload_logo(name: str, request: Request, file: UploadFile = File(...))
     await file.close()
     if len(data) > MAX_LOGO_BYTES:
         raise HTTPException(status_code=400, detail="La imagen es muy pesada (máximo 5 MB).")
+    await _store_logo(request, name, conf, data, suffix)
+    return {"ok": True}
+
+
+async def _store_logo(request, name, conf, data, suffix):
     folder = channels.logo_folder(conf, FS42_DIR)
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("logo.*"):
@@ -181,6 +188,23 @@ async def upload_logo(name: str, request: Request, file: UploadFile = File(...))
     channels.set_logo(conf, None, filename)
     await _save_on_tv(fs42_client(request).update_station(name, conf))
     fs42_client(request).schedule_restart()
+
+
+STICKERS_DIR = STATIC_DIR / "stickers"
+
+
+class StickerBody(BaseModel):
+    sticker: str
+
+
+@router.post("/api/channels/{name}/logo/sticker", dependencies=[Depends(require_session)])
+async def sticker_logo(name: str, body: StickerBody, request: Request):
+    """A ready-made T-Rex Bites sticker as the channel's logo."""
+    conf = _logo_conf(name)
+    known = {s["id"] for s in json.loads((STICKERS_DIR / "stickers.json").read_text(encoding="utf-8"))}
+    if body.sticker not in known:
+        raise HTTPException(status_code=400, detail="Ese dibujo no existe.")
+    await _store_logo(request, name, conf, (STICKERS_DIR / f"{body.sticker}.png").read_bytes(), ".png")
     return {"ok": True}
 
 

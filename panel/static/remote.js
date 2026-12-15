@@ -37,6 +37,13 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+function ic(name) {
+  const i = document.createElement("i");
+  i.className = `ic ic-${name}`;
+  i.setAttribute("aria-hidden", "true");
+  return i;
+}
+
 function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
@@ -100,7 +107,7 @@ async function digit(d) {
 function drawChannels() {
   $("channels").replaceChildren(...channels.map((c) => el("button", {
     class: "ch-btn" + (c.number === playing ? " on" : ""), onclick: () => send("channel", c.number),
-  }, c.guide ? el("span", { class: "n" }, "🗒") : el("img", { src: logoOf(c), alt: "", loading: "lazy" }),
+  }, c.guide ? el("span", { class: "gicon" }, ic("list")) : el("img", { src: logoOf(c), alt: "", loading: "lazy" }),
   el("span", {}, el("span", { class: "n" }, String(c.number)), el("span", { class: "t" }, c.long_name)))));
 }
 
@@ -122,11 +129,11 @@ async function refresh() {
     }
     const t = power.timer;
     $("timer-cancel").hidden = !t;
-    $("timer-line").textContent = t ? `⏲ La tele se apaga a las ${t.slice(11, 16)}.` : "";
+    $("timer-line").textContent = t ? `La tele se apaga a las ${t.slice(11, 16)}.` : "";
     if (!tvOn) {
       $("now-logo").hidden = true;
-      $("now-ch").textContent = power.state === "setup" ? "📶 Falta configurar el WiFi" : "😴 La tele está durmiendo";
-      $("now-title").textContent = power.state === "setup" ? "Hazlo desde el computador: trexbites.local" : "Toca ⏻ para encenderla";
+      $("now-ch").textContent = power.state === "setup" ? "Falta configurar el WiFi" : "La tele está durmiendo";
+      $("now-title").textContent = power.state === "setup" ? "Hazlo desde el computador: trexbites.local" : "Toca el botón de encendido";
     } else if (!s.online) {
       $("now-logo").hidden = true;
       $("now-ch").textContent = "La tele está reiniciándose…";
@@ -180,7 +187,7 @@ async function setTimer(minutes) {
   try {
     const r = await api("/api/sleep-timer", { json: { minutes } });
     power = r.power;
-    toast(minutes ? `⏲ La tele se apaga en ${minutes} minutos` : "Temporizador cancelado");
+    toast(minutes ? `La tele se apaga en ${minutes} minutos` : "Temporizador cancelado");
     refresh();
   } catch (e) { toast(e.message); }
 }
@@ -191,7 +198,7 @@ async function sendMessage() {
   try {
     await api("/api/message", { json: { text } });
     $("msg").value = "";
-    toast("💬 Mensaje enviado");
+    toast("Mensaje enviado");
   } catch (e) { toast(e.message); }
 }
 
@@ -203,7 +210,7 @@ async function togglePower() {
   try {
     const r = await api("/api/power", { json: { mode: on ? "off" : (power.reason === "bedtime" ? "on" : "auto") } });
     power = r.power;
-    toast(on ? "😴 Tele apagada hasta mañana" : "📺 Tele encendida");
+    toast(on ? "Tele apagada hasta mañana" : "Tele encendida");
     setTimeout(refresh, 1500);
   } catch (e) { toast(e.message); }
 }

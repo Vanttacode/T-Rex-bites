@@ -4,29 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Programación · T-Rex Bites</title>
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/brand/favicon-64.png" type="image/png">
+  <link rel="stylesheet" href="/static/brand.css">
+  <link rel="stylesheet" href="/static/icons.css">
   <link rel="stylesheet" href="/static/programacion.css">
 </head>
 <body>
   <header class="top">
     <a class="brand" href="/#channels" title="Volver al panel">
-      <img src="/static/icon.svg" alt=""><span>T-Rex Bites</span>
+      <img src="/static/brand/tv-128.png" alt=""><span class="brand-word"><span class="t">T-Rex</span> <span class="p">Bites</span></span>
     </a>
     <h1>Programación</h1>
     <label class="channel-pick">Canal
       <select id="channel"></select>
     </label>
     <div class="tools">
-      <button id="undo" title="Deshacer (Ctrl+Z)" disabled>↶ Deshacer</button>
-      <button id="redo" title="Rehacer (Ctrl+Y)" disabled>↷</button>
+      <button id="undo" title="Deshacer (Ctrl+Z)" disabled><i class="ic ic-undo-2"></i> Deshacer</button>
+      <button id="redo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><i class="ic ic-redo-2"></i></button>
       <span class="sep"></span>
-      <button id="open-copy" title="Copiar la programación de un día a otros">📋 Copiar día</button>
-      <button id="open-random" title="Generar una programación al azar">🎲 Al azar</button>
-      <button id="open-templates" title="Guardar esta semana o usar una guardada">📑 Plantillas</button>
-      <button id="open-dup" title="Crear otro canal igual a este">⧉ Duplicar canal</button>
+      <button id="open-copy" title="Copiar la programación de un día a otros"><i class="ic ic-copy"></i> Copiar día</button>
+      <button id="open-random" title="Generar una programación al azar"><i class="ic ic-dices"></i> Al azar</button>
+      <button id="open-templates" title="Guardar esta semana o usar una guardada"><i class="ic ic-layout-template"></i> Plantillas</button>
+      <button id="open-dup" title="Crear otro canal igual a este"><i class="ic ic-copy-plus"></i> Duplicar canal</button>
       <span class="sep"></span>
       <span id="save-state" class="save-state"></span>
-      <button id="save" class="primary" title="Guardar (Ctrl+S)" disabled>Guardar</button>
+      <button id="save" class="primary" title="Guardar (Ctrl+S)" disabled><i class="ic ic-save"></i> Guardar</button>
     </div>
   </header>
 
@@ -61,11 +63,11 @@
       <div class="timeline" id="timeline"></div>
       <div class="legend">
         <span><i class="sw off"></i> Fuera del aire</span>
-        <span>🔁 Capítulos en orden</span>
-        <span>🎲 Mezcla al azar</span>
-        <span>📺 Tanda propia</span>
-        <span>📌 Video fijo</span>
-        <span>⏱ Duración limitada</span>
+        <span><i class="ic ic-repeat"></i> Capítulos en orden</span>
+        <span><i class="ic ic-dices"></i> Mezcla al azar</span>
+        <span><i class="ic ic-tv"></i> Tanda propia</span>
+        <span><i class="ic ic-pin"></i> Video fijo</span>
+        <span><i class="ic ic-timer"></i> Duración limitada</span>
       </div>
     </main>
 
@@ -84,13 +86,13 @@
           <fieldset>
             <legend>Categorías y programas</legend>
             <div id="insp-tags" class="checks"></div>
-            <p class="hint small" id="insp-mix-note" hidden>🎲 Con varias, cada programa sale al azar de cualquiera de ellas.</p>
+            <p class="hint small" id="insp-mix-note" hidden>Con varias, cada programa sale al azar de cualquiera de ellas.</p>
             <p class="hint small">Una categoría incluye todos sus programas; un programa (↳) pasa solo ese.</p>
           </fieldset>
           <fieldset>
             <legend>Orden</legend>
             <label class="radio"><input type="radio" name="insp-mode" value="random"> Al azar</label>
-            <label class="radio"><input type="radio" name="insp-mode" value="order"> 🔁 Capítulos en orden</label>
+            <label class="radio"><input type="radio" name="insp-mode" value="order"> Capítulos en orden</label>
             <p class="hint small">En orden, cada vez sigue con el capítulo que viene (por nombre de archivo: 01, 02, 03…).</p>
           </fieldset>
           <fieldset>
@@ -122,16 +124,16 @@
             <p class="hint small" id="insp-ads-off" hidden>Los comerciales están apagados en este canal. Se activan en la pestaña Comerciales del canal.</p>
           </fieldset>
           <fieldset>
-            <legend>📌 Videos fijos</legend>
+            <legend>Videos fijos</legend>
             <label>Al empezar el bloque <select id="insp-start-video"></select></label>
             <label>Al terminar el bloque <select id="insp-end-video"></select></label>
             <p class="hint small" id="insp-fixed-note">Se suben en la pestaña Apariencia del canal. Ej: una presentación "¡Comienza la hora de Bluey!".</p>
           </fieldset>
         </div>
-        <p class="hint" id="insp-signoff" hidden>🌙 Fin de transmisión: pasa el cierre del canal y después queda fuera del aire hasta el siguiente bloque.</p>
+        <p class="hint" id="insp-signoff" hidden><i class="ic ic-moon"></i> Fin de transmisión: pasa el cierre del canal y después queda fuera del aire hasta el siguiente bloque.</p>
         <div class="actions">
-          <button id="insp-copy">📋 Copiar a otros días…</button>
-          <button id="insp-delete" class="danger">🗑 Borrar bloque</button>
+          <button id="insp-copy"><i class="ic ic-copy"></i> Copiar a otros días…</button>
+          <button id="insp-delete" class="danger"><i class="ic ic-trash-2"></i> Borrar bloque</button>
         </div>
         <div id="insp-copy-days" class="copy-days" hidden>
           <div class="checks" id="insp-copy-checks"></div>
@@ -144,8 +146,8 @@
   <!-- login -->
   <div class="overlay" id="login" hidden>
     <form class="card" id="login-form">
-      <img src="/static/icon.svg" alt="" class="big-logo">
-      <h2>Programación de T-Rex Bites</h2>
+      <img src="/static/brand/logo-vertical-sm.png" alt="T-Rex Bites" class="big-logo">
+      <h2>Programación</h2>
       <p class="hint">Ingresa el PIN de padres</p>
       <input type="password" id="login-pin" inputmode="numeric" autocomplete="current-password" autofocus>
       <button class="primary" type="submit">Entrar</button>
@@ -156,7 +158,7 @@
   <!-- dialogs -->
   <dialog id="dlg-copy">
     <form method="dialog" class="dlg">
-      <h2>📋 Copiar un día</h2>
+      <h2><i class="ic ic-copy"></i> Copiar un día</h2>
       <label>Copiar la programación del <select id="copy-from"></select></label>
       <p>a estos días (se reemplaza lo que tengan):</p>
       <div class="checks" id="copy-to"></div>
@@ -172,7 +174,7 @@
 
   <dialog id="dlg-random">
     <form method="dialog" class="dlg">
-      <h2>🎲 Programación al azar</h2>
+      <h2><i class="ic ic-dices"></i> Programación al azar</h2>
       <p class="hint">Arma bloques al azar con las categorías que elijas. Después puedes ajustar lo que quieras.</p>
       <div class="row2">
         <label>Desde las <select id="rnd-from"></select></label>
@@ -197,7 +199,7 @@
 
   <dialog id="dlg-dup">
     <form method="dialog" class="dlg">
-      <h2>⧉ Duplicar canal</h2>
+      <h2><i class="ic ic-copy-plus"></i> Duplicar canal</h2>
       <p class="hint">Crea un canal nuevo con las mismas categorías, programación, comerciales y logo que <b id="dup-src"></b>.</p>
       <label>Nombre del canal nuevo <input type="text" id="dup-name" maxlength="30"></label>
       <label>Número <input type="number" id="dup-number" min="1" max="99"></label>
@@ -209,7 +211,7 @@
 
   <dialog id="dlg-templates">
     <form method="dialog" class="dlg">
-      <h2>📑 Plantillas de semana</h2>
+      <h2><i class="ic ic-layout-template"></i> Plantillas de semana</h2>
       <p class="hint">Guarda semanas completas (ej: "Semana de colegio", "Vacaciones") y cámbialas con un clic.</p>
       <ul class="tpl-list" id="tpl-list"></ul>
       <label>Guardar la semana que estás viendo como <input type="text" id="tpl-name" maxlength="30" placeholder="Ej: Vacaciones"></label>

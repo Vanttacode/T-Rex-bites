@@ -4,29 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>T-Rex Bites</title>
-  <meta name="theme-color" content="#1b1f3b">
+  <meta name="theme-color" content="#fff8e8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="T-Rex Bites">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/brand/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/brand.css">
+  <link rel="stylesheet" href="/static/icons.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header class="topbar">
-    <img src="/static/icon.svg" alt="" class="logo">
+    <img src="/static/brand/tv-128.png" alt="" class="logo">
     <div>
-      <h1>T-Rex Bites</h1>
+      <h1 class="brand-word"><span class="t">T-Rex</span> <span class="p">Bites</span></h1>
       <p class="tagline">Tu canal de tele en casa</p>
     </div>
-    <span id="onair" class="onair" hidden>● EN EL AIRE</span>
-    <span id="sleeping" class="sleeping" hidden>😴 DURMIENDO</span>
+    <span id="onair" class="onair pill live" hidden>En el aire</span>
+    <span id="sleeping" class="sleeping pill sleep" hidden>Durmiendo</span>
   </header>
 
   <!-- PIN -->
   <section id="view-login" class="view" hidden>
     <div class="card center">
+      <img src="/static/brand/logo-vertical-sm.png" alt="T-Rex Bites" class="login-logo">
       <h2>Ingresa el PIN</h2>
       <p class="muted">El PIN de fábrica es <b>1234</b>. Te pediremos cambiarlo.</p>
       <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
@@ -42,7 +45,7 @@
         <h1 id="page-title">Control</h1>
         <p id="page-sub" class="muted"></p>
       </div>
-      <span class="onair" id="onair-desk" hidden>● EN EL AIRE</span>
+      <span class="onair pill live" id="onair-desk" hidden>En el aire</span>
     </header>
 
     <section id="tab-remote" class="tab">
@@ -52,17 +55,17 @@
         <div class="now" id="now-playing">Conectando con la tele…</div>
       </div>
       <div class="remote">
-        <button class="rbtn big" data-remote="up" aria-label="Canal siguiente">CH ▲</button>
-        <button class="rbtn big" data-remote="volume_up" aria-label="Subir volumen">VOL ＋</button>
-        <button class="rbtn big" data-remote="down" aria-label="Canal anterior">CH ▼</button>
-        <button class="rbtn big" data-remote="volume_down" aria-label="Bajar volumen">VOL －</button>
-        <button class="rbtn" data-remote="guide">📺 Guía</button>
-        <button class="rbtn" data-remote="mute">🔇 Silencio</button>
-        <button class="rbtn" data-remote="audio">🗣 Idioma</button>
-        <button class="rbtn" data-remote="subtitles">💬 Subtítulos</button>
+        <button class="rbtn big" data-remote="up" aria-label="Canal siguiente"><i class="ic ic-chevron-up"></i> Canal</button>
+        <button class="rbtn big" data-remote="volume_up" aria-label="Subir volumen"><i class="ic ic-volume-2"></i> Subir</button>
+        <button class="rbtn big" data-remote="down" aria-label="Canal anterior"><i class="ic ic-chevron-down"></i> Canal</button>
+        <button class="rbtn big" data-remote="volume_down" aria-label="Bajar volumen"><i class="ic ic-volume-2"></i> Bajar</button>
+        <button class="rbtn" data-remote="guide"><i class="ic ic-list"></i> Guía</button>
+        <button class="rbtn" data-remote="mute"><i class="ic ic-volume-x"></i> Silencio</button>
+        <button class="rbtn" data-remote="audio"><i class="ic ic-languages"></i> Idioma</button>
+        <button class="rbtn" data-remote="subtitles"><i class="ic ic-captions"></i> Subtítulos</button>
       </div>
       <div class="card" id="extras-card">
-        <h3>⏲ Apagar en…</h3>
+        <h3><i class="ic ic-timer"></i> Apagar en…</h3>
         <div class="btn-row" id="timer-buttons">
           <button class="btn small ghost" data-timer="30">30 min</button>
           <button class="btn small ghost" data-timer="60">1 hora</button>
@@ -70,14 +73,14 @@
           <button class="btn small ghost" data-timer="0" id="timer-cancel" hidden>Cancelar</button>
         </div>
         <p class="muted small" id="timer-line"></p>
-        <h3>💬 Mensaje a la tele</h3>
+        <h3><i class="ic ic-message-square"></i> Mensaje a la tele</h3>
         <div class="add-cat">
-          <input type="text" id="msg-text" maxlength="120" placeholder="Ej: ¡A comer! 🍝">
-          <button class="btn small" id="msg-send" type="button">Enviar</button>
+          <input type="text" id="msg-text" maxlength="120" placeholder="Ej: ¡A comer!">
+          <button class="btn small" id="msg-send" type="button"><i class="ic ic-send"></i> Enviar</button>
         </div>
       </div>
       <div class="card" id="pin-pad-card" hidden>
-        <h2>🔒 Este canal pide PIN</h2>
+        <h2><i class="ic ic-lock"></i> Este canal pide PIN</h2>
         <p class="muted small">Escribe el PIN de canales y aparece en la tele.</p>
         <div class="keypad" id="tv-keypad"></div>
       </div>
@@ -87,7 +90,7 @@
       <div class="channel-list" id="channel-buttons"></div>
       <h3 class="section-title">¿Qué dan ahora?</h3>
       <div class="card" id="now-next"><p class="muted">…</p></div>
-      <a class="btn ghost wide mobile-only" href="/ver">📱 Ver un canal en este aparato</a>
+      <a class="btn ghost wide mobile-only" href="/ver"><i class="ic ic-smartphone"></i> Ver un canal en este aparato</a>
       </div>
       </div>
     </section>
@@ -95,12 +98,12 @@
     <!-- Library: every video, by category and program -->
     <section id="tab-library" class="tab" hidden>
       <div class="card lib-head">
-        <div class="lib-tools"><input type="search" id="lib-search" placeholder="🔎 Buscar un video"></div>
-        <button class="btn small ghost" id="lib-usb">💾 Pendrive</button>
+        <div class="lib-tools"><div class="lib-search-wrap"><i class="ic ic-search"></i><input type="search" id="lib-search" placeholder="Buscar un video"></div></div>
+        <button class="btn small ghost" id="lib-usb"><i class="ic ic-usb"></i> Pendrive</button>
       </div>
       <div class="card" id="usb-card" hidden>
         <div class="card-head">
-          <h2>💾 Importar desde pendrive</h2>
+          <h2><i class="ic ic-usb"></i> Importar desde pendrive</h2>
           <button class="btn small ghost" id="usb-refresh">Buscar</button>
         </div>
         <p class="muted small">Conecta el pendrive al computador de la tele y toca "Buscar". Los videos se copian a la carpeta que tengas abierta, sin pasar por el teléfono.</p>
@@ -127,15 +130,15 @@
 
       <div id="ch-page" hidden>
         <div class="ch-page-head">
-          <button class="btn small ghost" id="ch-back">← Canales</button>
+          <button class="btn small ghost" id="ch-back"><i class="ic ic-arrow-left"></i> Canales</button>
           <img id="ch-page-logo" alt="" class="ch-page-logo">
           <div class="grow"><h2 id="ch-page-title"></h2><p class="muted small" id="ch-page-sub"></p></div>
         </div>
         <nav class="subtabs" id="ch-subtabs">
-          <button data-sub="prog" class="active">🗓 Programación</button>
-          <button data-sub="ads">📺 Comerciales</button>
-          <button data-sub="look">🎨 Apariencia</button>
-          <button data-sub="conf">⚙️ Ajustes</button>
+          <button data-sub="prog" class="active"><i class="ic ic-calendar-clock"></i> Programación</button>
+          <button data-sub="ads"><i class="ic ic-tv"></i> Comerciales</button>
+          <button data-sub="look"><i class="ic ic-palette"></i> Apariencia</button>
+          <button data-sub="conf"><i class="ic ic-settings"></i> Ajustes</button>
         </nav>
         <div class="subpage" id="sub-prog"></div>
         <div class="subpage" id="sub-ads" hidden></div>
@@ -144,28 +147,28 @@
       </div>
 
       <div class="card wizard" id="wizard" hidden>
-        <div class="card-head"><h2>＋ Nuevo canal</h2><button class="btn small ghost" id="wz-cancel">Cancelar</button></div>
+        <div class="card-head"><h2><i class="ic ic-plus"></i> Nuevo canal</h2><button class="btn small ghost" id="wz-cancel">Cancelar</button></div>
         <ol class="steps" id="wz-steps"><li class="on">Nombre</li><li>Tipo</li><li>Qué pasa</li></ol>
         <div class="wz-step" id="wz-1">
           <label class="field">¿Cómo se llama? <input type="text" id="wz-name" maxlength="30" placeholder="Ej: Oliver TV"></label>
           <label class="field">Número de canal <input type="number" id="wz-number" min="1" max="99" inputmode="numeric"></label>
         </div>
         <div class="wz-step" id="wz-2" hidden>
-          <button class="choice" data-kind="allday" type="button"><b>🔁 Todo el día</b><span>Pasa lo que elijas, un video tras otro, a cualquier hora. Ej: un canal solo de Oliver Tree.</span></button>
-          <button class="choice" data-kind="schedule" type="button"><b>🗓 Con horario</b><span>Bloques por hora y día, como un canal de verdad: dibujos en la mañana, películas en la tarde, cierre en la noche.</span></button>
+          <button class="choice" data-kind="allday" type="button"><b><i class="ic ic-repeat"></i> Todo el día</b><span>Pasa lo que elijas, un video tras otro, a cualquier hora. Ej: un canal solo de Oliver Tree.</span></button>
+          <button class="choice" data-kind="schedule" type="button"><b><i class="ic ic-calendar-clock"></i> Con horario</b><span>Bloques por hora y día, como un canal de verdad: dibujos en la mañana, películas en la tarde, cierre en la noche.</span></button>
         </div>
         <div class="wz-step" id="wz-3" hidden>
           <p id="wz-3-title"><b>¿Qué pasa este canal?</b></p>
           <div class="checks" id="wz-content"></div>
           <div id="wz-mode">
-            <label class="radio"><input type="radio" name="wz-mode" value="random" checked> 🎲 Al azar</label>
-            <label class="radio"><input type="radio" name="wz-mode" value="order"> 🔁 En orden <small>(capítulos 01, 02, 03…; elige un solo programa)</small></label>
+            <label class="radio"><input type="radio" name="wz-mode" value="random" checked> Al azar</label>
+            <label class="radio"><input type="radio" name="wz-mode" value="order"> En orden <small>(capítulos 01, 02, 03…; elige un solo programa)</small></label>
           </div>
         </div>
         <p class="error" id="wz-msg" role="status"></p>
         <div class="btn-row">
-          <button class="btn ghost" id="wz-prev" hidden>← Atrás</button>
-          <button class="btn" id="wz-next">Siguiente →</button>
+          <button class="btn ghost" id="wz-prev" hidden><i class="ic ic-arrow-left"></i> Atrás</button>
+          <button class="btn" id="wz-next">Siguiente <i class="ic ic-arrow-right"></i></button>
         </div>
       </div>
     </section>
@@ -173,18 +176,18 @@
     <!-- Settings: the TV in general -->
     <section id="tab-settings" class="tab masonry" hidden>
       <div class="card" id="status-card">
-        <div class="card-head"><h2>🩺 Estado de la tele</h2><button class="btn small ghost" id="st-refresh">Actualizar</button></div>
+        <div class="card-head"><h2><i class="ic ic-activity"></i> Estado de la tele</h2><button class="btn small ghost" id="st-refresh">Actualizar</button></div>
         <div id="st-summary"><p class="muted">Revisando…</p></div>
         <details id="st-details"><summary>Ver el detalle</summary><div id="st-body"></div></details>
         <div class="btn-row">
-          <button class="btn" id="st-repair">🛠 Reparar</button>
-          <a class="btn ghost" href="/api/diagnostics/report" download>📄 Descargar informe</a>
+          <button class="btn" id="st-repair"><i class="ic ic-wrench"></i> Reparar</button>
+          <a class="btn ghost" href="/api/diagnostics/report" download><i class="ic ic-file-text"></i> Descargar informe</a>
         </div>
         <p class="muted small">"Reparar" vuelve a revisar todos los videos y rearma la programación sin cortar lo que se está viendo. Si algo falla, descarga el informe y mándalo.</p>
       </div>
       <div class="card" id="wifi-card">
         <div class="card-head">
-          <h2>📶 WiFi</h2>
+          <h2><i class="ic ic-wifi"></i> WiFi</h2>
           <button class="btn small ghost" id="wifi-scan">Buscar redes</button>
         </div>
         <p class="power-line" id="wifi-status">…</p>
@@ -203,7 +206,7 @@
         <div class="warning" id="wifi-after" hidden></div>
       </div>
       <div class="card" id="bedtime-card">
-        <h2>🌙 Hora de dormir</h2>
+        <h2><i class="ic ic-moon"></i> Hora de dormir</h2>
         <p class="power-line" id="power-line">…</p>
         <div class="btn-row" id="power-buttons"></div>
         <details id="bedtime-details">
@@ -220,7 +223,7 @@
         </details>
       </div>
       <div class="card" id="tv-card">
-        <h2>📺 Opciones de la tele</h2>
+        <h2><i class="ic ic-tv"></i> Opciones de la tele</h2>
         <label class="field">Al cambiar de canal
           <select id="tv-transition"></select>
         </label>
@@ -255,7 +258,8 @@
         <p class="error" id="tv-msg" role="status"></p>
       </div>
       <div class="card" id="remote-card">
-        <h2>📱 Control remoto (control.local)</h2>
+        <h2><i class="ic ic-smartphone"></i> Control remoto del teléfono</h2>
+        <p class="muted small">Desde el teléfono, abre <b>http://control.local</b>.</p>
         <label class="field">Quién puede usarlo
           <select id="rc-mode"></select>
         </label>
@@ -266,23 +270,23 @@
       </div>
 
       <div class="card" id="guide-card">
-        <h2>🗒 Canal guía</h2>
+        <h2><i class="ic ic-list"></i> Canal guía</h2>
         <p class="muted small">Un canal con la grilla de lo que pasa cada canal ahora y después, como el cable de los 2000.</p>
         <label class="switch"><input type="checkbox" id="guide-on"> Tener canal guía</label>
         <label class="field">Número <input type="number" id="guide-number" min="1" max="99" inputmode="numeric"></label>
         <div class="field">
           Música de fondo (MP3)
           <ul class="cat-list" id="guide-music"></ul>
-          <label class="btn small ghost">＋ Subir MP3<input type="file" id="guide-music-file" accept=".mp3,audio/mpeg" hidden></label>
+          <label class="btn small ghost"><i class="ic ic-plus"></i> Subir MP3<input type="file" id="guide-music-file" accept=".mp3,audio/mpeg" hidden></label>
         </div>
         <button class="btn" id="guide-save">Guardar guía</button>
         <p class="error" id="guide-msg" role="status"></p>
       </div>
       <div class="card">
-        <h2>💾 Respaldo</h2>
+        <h2><i class="ic ic-save"></i> Respaldo</h2>
         <p class="muted small">Guarda canales, programación, comerciales, logos y horarios en un archivo. Los videos no van incluidos.</p>
         <div class="btn-row">
-          <a class="btn" href="/api/backup" download>Descargar respaldo</a>
+          <a class="btn" href="/api/backup" download><i class="ic ic-download"></i> Descargar respaldo</a>
           <label class="btn ghost">Restaurar…<input type="file" id="backup-file" accept=".zip,application/zip" hidden></label>
         </div>
         <p class="error" id="backup-msg" role="status"></p>
@@ -290,12 +294,12 @@
         <ul class="cat-list" id="bk-list"></ul>
       </div>
       <div class="card">
-        <h2>📊 Qué se vio</h2>
+        <h2><i class="ic ic-chart-column"></i> Qué se vio</h2>
         <p class="muted small">Lo que pasó la tele cada día (minutos en pantalla).</p>
         <div id="history"></div>
       </div>
       <div class="card" id="update-card">
-        <h2>🔄 Actualizaciones</h2>
+        <h2><i class="ic ic-refresh-cw"></i> Actualizaciones</h2>
         <p class="power-line" id="upd-status">…</p>
         <div class="btn-row">
           <button class="btn small ghost" id="upd-check">Buscar actualización</button>
@@ -305,7 +309,7 @@
         <label class="switch"><input type="checkbox" id="upd-auto"> Actualizar sola de noche <small>(a las 4 de la mañana, si hay una versión nueva)</small></label>
       </div>
       <div class="card" id="pin-card">
-        <h2>🔒 Cambiar PIN</h2>
+        <h2><i class="ic ic-lock"></i> PIN de padres</h2>
         <p class="warning" id="pin-default-warning" hidden>Todavía usas el PIN de fábrica (1234). Cámbialo para que nadie más pueda cambiar la programación.</p>
         <label class="field">PIN actual <input type="password" inputmode="numeric" id="pin-current" autocomplete="current-password"></label>
         <label class="field">PIN nuevo (4 a 8 números) <input type="password" inputmode="numeric" id="pin-new" autocomplete="new-password"></label>
@@ -313,38 +317,40 @@
         <p class="error" id="pin-msg" role="status"></p>
       </div>
       <div class="card">
-        <h2>🛠 Opciones avanzadas</h2>
-        <p class="muted">Para ajustes muy finos de los canales, usa la consola de FieldStation42.</p>
-        <a class="btn ghost" id="advanced-link" href="#" target="_blank" rel="noopener">Abrir consola avanzada</a>
+        <h2><i class="ic ic-wrench"></i> Soporte técnico</h2>
+        <p class="muted small">Herramientas internas de la tele, pensadas para soporte. Un cambio aquí puede dejar canales sin programación.</p>
+        <a class="btn small ghost" id="advanced-link" href="#" target="_blank" rel="noopener">Abrir herramientas técnicas</a>
       </div>
       <div class="card">
-        <button class="btn ghost" id="logout">Cerrar sesión en este aparato</button>
+        <button class="btn ghost" id="logout"><i class="ic ic-log-out"></i> Cerrar sesión en este aparato</button>
       </div>
     </section>
 
     <nav class="tabbar">
-      <div class="side-brand"><img src="/static/icon.svg" alt=""><div><b>T-Rex Bites</b><small>Panel de la tele</small></div></div>
-      <button data-tab="remote" class="active">🎮<span>Control</span></button>
-      <button data-tab="library">📚<span>Biblioteca</span></button>
-      <button data-tab="channels">📺<span>Canales</span></button>
-      <button data-tab="settings">⚙️<span>Ajustes</span></button>
+      <div class="side-brand"><img src="/static/brand/logo-vertical-sm.png" alt="T-Rex Bites"><small>Panel de control</small></div>
+      <button data-tab="remote" class="active"><i class="ic ic-monitor-play"></i><span>Control</span></button>
+      <button data-tab="library"><i class="ic ic-library"></i><span>Biblioteca</span></button>
+      <button data-tab="channels"><i class="ic ic-tv"></i><span>Canales</span></button>
+      <button data-tab="settings"><i class="ic ic-settings"></i><span>Ajustes</span></button>
       <div class="side-links">
-        <a href="/ver" target="_blank" rel="noopener">📱 Ver un canal aquí</a>
+        <a href="/ver" target="_blank" rel="noopener"><i class="ic ic-smartphone"></i> Ver un canal aquí</a>
+        <a href="http://control.local" target="_blank" rel="noopener"><i class="ic ic-radio-tower"></i> control.local</a>
+        <span class="version" id="side-version"></span>
       </div>
     </nav>
   </main>
 
   <div class="uploads-dock" id="uploads-dock" hidden>
-    <div class="card-head"><b id="uploads-title">Subiendo</b><button class="btn small ghost" id="uploads-close" aria-label="Cerrar">✕</button></div>
+    <div class="card-head"><b id="uploads-title">Subiendo</b><button class="btn small ghost" id="uploads-close" aria-label="Cerrar"><i class="ic ic-x"></i></button></div>
     <ul class="uploads" id="upload-list"></ul>
   </div>
   <input type="file" id="file-picker" accept="video/*,.mkv,.avi,.mpg,.ts" multiple hidden>
   <div class="selbar" id="selbar" hidden>
     <span id="sel-count">0 elegidos</span>
     <select id="sel-dest" aria-label="Mover a"></select>
-    <button class="btn small" id="sel-move">Mover</button>
-    <button class="btn small danger" id="sel-delete">🗑</button>
-    <button class="btn small ghost" id="sel-clear" aria-label="Quitar selección">✕</button>
+    <button class="btn small" id="sel-move"><i class="ic ic-folder-open"></i> Mover</button>
+    <button class="btn small danger" id="sel-delete" aria-label="Borrar"><i class="ic ic-trash-2"></i></button>
+    <button class="btn small ghost" id="sel-clear" aria-label="Quitar selección"><i class="ic ic-x"></i></button>
   </div>
 
   <div class="toast" id="toast" role="status" hidden></div>

@@ -34,6 +34,19 @@ function toast(msg) {
   toast.timer = setTimeout(() => { t.hidden = true; }, 2600);
 }
 
+// a line icon from icons.css: ic("tv") → <i class="ic ic-tv">
+function ic(name) {
+  const i = document.createElement("i");
+  i.className = `ic ic-${name}`;
+  i.setAttribute("aria-hidden", "true");
+  return i;
+}
+
+// icon + text in a status line
+function say(node, icon, text) {
+  node.replaceChildren(...(icon ? [ic(icon), " "] : []), text);
+}
+
 function formatSize(bytes) {
   if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(1) + " GB";
   if (bytes >= 1024 ** 2) return Math.round(bytes / 1024 ** 2) + " MB";
@@ -208,7 +221,7 @@ function showProblems(problems) {
     $("tab-remote").prepend(box);
   }
   const long = (n) => (channelsCache.find((c) => c.name === n) || { long_name: n }).long_name;
-  box.replaceChildren(el("b", {}, "⚠️ No se pudo armar la programación de: " + names.map(long).join(", ")),
+  box.replaceChildren(el("b", {}, ic("triangle-alert"), " No se pudo armar la programación de: " + names.map(long).join(", ")),
     el("br"), el("small", {}, "Revisa que tengan videos. Se reintenta solo al subir, mover o guardar."));
 }
 
@@ -267,7 +280,7 @@ function uploadOne(file, channel, tag, where, when) {
           if (e.status && e.status < 500 && e.status !== 408) throw e;
           failures += 1;
           if (failures > 40) throw new Error("Se cortó la conexión con la tele demasiadas veces.");
-          label.textContent = `📶 Se cortó la conexión. Reintentando… (${formatSize(offset)} ya están en la tele)`;
+          say(label, "wifi", `Se cortó la conexión. Reintentando… (${formatSize(offset)} ya están en la tele)`);
           await sleepMs(Math.min(30000, 2000 * failures));
           try { offset = (await api("/api/upload/start", { json: {
             channel, tag, name: file.name, size: file.size,
@@ -276,13 +289,13 @@ function uploadOne(file, channel, tag, where, when) {
       }
       await api(`/api/upload/${start.id}/finish`, { method: "POST" });
       bar.style.width = "100%";
-      label.textContent = "✅ Listo. Los canales que lo usan lo pasan en unos minutos.";
+      say(label, "circle-check", "Listo. Los canales que lo usan lo pasan en unos minutos.");
     } catch (e) {
       item.classList.add("failed");
-      label.textContent = `❌ ${e.message}`;
+      say(label, "circle-x", e.message);
     }
     uploadsPending -= 1;
-    $("uploads-title").textContent = uploadsPending ? `Subiendo ${uploadsPending}…` : "✅ Subidas terminadas";
+    $("uploads-title").textContent = uploadsPending ? `Subiendo ${uploadsPending}…` : "Subidas terminadas";
     if (!uploadsPending) afterUpload.forEach((fn) => fn());
   });
 }
@@ -349,6 +362,7 @@ async function startApp(pinIsDefault) {
     wifiSetup = !!(w.hotspot || w.needs_setup);
   } catch (_) { /* panel without WiFi support */ }
   try { await loadChannels(); } catch (e) { toast(e.message); }
+  if (typeof loadUpdate === "function") loadUpdate(false);
   if (wifiSetup) {
     // opened from the "T-Rex Bites Config" network: WiFi first
     showTab("settings");

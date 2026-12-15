@@ -8,9 +8,9 @@ function convertingText(c) {
   if (!c) return "";
   const n = c.waiting.length + (c.current ? 1 : 0);
   if (!n) return "";
-  if (c.paused) return `🌙 ${n} video(s) esperan la noche para convertirse.`;
+  if (c.paused) return `${n} video(s) esperan la noche para convertirse.`;
   const name = c.current ? c.current.split("/").pop() : "";
-  return `⚙️ Convirtiendo ${n} video(s)${name ? ` · ahora: ${name}` : ""}`;
+  return `Convirtiendo ${n} video(s)${name ? ` · ahora: ${name}` : ""}`;
 }
 
 let tvCache = null;
@@ -92,7 +92,7 @@ async function saveRemoteAccess() {
 // ---------- Estado de la tele ----------
 
 function statusLine(ok, text) {
-  return el("li", { class: ok === true ? "ok" : ok === false ? "bad" : "" }, `${ok === true ? "✅" : ok === false ? "⚠️" : "•"} ${text}`);
+  return el("li", { class: ok === true ? "ok" : ok === false ? "bad" : "" }, ic(ok === true ? "circle-check" : ok === false ? "triangle-alert" : "clock"), ` ${text}`);
 }
 
 async function loadStatus() {
@@ -118,7 +118,7 @@ async function loadStatus() {
     lines.push(statusLine(null, `Disco: ${formatSize(d.disk.free)} libres · versión ${d.version}.`));
     $("st-summary").replaceChildren(el("ul", { class: "status-list" }, ...lines));
     const chRows = d.channels.map((c) => el("li", { class: c.problem ? "bad" : "ok" },
-      `${c.problem ? "⚠️" : "✅"} ${c.number} · ${c.long_name}: `,
+      ic(c.problem ? "triangle-alert" : "circle-check"), ` ${c.number} · ${c.long_name}: `,
       el("span", { class: "muted" }, c.problem || (c.now ? `ahora "${c.now}"` : "programación armada") + (c.schedule_until ? ` · hasta ${c.schedule_until.slice(5)}` : ""))));
     const events = d.events.length ? d.events.map((e) => el("li", { class: e.level === "error" || e.level === "warn" ? "bad" : "" },
       el("small", { class: "muted" }, `${e.time.slice(5, 16).replace("T", " ")} `), e.message)) : [el("li", { class: "muted" }, "Sin novedades.")];
@@ -142,7 +142,7 @@ async function loadBackups() {
   try {
     const r = await api("/api/backups");
     $("bk-list").replaceChildren(...r.backups.map((b) => el("li", {},
-      el("span", {}, `💾 ${b.date.replace("T", " ")}`), el("small", { class: "muted" }, ` ${formatSize(b.size)}`),
+      el("span", {}, ic("save"), ` ${b.date.replace("T", " ")}`), el("small", { class: "muted" }, ` ${formatSize(b.size)}`),
       el("a", { class: "btn small ghost", href: `/api/backups/${encodeURIComponent(b.name)}`, download: b.name }, "Descargar"))));
   } catch (_) { /* optional */ }
 }
@@ -152,7 +152,7 @@ async function loadBackups() {
 function showTimer(power) {
   const t = power && power.timer;
   $("timer-cancel").hidden = !t;
-  $("timer-line").textContent = t ? `⏲ La tele se apaga a las ${t.slice(11, 16)}.` : "";
+  $("timer-line").textContent = t ? `La tele se apaga a las ${t.slice(11, 16)}.` : "";
 }
 
 async function setTimer(minutes) {
@@ -206,9 +206,9 @@ async function convertAll() {
 
 function renderGuideMusic(music) {
   $("guide-music").replaceChildren(...(music.length ? music : []).map((m) => el("li", {},
-    el("span", {}, `🎵 ${m.name}`), el("small", { class: "muted" }, ` ${formatSize(m.size)}`),
+    el("span", {}, ic("music"), ` ${m.name}`), el("small", { class: "muted" }, ` ${formatSize(m.size)}`),
     el("button", { class: "btn small danger", type: "button", "aria-label": `Borrar ${m.name}`,
-      onclick: () => deleteGuideMusic(m.name) }, "✕"))));
+      onclick: () => deleteGuideMusic(m.name) }, ic("x")))));
   if (!music.length) $("guide-music").append(el("li", { class: "muted small" }, "Sin música: la guía se ve en silencio."));
 }
 
@@ -286,7 +286,7 @@ async function usbRefresh() {
     }
     $("usb-drives").replaceChildren(...r.drives.map((d) => el("button", {
       class: "chbtn" + (d.device === usbState.device ? " active" : ""), type: "button", onclick: () => usbOpen(d.device),
-    }, el("span", { class: "num" }, "💾"), `${d.label} · ${formatSize(d.size)}`)));
+    }, el("span", { class: "num" }, ic("usb")), `${d.label} · ${formatSize(d.size)}`)));
     if (!r.job.running) $("usb-status").textContent = "";
   } catch (e) { $("usb-status").textContent = e.message; }
 }
@@ -301,7 +301,7 @@ async function usbOpen(device) {
     let lastFolder = null;
     const rows = [];
     for (const f of r.files) {
-      if (f.folder !== lastFolder) { rows.push(el("div", { class: "usb-folder" }, `📁 ${f.folder || "(principal)"}`)); lastFolder = f.folder; }
+      if (f.folder !== lastFolder) { rows.push(el("div", { class: "usb-folder" }, ic("folder"), ` ${f.folder || "(principal)"}`)); lastFolder = f.folder; }
       rows.push(el("label", { class: "switch usb-file" }, el("input", { type: "checkbox", value: f.path }),
         ` ${f.name} `, el("small", { class: "muted" }, formatSize(f.size))));
     }
@@ -323,7 +323,7 @@ function showUsbJob(job) {
   } else if (usbState.timer) {
     usbState.timer = null;
     const errs = job.errors.length ? ` (${job.errors.length} con error)` : "";
-    $("usb-status").textContent = `✅ Listo: ${job.done} videos copiados${errs}. Ya puedes expulsar el pendrive.`;
+    say($("usb-status"), "circle-check", `Listo: ${job.done} videos copiados${errs}. Ya puedes expulsar el pendrive.`);
     refreshAfterChange().catch(() => {});
   }
 }

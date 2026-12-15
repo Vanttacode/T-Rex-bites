@@ -1,0 +1,94 @@
+/* T-Rex Bites — design system shared by every page (panel, remote, schedule editor, viewer).
+   Colors come from the logo: navy outline, teal, yellow and pink letters, cream TV. */
+
+@font-face { font-family: "Fredoka"; font-weight: 500; font-display: swap; src: url(/static/fonts/fredoka-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url(/static/fonts/fredoka-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url(/static/fonts/fredoka-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 400; font-display: swap; src: url(/static/fonts/nunito-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 600; font-display: swap; src: url(/static/fonts/nunito-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 700; font-display: swap; src: url(/static/fonts/nunito-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 800; font-display: swap; src: url(/static/fonts/nunito-latin-800-normal.woff2) format("woff2"); }
+
+:root {
+  /* brand */
+  --navy: #1e3354;
+  --navy-2: #2a4470;
+  --navy-3: #3a5686;
+  --teal: #12a28b;
+  --teal-dark: #0c7c6a;
+  --teal-soft: #dcf3ee;
+  --yellow: #f7c74a;
+  --yellow-dark: #c99a1c;
+  --yellow-soft: #fff1c7;
+  --pink: #e8456b;
+  --pink-dark: #b92a4c;
+  --pink-soft: #fde4ea;
+  --green: #5db54d;
+  --cream: #fff8e8;
+  --cream-2: #f8eed6;
+  --gray: #93a2b3;
+
+  /* surfaces and text (light theme) */
+  --page: var(--cream);
+  --surface: #ffffff;
+  --sunken: #fbf5e6;
+  --line: #ece2ca;
+  --line-strong: #d9ccae;
+  --text: var(--navy);
+  --text-2: #4b5f7e;
+  --muted: #6f7f96;
+  --accent: var(--teal);
+  --danger: var(--pink);
+
+  --radius-lg: 20px;
+  --radius: 16px;
+  --radius-sm: 11px;
+  --shadow-card: 0 1px 0 rgba(30, 51, 84, 0.04), 0 10px 30px -12px rgba(30, 51, 84, 0.18);
+  --shadow-pop: 0 18px 50px -12px rgba(30, 51, 84, 0.35);
+  --press: 0 3px 0 var(--navy);
+  --ring: 0 0 0 3px rgba(18, 162, 139, 0.35);
+
+  --font-display: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- icons: <i class="ic ic-tv"></i> (shapes live in icons.css) ---------- */
+.ic {
+  display: inline-block; width: 1.2em; height: 1.2em; flex: none; vertical-align: -0.24em;
+  background: currentColor; font-style: normal;
+  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+.ic.lg { width: 1.5em; height: 1.5em; }
+
+/* ---------- status pills ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font: 700 0.72rem/1 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 6px 10px; border-radius: 999px;
+}
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill.live { background: var(--pink-soft); color: var(--pink-dark); }
+.pill.live::before { animation: pulse 1.6s ease-in-out infinite; }
+.pill.sleep { background: #e5ebf5; color: var(--navy-2); }
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 100;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px;
+  background: var(--navy); color: #fff; font: 600 0.95rem var(--font-body);
+  box-shadow: var(--shadow-pop);
+}
+
+/* ---------- small things every page shares ---------- */
+:focus-visible { outline: none; box-shadow: var(--ring); }
+::selection { background: var(--yellow-soft); }
+.brand-word { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.01em; }
+.brand-word .t { color: var(--teal); }
+.brand-word .y { color: var(--yellow-dark); }
+.brand-word .p { color: var(--pink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

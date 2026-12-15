@@ -23,13 +23,18 @@ STATE_DIR = Path(os.environ.get("TREXBITES_STATE_DIR", "/var/lib/trexbites"))
 STATUS_FILE = STATE_DIR / "wifi-status.json"
 BUSY_FILE = STATE_DIR / "wifi-busy"
 
-BG = "#12142b"
-PANEL = "#1f2347"
-TEXT = "#f3f1e8"
-MUTED = "#a9abc9"
-ACCENT = "#ff8a1f"
-GREEN = "#4cd964"
-RED = "#ff5a5a"
+# T-Rex Bites colors (see panel/static/brand.css)
+BG = "#1e3354"
+PANEL = "#2a4470"
+FIELD = "#16263f"
+TEXT = "#fff8e8"
+MUTED = "#c4d1e5"
+ACCENT = "#12a28b"
+ACCENT_ACTIVE = "#0c7c6a"
+YELLOW = "#f7c74a"
+GREEN = "#7dd36b"
+RED = "#ff8fa8"
+LOGO = Path(__file__).resolve().parent.parent / "static" / "brand" / "tv-128.png"
 
 
 def read_status():
@@ -77,8 +82,15 @@ class SetupScreen:
         root.geometry(f"{w}x{h}+0+0")
         root.attributes("-fullscreen", True)
 
-        tk.Label(root, text="Configura el WiFi de T-Rex Bites", font=f(34, True),
-                 fg=ACCENT, bg=BG).pack(pady=(int(24 * scale), int(8 * scale)))
+        head = tk.Frame(root, bg=BG)
+        head.pack(pady=(int(24 * scale), int(8 * scale)))
+        try:
+            self.logo = tk.PhotoImage(file=str(LOGO))
+            tk.Label(head, image=self.logo, bg=BG).pack(side="left", padx=(0, int(14 * scale)))
+        except (tk.TclError, OSError):
+            self.logo = None
+        tk.Label(head, text="Configura el WiFi de T-Rex Bites", font=f(34, True),
+                 fg=YELLOW, bg=BG).pack(side="left")
         self.subtitle = tk.Label(root, text="", font=f(17), fg=MUTED, bg=BG)
         self.subtitle.pack()
 
@@ -88,11 +100,11 @@ class SetupScreen:
         # ---- keyboard / mouse ----
         left = tk.Frame(body, bg=PANEL, padx=int(20 * scale), pady=int(16 * scale))
         left.pack(side="left", fill="both", expand=True)
-        tk.Label(left, text="⌨  Con el teclado", font=f(22, True), fg=TEXT, bg=PANEL).pack(anchor="w")
+        tk.Label(left, text="Con el teclado", font=f(22, True), fg=TEXT, bg=PANEL).pack(anchor="w")
         tk.Label(left, text="1. Elige tu red con las flechas ↑ ↓ y aprieta Enter",
                  font=f(15), fg=MUTED, bg=PANEL).pack(anchor="w", pady=(4, 6))
-        self.listbox = tk.Listbox(left, font=f(20), height=7, bg=BG, fg=TEXT,
-                                  selectbackground=ACCENT, selectforeground="#241200",
+        self.listbox = tk.Listbox(left, font=f(20), height=7, bg=FIELD, fg=TEXT,
+                                  selectbackground=YELLOW, selectforeground=BG,
                                   highlightthickness=2, highlightcolor=ACCENT,
                                   activestyle="none", borderwidth=0)
         self.listbox.pack(fill="both", expand=True)
@@ -100,22 +112,22 @@ class SetupScreen:
                  font=f(15), fg=MUTED, bg=PANEL).pack(anchor="w", pady=(10, 4))
         row = tk.Frame(left, bg=PANEL)
         row.pack(fill="x")
-        self.password = tk.Entry(row, font=f(20), show="•", bg=BG, fg=TEXT,
+        self.password = tk.Entry(row, font=f(20), show="•", bg=FIELD, fg=TEXT,
                                  insertbackground=TEXT, highlightthickness=2,
                                  highlightcolor=ACCENT, borderwidth=0)
         self.password.pack(side="left", fill="x", expand=True, ipady=int(6 * scale))
         self.show_var = tk.BooleanVar(value=False)
         tk.Checkbutton(row, text="Ver clave", variable=self.show_var, command=self._toggle_show,
-                       font=f(14), fg=MUTED, bg=PANEL, selectcolor=BG,
+                       font=f(14), fg=MUTED, bg=PANEL, selectcolor=FIELD,
                        activebackground=PANEL, activeforeground=TEXT).pack(side="left", padx=8)
         buttons = tk.Frame(left, bg=PANEL)
         buttons.pack(fill="x", pady=(10, 0))
         self.connect_btn = tk.Button(buttons, text="Conectar", font=f(18, True), command=self.connect,
-                                     bg=ACCENT, fg="#241200", activebackground="#ffa04a",
+                                     bg=ACCENT, fg="#ffffff", activebackground=ACCENT_ACTIVE, activeforeground="#ffffff",
                                      borderwidth=0, padx=20, pady=6)
         self.connect_btn.pack(side="left")
         tk.Button(buttons, text="Buscar redes (F5)", font=f(15), command=self.scan,
-                  bg="#2a2f5c", fg=TEXT, activebackground="#343a70", borderwidth=0,
+                  bg=FIELD, fg=TEXT, activebackground=BG, activeforeground=TEXT, borderwidth=0,
                   padx=14, pady=6).pack(side="left", padx=10)
         self.status = tk.Label(left, text="", font=f(17, True), fg=MUTED, bg=PANEL,
                                wraplength=int(620 * scale), justify="left")
@@ -124,12 +136,12 @@ class SetupScreen:
         # ---- phone / cable ----
         right = tk.Frame(body, bg=BG, padx=int(24 * scale))
         right.pack(side="left", fill="both")
-        self.phone_title = tk.Label(right, text="📱  Con el teléfono", font=f(22, True), fg=TEXT, bg=BG)
+        self.phone_title = tk.Label(right, text="Con el teléfono", font=f(22, True), fg=TEXT, bg=BG)
         self.phone_text = tk.Label(right, text="", font=f(16), fg=MUTED, bg=BG,
                                    justify="left", wraplength=int(420 * scale))
         self.phone_title.pack(anchor="w")
         self.phone_text.pack(anchor="w", pady=(6, 24))
-        tk.Label(right, text="🔌  Con cable de red", font=f(22, True), fg=TEXT, bg=BG).pack(anchor="w")
+        tk.Label(right, text="Con cable de red", font=f(22, True), fg=TEXT, bg=BG).pack(anchor="w")
         tk.Label(right, text="Conecta un cable al router y espera unos segundos: no hay que configurar nada.",
                  font=f(16), fg=MUTED, bg=BG, justify="left", wraplength=int(420 * scale)).pack(anchor="w", pady=6)
 
@@ -159,7 +171,7 @@ class SetupScreen:
         self.networks = networks
         self.listbox.delete(0, "end")
         for net in networks:
-            lock = "  🔒" if net.get("secure") else ""
+            lock = "  (con clave)" if net.get("secure") else ""
             self.listbox.insert("end", f"  {bars(net.get('signal', 0))}   {net['ssid']}{lock}")
         if networks:
             self.listbox.selection_clear(0, "end")
@@ -204,7 +216,7 @@ class SetupScreen:
     def scan(self):
         if self.working:
             return
-        self._set_status("🔎 Buscando redes…")
+        self._set_status("Buscando redes…")
 
         def work():
             # the card can't search while it is the setup network
@@ -242,7 +254,7 @@ class SetupScreen:
             self._set_status(str(e), RED)
             self.password.focus_set()
             return
-        self._set_status(f"⏳ Conectando a \"{ssid}\"…")
+        self._set_status(f"Conectando a \"{ssid}\"…")
         self.connect_btn.configure(state="disabled")
 
         def work():
@@ -253,10 +265,10 @@ class SetupScreen:
             self.working = False
             self.connect_btn.configure(state="normal")
             if error:
-                self._set_status(f"❌ {error}", RED)
+                self._set_status(str(error), RED)
                 self.password.focus_set()
             else:
-                self._set_status(f"✅ ¡Conectada a \"{ssid}\"! La tele empieza en unos segundos.\n"
+                self._set_status(f"¡Conectada a \"{ssid}\"! La tele empieza en unos segundos.\n"
                                  "Desde tu teléfono, en tu WiFi: http://trexbites.local", GREEN)
 
         self._run(work, done)

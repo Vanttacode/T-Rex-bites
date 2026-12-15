@@ -108,3 +108,16 @@ def test_update_api(env):
     assert data["current"] == "0.2.0-beta"
     assert data["available"] is True and data["latest"]["tag"] == "v0.3.0-beta"
     assert c.post("/api/update").json()["version"] == "v0.3.0-beta"
+
+
+def test_channel_logo_from_sticker(env):
+    c = env["client"]
+    login(c)
+    assert c.post("/api/channels/T-Rex TV/logo/sticker", json={"sticker": "../core"}).status_code == 400
+    resp = c.post("/api/channels/T-Rex TV/logo/sticker", json={"sticker": "cohete"})
+    assert resp.status_code == 200, resp.text
+    conf = conf_of(env)
+    assert conf["default_logo"] == "logo.png"
+    saved = env["fs42"] / "catalog" / "biblioteca" / "canales" / "trextv" / "logos" / "logo.png"
+    assert saved.read_bytes()[:4] == b"\x89PNG"
+    assert c.get("/api/channels/T-Rex TV/logo").content == saved.read_bytes()

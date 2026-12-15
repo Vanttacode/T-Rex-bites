@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Control · T-Rex Bites</title>
-  <meta name="theme-color" content="#12142b">
+  <meta name="theme-color" content="#1e3354">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Control TV">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/static/remote.webmanifest">
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/brand/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/brand.css">
+  <link rel="stylesheet" href="/static/icons.css">
   <link rel="stylesheet" href="/static/remote.css">
 </head>
 <body>
   <!-- PIN -->
   <section id="login" class="login" hidden>
-    <img src="/static/icon.svg" alt="" class="login-logo">
+    <img src="/static/brand/logo-vertical-sm.png" alt="T-Rex Bites" class="login-logo">
     <h1>Control de la tele</h1>
     <p class="muted" id="login-hint">Ingresa el PIN</p>
     <div class="dots" id="dots"></div>
@@ -26,31 +28,32 @@
 
   <!-- Remote -->
   <main id="remote" hidden>
+    <div class="rbrand"><img src="/static/brand/tv-128.png" alt=""><span class="brand-word"><span class="t">T-Rex</span> <span class="p">Bites</span></span></div>
     <header class="now" id="now">
       <img id="now-logo" alt="" class="now-logo">
       <div class="now-text">
         <div class="now-ch" id="now-ch">Conectando…</div>
         <div class="now-title" id="now-title"></div>
       </div>
-      <button class="power" id="power" aria-label="Apagar o encender la tele">⏻</button>
+      <button class="power" id="power" aria-label="Apagar o encender la tele"><i class="ic ic-power"></i></button>
     </header>
 
     <div class="pinpad" id="pinpad" hidden>
-      <p>🔒 Este canal pide PIN</p>
+      <p><i class="ic ic-lock"></i> Este canal pide PIN</p>
       <div class="keypad small" id="tv-keys"></div>
     </div>
 
     <div class="pad">
-      <button class="key ch up" data-a="up" aria-label="Canal siguiente">CH<b>▲</b></button>
-      <button class="key vol up" data-a="volume_up" aria-label="Subir volumen">VOL<b>＋</b></button>
-      <button class="key ch down" data-a="down" aria-label="Canal anterior">CH<b>▼</b></button>
-      <button class="key vol down" data-a="volume_down" aria-label="Bajar volumen">VOL<b>－</b></button>
-      <button class="key flat" data-a="mute">🔇 Silencio</button>
-      <button class="key flat" data-a="guide">📺 Guía</button>
-      <button class="key flat" id="prev">↩ Canal anterior</button>
-      <button class="key flat" id="numbers-toggle">🔢 Números</button>
-      <button class="key flat" data-a="audio">🗣 Idioma</button>
-      <button class="key flat" data-a="subtitles">💬 Subtítulos</button>
+      <button class="key ch up" data-a="up" aria-label="Canal siguiente"><b><i class="ic ic-chevron-up"></i></b>CANAL</button>
+      <button class="key vol up" data-a="volume_up" aria-label="Subir volumen"><b><i class="ic ic-plus"></i></b>VOLUMEN</button>
+      <button class="key ch down" data-a="down" aria-label="Canal anterior">CANAL<b><i class="ic ic-chevron-down"></i></b></button>
+      <button class="key vol down" data-a="volume_down" aria-label="Bajar volumen">VOLUMEN<b><i class="ic ic-minus"></i></b></button>
+      <button class="key flat" data-a="mute"><i class="ic ic-volume-x"></i> Silencio</button>
+      <button class="key flat" data-a="guide"><i class="ic ic-list"></i> Guía</button>
+      <button class="key flat" id="prev"><i class="ic ic-history"></i> Anterior</button>
+      <button class="key flat" id="numbers-toggle"><i class="ic ic-hash"></i> Números</button>
+      <button class="key flat" data-a="audio"><i class="ic ic-languages"></i> Idioma</button>
+      <button class="key flat" data-a="subtitles"><i class="ic ic-captions"></i> Subtítulos</button>
     </div>
     <div class="numbers" id="numbers" hidden>
       <div class="typed" id="typed">–</div>
@@ -60,14 +63,14 @@
     <div class="parents" id="parents" hidden>
       <h2>Solo para adultos</h2>
       <div class="row">
-        <button class="key flat" data-timer="30">⏲ 30 min</button>
-        <button class="key flat" data-timer="60">⏲ 1 hora</button>
-        <button class="key flat" data-timer="0" id="timer-cancel" hidden>Cancelar ⏲</button>
+        <button class="key flat" data-timer="30"><i class="ic ic-timer"></i> 30 min</button>
+        <button class="key flat" data-timer="60"><i class="ic ic-timer"></i> 1 hora</button>
+        <button class="key flat" data-timer="0" id="timer-cancel" hidden>Cancelar</button>
       </div>
       <p class="muted small" id="timer-line"></p>
       <div class="msg-row">
-        <input type="text" id="msg" maxlength="120" placeholder="💬 Mensaje a la tele: ¡A comer! 🍝">
-        <button class="key flat" id="msg-send">Enviar</button>
+        <input type="text" id="msg" maxlength="120" placeholder="Mensaje a la tele: ¡A comer!">
+        <button class="key flat" id="msg-send" aria-label="Enviar mensaje"><i class="ic ic-send"></i></button>
       </div>
     </div>
 

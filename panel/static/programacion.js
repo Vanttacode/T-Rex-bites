@@ -7,8 +7,9 @@ const DAYS = [
   ["friday", "Viernes"], ["saturday", "Sábado"], ["sunday", "Domingo"],
 ];
 const DAY_NAME = Object.fromEntries(DAYS);
-const COLORS = ["#ffb347", "#7ed6ff", "#9cff8a", "#ff8fc7", "#c9a7ff", "#ffe066",
-  "#6ef0d0", "#ff9d7a", "#a3c4ff", "#d4ff7a", "#ffc4e1", "#b5f0ff"];
+// soft versions of the logo colors, then friends of them
+const COLORS = ["#86dcc9", "#ffd970", "#ffa3b8", "#a9c6f3", "#bfe597", "#ffbe8f",
+  "#cdb9f3", "#8fdcec", "#f6acd9", "#dde98a", "#ffd2a6", "#a5dbbb"];
 const SIGNOFF = "signoff";
 const BREAKS = { end: "al final", standard: "repartidos", center: "a la mitad" };
 const DURATIONS = {
@@ -62,6 +63,13 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+function ic(name) {
+  const i = document.createElement("i");
+  i.className = `ic ic-${name}`;
+  i.setAttribute("aria-hidden", "true");
+  return i;
+}
+
 function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
@@ -95,22 +103,22 @@ function blockColor(b) {
 }
 
 function blockTitle(b) {
-  if (b.kind === SIGNOFF) return "🌙 Cierre";
+  if (b.kind === SIGNOFF) return "Cierre";
   return b.tags.map(shortLabel).join(" + ");
 }
 
 function blockMeta(b) {
-  if (b.kind === SIGNOFF) return "fin de transmisión";
+  if (b.kind === SIGNOFF) return [ic("moon"), " fin de transmisión"];
   const bits = [`${hh(b.start)}–${hh(b.end)}`];
-  if (b.tags.length > 1) bits.push("🎲");
-  if (b.mode === "order") bits.push("🔁");
-  if (b.breaks) bits.push(`📺 ${BREAKS[b.breaks]}`);
-  if (b.pauta) bits.push(`📺 ${pautaLabel(b.pauta)}`);
-  if (b.start_video || b.end_video) bits.push("📌");
+  if (b.tags.length > 1) bits.push(ic("dices"));
+  if (b.mode === "order") bits.push(ic("repeat"));
+  if (b.breaks) bits.push(ic("tv"), BREAKS[b.breaks]);
+  if (b.pauta) bits.push(ic("tv"), pautaLabel(b.pauta));
+  if (b.start_video || b.end_video) bits.push(ic("pin"));
   if (b.min_minutes || b.max_minutes) {
-    bits.push(`⏱ ${b.min_minutes ? b.min_minutes + "+" : ""}${b.min_minutes && b.max_minutes ? " " : ""}${b.max_minutes ? "≤" + b.max_minutes : ""} min`);
+    bits.push(ic("timer"), `${b.min_minutes ? b.min_minutes + "+" : ""}${b.min_minutes && b.max_minutes ? " " : ""}${b.max_minutes ? "≤" + b.max_minutes : ""} min`);
   }
-  return bits.join("  ");
+  return bits.flatMap((x, i) => (i ? [" ", x] : [x]));
 }
 
 // ---------- history and saving ----------
@@ -246,7 +254,7 @@ function renderBlock(day, b, index) {
     title: `${blockTitle(b)} · ${hh(b.start)}–${hh(b.end)}`,
   },
   el("span", { class: "name" }, blockTitle(b)),
-  el("span", { class: "meta" }, blockMeta(b)));
+  el("span", { class: "meta" }, ...blockMeta(b)));
   const from = Math.max(b.start, viewStart());
   node.style.left = `${pos(from)}%`;
   node.style.width = `calc(${((b.end - from) / span()) * 100}% - 3px)`;
@@ -259,7 +267,7 @@ function renderBlock(day, b, index) {
 
 function renderPalette() {
   const items = contentList().map((c) => ({ value: c.tag, label: shortLabel(c.tag), color: colorOf(c.tag), program: c.tag.includes("/") }));
-  items.push({ value: SIGNOFF, label: "🌙 Fin de transmisión", color: "#3d4170" });
+  items.push({ value: SIGNOFF, label: "Fin de transmisión", color: "#1e3354" });
   if (!items.some((i) => i.value === st.brush)) st.brush = items[0].value;
   $("palette").replaceChildren(...items.map((it) => {
     const swatch = el("i");
@@ -267,7 +275,7 @@ function renderPalette() {
     return el("button", {
       class: "brush" + (st.brush === it.value ? " active" : "") + (it.program ? " program" : ""), type: "button",
       onclick: () => { st.brush = it.value; renderPalette(); },
-    }, swatch, it.program ? `↳ ${it.label}` : it.label);
+    }, swatch, it.program ? `↳ ${it.label}` : it.label, it.value === SIGNOFF ? ic("moon") : null);
   }));
   const ads = st.channel.ads || {};
   $("ads-info").textContent = ads.enabled
@@ -345,7 +353,7 @@ function renderStatus() {
   $("undo").disabled = !st.undo.length;
   $("redo").disabled = !st.redo.length;
   const s = $("save-state");
-  if (s.textContent !== "Guardando…") s.textContent = dirty ? "● Cambios sin guardar" : "Todo guardado";
+  if (s.textContent !== "Guardando…") s.textContent = dirty ? "Cambios sin guardar" : "Todo guardado";
   s.classList.toggle("dirty", dirty);
 }
 

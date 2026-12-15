@@ -26,13 +26,13 @@ function fmtTime(iso) {
 }
 
 function powerText(power) {
-  if (power && power.state === "setup") return "📶 La tele espera que le configures el WiFi (Ajustes → WiFi).";
+  if (power && power.state === "setup") return "La tele espera que le configures el WiFi (Ajustes → WiFi).";
   if (!power || power.state === "on") {
-    if (power && power.reason === "extra") return `⏰ Hora extra hasta ${fmtTime(power.until)}`;
-    return "📺 La tele está encendida.";
+    if (power && power.reason === "extra") return `Hora extra hasta ${fmtTime(power.until)}`;
+    return "La tele está encendida.";
   }
-  if (power.reason === "manual") return `😴 Apagada por ti hasta ${fmtTime(power.until)}`;
-  return `😴 Hora de dormir: vuelve ${fmtTime(power.until)}`;
+  if (power.reason === "manual") return `Apagada por ti hasta ${fmtTime(power.until)}`;
+  return `Hora de dormir: vuelve ${fmtTime(power.until)}`;
 }
 
 // ---------- bedtime ----------
@@ -40,18 +40,19 @@ function powerText(power) {
 const BT_KEYS = ["sleep_school", "sleep_weekend", "wake_school", "wake_weekend"];
 
 function renderPower(power) {
-  $("power-line").textContent = powerText(power);
+  const icon = power && power.state === "setup" ? "wifi" : (!power || power.state === "on") ? (power && power.reason === "extra" ? "alarm-clock-plus" : "tv") : "bed";
+  say($("power-line"), icon, powerText(power));
   const buttons = [];
   const btn = (label, mode, cls = "btn small") =>
     el("button", { class: cls, onclick: () => setPower(mode) }, label);
   if (power.state === "on" && power.reason !== "extra") {
-    buttons.push(btn("😴 Apagar hasta mañana", "off", "btn small ghost"));
+    buttons.push(btn("Apagar hasta mañana", "off", "btn small ghost"));
   }
   if (power.state === "off" && power.reason === "bedtime") {
-    buttons.push(btn("⏰ Dar 1 hora extra", "on", "btn small ghost"));
+    buttons.push(btn("Dar 1 hora extra", "on", "btn small ghost"));
   }
   if (power.reason === "manual" || power.reason === "extra") {
-    buttons.push(btn("↩ Volver al horario normal", "auto", "btn small ghost"));
+    buttons.push(btn("Volver al horario normal", "auto", "btn small ghost"));
   }
   $("power-buttons").replaceChildren(...buttons);
 }

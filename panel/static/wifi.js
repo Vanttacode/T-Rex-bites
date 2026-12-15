@@ -9,24 +9,25 @@ function bars(signal) {
 }
 
 function wifiStatusText(info) {
-  if (!info.has_wifi && info.ethernet) return "🔌 Conectada por cable de red.";
+  if (!info.has_wifi && info.ethernet) return "Conectada por cable de red.";
   if (info.has_wifi === false) return "Este equipo no tiene WiFi. Usa un cable de red.";
-  if (info.connecting) return "⏳ Conectando…";
-  if (info.connected && info.ssid) return `✅ Conectada a "${info.ssid}"` + (info.ip ? ` · ${info.ip}` : "");
-  if (info.connected) return "🔌 Conectada por cable de red." + (info.ip ? ` · ${info.ip}` : "");
-  if (info.hotspot) return `📡 Modo configuración: la tele creó la red "${info.hotspot_ssid}". Elige tu WiFi de casa:`;
+  if (info.connecting) return "Conectando…";
+  if (info.connected && info.ssid) return `Conectada a "${info.ssid}"` + (info.ip ? ` · ${info.ip}` : "");
+  if (info.connected) return "Conectada por cable de red." + (info.ip ? ` · ${info.ip}` : "");
+  if (info.hotspot) return `Modo configuración: la tele creó la red "${info.hotspot_ssid}". Elige tu WiFi de casa:`;
   return "Sin conexión. En unos segundos la tele abrirá su red de configuración.";
 }
 
 function renderWifi(info) {
   wifiUI.info = info;
-  $("wifi-status").textContent = wifiStatusText(info);
+  const icon = info.connected || info.ethernet ? (info.ssid ? "wifi" : "cable") : info.hotspot ? "radio-tower" : info.connecting ? "hourglass" : "triangle-alert";
+  say($("wifi-status"), icon, wifiStatusText(info));
   $("wifi-error").textContent = info.last_error || "";
   const list = info.networks || [];
   $("wifi-list").replaceChildren(...list.map((n) => el("button", {
     class: "wifi-net" + (info.ssid === n.ssid ? " current" : ""),
     onclick: () => openWifiForm(n.ssid, n.secure),
-  }, el("span", { class: "bars" }, bars(n.signal)), el("span", { class: "ssid" }, n.ssid), n.secure ? "🔒" : "")));
+  }, el("span", { class: "bars" }, bars(n.signal)), el("span", { class: "ssid" }, n.ssid), n.secure ? ic("lock") : "")));
   if (!list.length && info.has_wifi !== false) {
     $("wifi-list").replaceChildren(el("p", { class: "muted small" },
       info.hotspot ? "No se encontraron redes antes de abrir la configuración. Usa \"Otra red\"." : "Toca \"Buscar redes\"."));
@@ -40,7 +41,7 @@ async function loadWifi() {
 }
 
 async function scanWifi() {
-  $("wifi-status").textContent = "🔎 Buscando redes…";
+  $("wifi-status").textContent = "Buscando redes…";
   try { renderWifi(await api("/api/wifi/scan", { method: "POST" })); } catch (e) { toast(e.message); }
 }
 

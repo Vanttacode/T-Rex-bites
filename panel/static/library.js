@@ -22,7 +22,7 @@ function parseDest(value) {
 
 function destGroups(selected) {
   const groups = [];
-  const lib = el("optgroup", { label: "📚 Biblioteca" });
+  const lib = el("optgroup", { label: "Biblioteca" });
   for (const c of libraryCache.content) {
     const program = c.tag.includes("/");
     lib.append(el("option", { value: destValue(null, c.tag) }, program ? `   ↳ ${c.label.split(" › ").pop()}` : c.label));
@@ -30,7 +30,7 @@ function destGroups(selected) {
   groups.push(lib);
   for (const ch of channelsCache) {
     if (!ch.folders.length) continue;
-    const g = el("optgroup", { label: `📺 ${ch.number} · ${ch.long_name}` });
+    const g = el("optgroup", { label: `Canal ${ch.number} · ${ch.long_name}` });
     ch.folders.forEach((f) => g.append(el("option", { value: destValue(ch.name, f.tag) }, f.label)));
     groups.push(g);
   }
@@ -65,14 +65,14 @@ function videoItem(channel, f, v, sizes) {
   box.disabled = v.placeholder;
   const badges = el("span", { class: "vmeta" }, [fmtDuration(v.duration), formatSize(v.size)].filter(Boolean).join(" · "));
   if (v.placeholder) badges.append(el("span", { class: "badge" }, "de ejemplo"));
-  if (v.when) badges.append(el("span", { class: "badge when" }, "🕒 " + v.when));
+  if (v.when) badges.append(el("span", { class: "badge when" }, ic("clock"), " " + v.when));
   if (!v.placeholder && sizes[v.size] > 1) badges.append(el("span", { class: "badge dup" }, "repetido"));
   const img = el("img", { alt: "", loading: "lazy", src: thumbUrl(channel, f.tag, v.name) });
   const item = el("label", { class: "vcard" + (box.checked ? " picked" : ""), title: v.file || v.name },
     box, img, el("span", { class: "vbody" }, el("span", { class: "vname" }, v.file || v.name), badges));
   if (!v.placeholder) {
     item.append(el("button", { class: "vedit", type: "button", title: "Cambiar nombre", "aria-label": `Cambiar nombre de ${v.file || v.name}`,
-      onclick: (e) => { e.preventDefault(); e.stopPropagation(); renameVideo(channel, f, v); } }, "✏️"));
+      onclick: (e) => { e.preventDefault(); e.stopPropagation(); renameVideo(channel, f, v); } }, ic("pencil")));
   }
   box.addEventListener("change", () => {
     if (box.checked) selection.set(k, { channel, tag: f.tag, name: v.name }); else selection.delete(k);
@@ -95,7 +95,7 @@ function whenPicker() {
     summary.textContent = bits.length ? bits.join(" · ") : "Siempre";
   };
   [part, day, month].forEach((s) => s.addEventListener("change", update));
-  const node = el("details", { class: "when-box" }, el("summary", {}, "🕒 ¿Cuándo pueden salir los videos que subas? ", summary),
+  const node = el("details", { class: "when-box" }, el("summary", {}, ic("clock"), " ¿Cuándo pueden salir los videos que subas? ", summary),
     el("p", { class: "muted small" }, "Ej: el comercial de cereales solo en la mañana, el especial de Navidad solo en diciembre."),
     el("div", { class: "time-grid" }, el("label", {}, "Momento del día", part), el("label", {}, "Día", day), el("label", {}, "Mes", month)));
   return { node, value: () => ({ when_part: part.value, when_day: day.value, when_month: month.value }) };
@@ -128,17 +128,17 @@ function folderView(channel, f, opts = {}) {
   const reorderable = real.length > 1 && !opts.small;
   const dupNames = duplicatesIn(f, opts.sizes || sameSizeCount([f]));
   const head = el("div", { class: "pane-head" });
-  if (opts.onBack) head.append(el("button", { class: "btn small ghost", type: "button", onclick: opts.onBack }, "←"));
-  head.append(el("div", { class: "grow" }, el(opts.small ? "h3" : "h2", {}, opts.title || f.label),
+  if (opts.onBack) head.append(el("button", { class: "btn small ghost", type: "button", onclick: opts.onBack, "aria-label": "Volver" }, ic("arrow-left")));
+  head.append(el("div", { class: "grow" }, el(opts.small ? "h3" : "h2", {}, ...(opts.icon ? [ic(opts.icon)] : []), opts.title || f.label),
     el("span", { class: "muted small" }, opts.subtitle || `${real.length} videos${total ? " · " + fmtDuration(total) : ""}`)));
   (opts.actions || []).forEach((a) => head.append(a));
   if (reorderable) head.append(el("button", { class: "btn small ghost", type: "button", title: "Ordenar capítulos",
-    onclick: () => openReorder(channel, f) }, "🔢 Ordenar"));
+    onclick: () => openReorder(channel, f) }, ic("list-ordered"), " Ordenar"));
   if (dupNames.length) head.append(el("button", { class: "btn small ghost", type: "button",
-    onclick: () => deleteDuplicates(channel, f, dupNames) }, `🧹 Borrar ${dupNames.length} repetido${dupNames.length === 1 ? "" : "s"}`));
-  head.append(el("button", { class: "btn small", type: "button", onclick: () => pickFiles(upload) }, "📤 Subir videos"));
+    onclick: () => deleteDuplicates(channel, f, dupNames) }, ic("eraser"), ` Borrar ${dupNames.length} repetido${dupNames.length === 1 ? "" : "s"}`));
+  head.append(el("button", { class: "btn small", type: "button", onclick: () => pickFiles(upload) }, ic("upload"), " Subir videos"));
 
-  const zone = el("div", { class: "drop" }, el("span", {}, "📼 Arrastra videos aquí para subirlos a ", el("b", {}, where)));
+  const zone = el("div", { class: "drop" }, ic("upload"), el("span", {}, "Arrastra videos aquí para subirlos a ", el("b", {}, where)));
   const box = el("div", { class: "folder" + (opts.small ? " small" : "") }, head);
   if (when.node) box.append(when.node);
   if (real.length) box.append(el("label", { class: "switch selall" }, all, " Elegir todos"));
@@ -199,8 +199,8 @@ function openReorder(channel, f) {
       const row = el("li", { draggable: "true", "data-i": String(i) },
         el("span", { class: "grip" }, "⋮⋮"), el("b", {}, String(i + 1).padStart(2, "0")),
         el("span", { class: "rname" }, name.replace(/^\s*\d{1,3}\s*[-_.)]?\s*/, "")),
-        el("button", { class: "btn small ghost", type: "button", "aria-label": "Subir", onclick: () => move(i, -1) }, "↑"),
-        el("button", { class: "btn small ghost", type: "button", "aria-label": "Bajar", onclick: () => move(i, 1) }, "↓"));
+        el("button", { class: "btn small ghost", type: "button", "aria-label": "Subir", onclick: () => move(i, -1) }, ic("arrow-up")),
+        el("button", { class: "btn small ghost", type: "button", "aria-label": "Bajar", onclick: () => move(i, 1) }, ic("arrow-down")));
       row.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", String(i)); row.classList.add("dragging"); });
       row.addEventListener("dragend", () => row.classList.remove("dragging"));
       row.addEventListener("dragover", (e) => e.preventDefault());
@@ -214,7 +214,7 @@ function openReorder(channel, f) {
       return row;
     });
     box.replaceChildren(
-      el("div", { class: "pane-head" }, el("div", { class: "grow" }, el("h2", {}, `🔢 Orden de "${f.label.split(" › ").pop()}"`),
+      el("div", { class: "pane-head" }, el("div", { class: "grow" }, el("h2", {}, ic("list-ordered"), ` Orden de "${f.label.split(" › ").pop()}"`),
         el("span", { class: "muted small" }, "Arrastra (o usa ↑ ↓). Al guardar, los videos quedan como 01, 02, 03… y \"Capítulos en orden\" sigue este orden.")),
       el("button", { class: "btn small ghost", type: "button", onclick: () => redrawCurrent() }, "Cancelar"),
       el("button", { class: "btn small", type: "button", onclick: save }, "Guardar orden")),
@@ -387,15 +387,15 @@ function drawTree() {
         el("button", {
           class: "tree-item" + (tag === libCurrent ? " active" : ""), type: "button",
           onclick: () => { libCurrent = tag; libMobileOpen = true; $("lib-search").value = ""; drawLibrary(); },
-        }, el("span", {}, program ? `↳ ${f.label.split(" › ").pop()}` : `📁 ${f.label}`), el("span", { class: "count" }, String(real))));
+        }, el("span", {}, ic(program ? "corner-down-right" : "folder"), program ? f.label.split(" › ").pop() : f.label), el("span", { class: "count" }, String(real))));
       if (!program) {
         row.append(el("button", { class: "tree-add", type: "button", title: `Nuevo programa en ${cat.label}`,
-          "aria-label": `Nuevo programa en ${cat.label}`, onclick: () => addProgram(cat.tag) }, "＋"));
+          "aria-label": `Nuevo programa en ${cat.label}`, onclick: () => addProgram(cat.tag) }, ic("plus")));
       }
       tree.append(row);
     }
   }
-  tree.append(el("button", { class: "btn small ghost wide", type: "button", onclick: addCategory }, "＋ Nueva categoría"));
+  tree.append(el("button", { class: "btn small ghost wide", type: "button", onclick: addCategory }, ic("plus"), " Nueva categoría"));
   return tree;
 }
 
@@ -410,7 +410,7 @@ function drawLibrary() {
   const sizes = sameSizeCount(folders);
   const pane = el("section", { class: "card lib-pane" });
   if (q) {
-    pane.append(el("h2", {}, `🔎 "${$("lib-search").value.trim()}"`));
+    pane.append(el("h2", {}, ic("search"), ` "${$("lib-search").value.trim()}"`));
     let found = 0;
     for (const f of folders) {
       const videos = f.videos.filter((v) => v.name.toLowerCase().includes(q));
@@ -424,8 +424,8 @@ function drawLibrary() {
     const f = libFolder(libCurrent);
     const users = usedBy(libCurrent);
     const actions = [
-      el("button", { class: "btn small ghost", type: "button", title: "Cambiar nombre", onclick: () => renameFolder(libCurrent) }, "✏️"),
-      el("button", { class: "btn small ghost", type: "button", title: "Quitar", onclick: () => removeFolder(libCurrent) }, "🗑"),
+      el("button", { class: "btn small ghost", type: "button", title: "Cambiar nombre", onclick: () => renameFolder(libCurrent), "aria-label": "Cambiar nombre" }, ic("pencil")),
+      el("button", { class: "btn small ghost", type: "button", title: "Quitar", onclick: () => removeFolder(libCurrent), "aria-label": "Quitar" }, ic("trash-2")),
     ];
     const real = f.videos.filter((v) => !v.placeholder);
     const subtitle = `${real.length} videos` + (users.length ? ` · la usa: ${users.join(", ")}` : " · ningún canal la usa todavía");
@@ -434,7 +434,7 @@ function drawLibrary() {
       onBack: wide.matches ? null : () => { libMobileOpen = false; drawLibrary(); },
     }));
   } else {
-    pane.append(el("p", { class: "muted" }, "Crea tu primera categoría con \"＋ Nueva categoría\"."));
+    pane.append(el("p", { class: "muted" }, "Crea tu primera categoría con \"Nueva categoría\"."));
   }
   const showPane = wide.matches || libMobileOpen || q;
   const showTree = wide.matches || !(libMobileOpen || q);

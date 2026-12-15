@@ -308,12 +308,40 @@ def use_signoff(confs_dir, signoff):
     return changed
 
 
+OLD_OSD_COLOR = [255, 138, 31, 230]
+OSD_COLOR = [247, 199, 74, 235]
+
+
+def rebrand_osd(osd_path):
+    """The channel name on screen goes from the old orange to the logo's yellow,
+    unless the person picked another color."""
+    path = Path(osd_path)
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    changed = False
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, dict) and item.get("type") == "StatusDisplay" and item.get("text_color") == OLD_OSD_COLOR:
+            item["text_color"] = OSD_COLOR
+            changed = True
+    if changed:
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(items, indent=4, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+    return changed
+
+
 def main():
     parser = argparse.ArgumentParser(description="Move T-Rex Bites channels into the shared library")
     parser.add_argument("--confs", required=True)
     parser.add_argument("--fs42", required=True)
     parser.add_argument("--signoff", help="T-Rex Bites' sign-off video, for channels still on FieldStation42's")
+    parser.add_argument("--osd", help="FieldStation42's osd.json: old default colors become the brand's")
     args = parser.parse_args()
+    if args.osd:
+        rebrand_osd(args.osd)
+        return
     if args.signoff:
         use_signoff(args.confs, args.signoff)
         return

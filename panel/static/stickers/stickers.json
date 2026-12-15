@@ -1,0 +1,252 @@
+[
+ {
+  "id": "cohete",
+  "label": "Cohete",
+  "group": "Aventura"
+ },
+ {
+  "id": "estrella",
+  "label": "Estrella",
+  "group": "Aventura"
+ },
+ {
+  "id": "varita",
+  "label": "Varita mágica",
+  "group": "Aventura"
+ },
+ {
+  "id": "globo",
+  "label": "Globo de diálogo",
+  "group": "Aventura"
+ },
+ {
+  "id": "robot",
+  "label": "Robot",
+  "group": "Aventura"
+ },
+ {
+  "id": "escudo-dino",
+  "label": "Escudo dino",
+  "group": "Aventura"
+ },
+ {
+  "id": "heroe",
+  "label": "Superhéroe",
+  "group": "Aventura"
+ },
+ {
+  "id": "arcoiris",
+  "label": "Arcoíris",
+  "group": "Aventura"
+ },
+ {
+  "id": "pelota",
+  "label": "Pelota",
+  "group": "Aventura"
+ },
+ {
+  "id": "planeta",
+  "label": "Planeta",
+  "group": "Aventura"
+ },
+ {
+  "id": "mundo",
+  "label": "Mundo",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "microscopio",
+  "label": "Microscopio",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "quimica",
+  "label": "Química",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "idea",
+  "label": "Idea",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "libro",
+  "label": "Libro",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "abaco",
+  "label": "Ábaco",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "telescopio",
+  "label": "Telescopio",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "atomo",
+  "label": "Átomo",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "graduacion",
+  "label": "Graduación",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "pintura",
+  "label": "Pintura",
+  "group": "Ciencia y escuela"
+ },
+ {
+  "id": "dino",
+  "label": "Dino",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "leon",
+  "label": "León",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "ballena",
+  "label": "Ballena",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "isla",
+  "label": "Isla",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "mariposa",
+  "label": "Mariposa",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "buho",
+  "label": "Búho",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "hoja",
+  "label": "Hoja",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "montana",
+  "label": "Montaña",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "sol",
+  "label": "Sol",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "huella",
+  "label": "Huella",
+  "group": "Animales y naturaleza"
+ },
+ {
+  "id": "radio",
+  "label": "Radio",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "audifonos",
+  "label": "Audífonos",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "notas",
+  "label": "Notas",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "guitarra",
+  "label": "Guitarra",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "microfono",
+  "label": "Micrófono",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "disco",
+  "label": "Disco",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "estrella-baile",
+  "label": "Estrella bailando",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "fiesta",
+  "label": "Fiesta",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "tambor",
+  "label": "Tambor",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "teclado",
+  "label": "Teclado",
+  "group": "Música y fiesta"
+ },
+ {
+  "id": "videojuegos",
+  "label": "Videojuegos",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "trofeo",
+  "label": "Trofeo",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "futbol",
+  "label": "Fútbol",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "basquetbol",
+  "label": "Básquetbol",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "carreras",
+  "label": "Carreras",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "arcade",
+  "label": "Arcade",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "rayo",
+  "label": "Rayo",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "skate",
+  "label": "Skate",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "cronometro",
+  "label": "Cronómetro",
+  "group": "Juegos y deportes"
+ },
+ {
+  "id": "medalla",
+  "label": "Medalla",
+  "group": "Juegos y deportes"
+ }
+]

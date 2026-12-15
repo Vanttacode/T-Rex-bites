@@ -15,10 +15,10 @@ const logoUrl = (c) => `/api/channels/${encodeURIComponent(c.name)}/logo?v=${Dat
 function channelSummary(c) {
   if (c.kind === "allday") {
     const what = c.allday && c.allday.tags.length ? c.allday.tags.map(contentLabel).join(" + ") : "nada elegido";
-    return `🔁 Todo el día · ${what}`;
+    return `Todo el día · ${what}`;
   }
   const hours = Object.values(c.blocks || {}).flat().filter((b) => b.kind === "show").reduce((t, b) => t + b.end - b.start, 0);
-  return `🗓 Con horario · ${hours} h por semana${c.ads && c.ads.enabled ? " · 📺 comerciales" : ""}`;
+  return `Con horario · ${hours} h por semana${c.ads && c.ads.enabled ? " · con comerciales" : ""}`;
 }
 
 async function openChannelsTab() {
@@ -48,8 +48,8 @@ function drawChannelList() {
   }, el("img", { class: "chlogo", alt: "", loading: "lazy", src: logoUrl(c) }),
   el("span", { class: "chtext" }, el("span", { class: "num" }, String(c.number)), el("b", {}, c.long_name),
     el("small", {}, channelSummary(c)),
-    c.number === currentChannel ? el("span", { class: "live-tag" }, "● En pantalla") : ""))),
-  el("button", { class: "ch-card new", type: "button", onclick: openWizard }, el("span", { class: "big" }, "＋"), el("b", {}, "Nuevo canal")));
+    c.number === currentChannel ? el("span", { class: "live-tag" }, "En pantalla") : ""))),
+  el("button", { class: "ch-card new", type: "button", onclick: openWizard }, el("span", { class: "big" }, ic("plus")), el("b", {}, "Nuevo canal")));
 }
 
 // ---------- one channel ----------
@@ -99,7 +99,7 @@ function contentChecks(selected, mode, onChange) {
     }
     box.append(group);
   }
-  if (!libraryCache.categories.length) box.append(el("p", { class: "muted" }, "La biblioteca está vacía: crea categorías en 📚 Biblioteca."));
+  if (!libraryCache.categories.length) box.append(el("p", { class: "muted" }, "La biblioteca está vacía: crea categorías en Biblioteca."));
   return box;
 }
 
@@ -110,9 +110,9 @@ function drawProg(c) {
   if (c.kind === "allday") {
     const current = c.allday || { tags: [], mode: "random" };
     const modeRadios = el("div", { class: "radios" },
-      el("label", { class: "radio" }, el("input", { type: "radio", name: "ad-mode", value: "random" }), " 🎲 Al azar"),
+      el("label", { class: "radio" }, el("input", { type: "radio", name: "ad-mode", value: "random" }), " Al azar"),
       el("label", { class: "radio" }, el("input", { type: "radio", name: "ad-mode", value: "order" }),
-        " 🔁 En orden ", el("small", {}, "(capítulos 01, 02, 03…; con un solo programa)")));
+        " En orden ", el("small", {}, "(capítulos 01, 02, 03…; con un solo programa)")));
     modeRadios.querySelector(`input[value="${current.mode}"]`).checked = true;
     root.replaceChildren(el("div", { class: "card" },
       el("h3", {}, "¿Qué pasa este canal todo el día?"),
@@ -136,11 +136,11 @@ function drawProg(c) {
     const blocks = (c.blocks[d] || []);
     return el("details", { class: "day-list" }, el("summary", {}, name, el("small", { class: "muted" }, ` ${blocks.filter((b) => b.kind === "show").length} bloques`)),
       ...(blocks.length ? blocks.map((b) => el("div", { class: "day-block" }, el("b", {}, `${hh(b.start)}–${hh(b.end)}`),
-        b.kind === "signoff" ? " 🌙 Fin de transmisión" : ` ${b.tags.map(contentLabel).join(" + ")}${b.mode === "order" ? " 🔁" : ""}`))
+        b.kind === "signoff" ? [ic("moon"), " Fin de transmisión"] : [` ${b.tags.map(contentLabel).join(" + ")}`, b.mode === "order" ? ic("repeat") : ""]).flat())
         : [el("p", { class: "muted" }, "Fuera del aire todo el día.")]));
   });
   root.replaceChildren(el("div", { class: "card" },
-    el("p", { class: "warning" }, "💻 Para armar la programación (arrastrar bloques por hora) abre este panel en un computador: Canales → este canal → Programación."),
+    el("p", { class: "warning" }, ic("monitor"), " Para armar la programación (arrastrar bloques por hora) abre este panel en un computador: Canales → este canal → Programación."),
     ...days), specialsCard(c));
 }
 
@@ -150,11 +150,11 @@ function specialsCard(c) {
   const dayName = Object.fromEntries(DAY_NAMES);
   const fmt = (md) => { const [m, d] = md.split("-").map(Number); return new Date(2000, m - 1, d).toLocaleDateString("es", { day: "numeric", month: "long" }); };
   const list = el("ul", { class: "cat-list" }, ...items.map((x, i) => el("li", {},
-    el("span", {}, `🎉 ${x.label}: ${fmt(x.from)}${x.to !== x.from ? ` al ${fmt(x.to)}` : ""} · como un ${dayName[x.like].toLowerCase()}`),
+    el("span", {}, ic("party-popper"), ` ${x.label}: ${fmt(x.from)}${x.to !== x.from ? ` al ${fmt(x.to)}` : ""} · como un ${dayName[x.like].toLowerCase()}`),
     el("button", { class: "btn small danger", type: "button", "aria-label": `Quitar ${x.label}`, onclick: () => {
       items.splice(i, 1);
       save(items, "Día especial quitado");
-    } }, "✕"))));
+    } }, ic("x")))));
   const label = el("input", { type: "text", maxlength: "30", placeholder: "Ej: Navidad, Cumpleaños de Tomás" });
   const from = el("input", { type: "date" });
   const to = el("input", { type: "date" });
@@ -170,7 +170,7 @@ function specialsCard(c) {
     } catch (e) { toast(e.message); }
   };
   return el("div", { class: "card specials" },
-    el("h3", {}, "📅 Días especiales"),
+    el("h3", {}, ic("calendar-days"), " Días especiales"),
     el("p", { class: "muted small" }, "Feriados, cumpleaños o vacaciones: esos días el canal pasa la programación de otro día de la semana (por ejemplo, la del domingo). Se repiten cada año."),
     list,
     el("div", { class: "row2" }, el("label", { class: "field" }, "Nombre", label), el("label", { class: "field" }, "Usa la programación del", like)),
@@ -178,7 +178,7 @@ function specialsCard(c) {
     el("button", { class: "btn", type: "button", onclick: () => {
       if (!label.value.trim() || !from.value) { toast("Escribe un nombre y la fecha."); return; }
       save([...items, { label: label.value.trim(), from: md(from.value), to: md(to.value || from.value), like: like.value }], "Día especial agregado");
-    } }, "＋ Agregar día especial"));
+    } }, ic("plus"), " Agregar día especial"));
 }
 
 function pautaList(c) {
@@ -186,19 +186,19 @@ function pautaList(c) {
   const save = (pautas, msg) => saveChannel(c, { pautas }, msg);
   const current = () => c.pautas.map((p) => ({ tag: p.tag, label: p.label }));
   for (const p of c.pautas) {
-    list.append(el("li", {}, el("span", {}, `📺 ${p.label}`),
+    list.append(el("li", {}, el("span", {}, ic("tv"), ` ${p.label}`),
       el("button", { class: "btn small ghost", type: "button", title: "Cambiar nombre", onclick: () => {
         const label = (prompt("Nuevo nombre de la pauta:", p.label) || "").trim();
         if (label) save(current().map((x) => (x.tag === p.tag ? { ...x, label } : x)), "Pauta renombrada");
-      } }, "✏️"),
+      } }, ic("pencil")),
       el("button", { class: "btn small danger", type: "button", title: "Quitar", onclick: () => {
         if (confirm(`¿Quitar la pauta "${p.label}"? Sus videos quedan guardados en el disco.`)) save(current().filter((x) => x.tag !== p.tag), "Pauta quitada");
-      } }, "✕")));
+      } }, ic("x"))));
   }
   list.append(el("li", {}, el("button", { class: "btn small ghost", type: "button", onclick: () => {
     const label = (prompt("Nombre de la pauta nueva (ej: Juguetes, Cereales):") || "").trim();
     if (label) save([...current(), label], `Pauta "${label}" creada`);
-  } }, "＋ Nueva pauta")));
+  } }, ic("plus"), " Nueva pauta")));
   return list;
 }
 
@@ -221,7 +221,7 @@ function drawAds(c) {
   const duration = el("select", {}, ...durations.map((d) => el("option", { value: String(d) }, d < 60 ? `${d} segundos` : `${d / 60} minuto${d === 60 ? "" : "s"}`)));
   duration.value = String(ads.duration);
   const settings = el("div", { class: "card" },
-    el("label", { class: "switch" }, on, " 📺 Pasar comerciales en este canal"),
+    el("label", { class: "switch" }, on, " Pasar comerciales en este canal"),
     el("div", { class: "row2" }, el("label", { class: "field" }, "Cuándo", strategy), el("label", { class: "field" }, "Duración de cada tanda", duration)),
     el("button", { class: "btn", type: "button", onclick: () => saveChannel(c, {
       ads: { enabled: on.checked, strategy: strategy.value, duration: Number(duration.value) },
@@ -232,7 +232,7 @@ function drawAds(c) {
     const general = folder("_comerciales");
     if (general) {
       parts.push(el("div", { class: "card" }, folderView(c.name, general, {
-        title: "📺 Comerciales del canal", where: `${c.long_name} › Comerciales`, showWhen: true, small: true,
+        title: "Comerciales del canal", icon: "tv", where: `${c.long_name} › Comerciales`, showWhen: true, small: true,
         subtitle: "Salen en todas las tandas (salvo en bloques con pauta propia).",
       })));
     }
@@ -241,10 +241,33 @@ function drawAds(c) {
       pautaList(c)));
     for (const p of c.pautas) {
       const f = folder(`_pauta/${p.tag}`);
-      if (f) parts.push(el("div", { class: "card" }, folderView(c.name, f, { title: `📺 Pauta: ${p.label}`, where: `${c.long_name} › ${p.label}`, showWhen: true, small: true })));
+      if (f) parts.push(el("div", { class: "card" }, folderView(c.name, f, { title: `Pauta: ${p.label}`, icon: "tv", where: `${c.long_name} › ${p.label}`, showWhen: true, small: true })));
     }
   }
   root.replaceChildren(...parts);
+}
+
+// ready-made T-Rex Bites stickers as channel logos
+let stickerList = null;
+async function toggleStickers(c, box) {
+  box.hidden = !box.hidden;
+  if (box.hidden || box.childElementCount) return;
+  try {
+    if (!stickerList) stickerList = await (await fetch("/static/stickers/stickers.json")).json();
+  } catch (_) { toast("No se pudo cargar la galería."); return; }
+  const groups = [...new Set(stickerList.map((s) => s.group))];
+  box.append(...groups.flatMap((g) => [el("h4", {}, g), el("div", { class: "sticker-grid" },
+    ...stickerList.filter((s) => s.group === g).map((s) => el("button", {
+      class: "sticker", type: "button", title: s.label, "aria-label": `Usar ${s.label} como logo`,
+      onclick: async () => {
+        try {
+          await api(`/api/channels/${encodeURIComponent(c.name)}/logo/sticker`, { json: { sticker: s.id } });
+          toast(`Logo: ${s.label}. La tele lo muestra en unos segundos.`);
+          await loadChannels();
+          drawChannels();
+        } catch (e) { toast(e.message); }
+      },
+    }, el("img", { src: `/static/stickers/${s.id}.png`, alt: "", loading: "lazy" }), el("span", {}, s.label))))]));
 }
 
 function drawLook(c) {
@@ -267,14 +290,17 @@ function drawLook(c) {
     await loadChannels();
     drawChannels();
   });
+  const gallery = el("div", { class: "sticker-gallery", hidden: true });
   const logoCard = el("div", { class: "card" }, el("h3", {}, "Logo del canal"),
     el("p", { class: "muted small" }, "Aparece en una esquina de la pantalla. Mejor un PNG con fondo transparente."),
     el("div", { class: "logo-row" }, el("img", { id: "ch-logo-img", alt: "Logo del canal", src: logoUrl(c) }),
       el("div", { class: "logo-actions" },
-        el("label", { class: "btn small ghost" }, "Cambiar logo", file),
+        el("button", { class: "btn small", type: "button", onclick: () => toggleStickers(c, gallery) }, ic("palette"), " Elegir un dibujo"),
+        el("label", { class: "btn small ghost" }, ic("upload"), " Subir imagen", file),
         logo.custom ? el("button", { class: "btn small ghost", type: "button", onclick: async () => {
           try { await api(`/api/channels/${encodeURIComponent(c.name)}/logo`, { method: "DELETE" }); toast("Ahora usa el logo de T-Rex Bites"); await loadChannels(); drawChannels(); } catch (e) { toast(e.message); }
         } }, "Usar logo T-Rex") : "")),
+    gallery,
     el("label", { class: "switch" }, show, " Mostrar logo en pantalla"),
     el("label", { class: "switch" }, permanent, " Siempre visible ", el("small", {}, "(si no, aparece unos segundos al cambiar de programa)")),
     el("button", { class: "btn", type: "button", onclick: () => saveChannel(c, { logo: { show: show.checked, permanent: permanent.checked } }, "Logo guardado") }, "Guardar"));
@@ -282,14 +308,14 @@ function drawLook(c) {
   const bumps = c.folders.find((f) => f.tag === "_cortinillas");
   if (bumps) {
     parts.push(el("div", { class: "card" }, folderView(c.name, bumps, {
-      title: "🎬 Cortinillas", where: `${c.long_name} › Cortinillas`, small: true,
+      title: "Cortinillas", icon: "clapperboard", where: `${c.long_name} › Cortinillas`, small: true,
       subtitle: "Videos cortos entre programas: \"Ya volvemos\", la presentación del canal…",
     })));
   }
   const fixed = c.folders.find((f) => f.tag === "_fijos");
   if (fixed) {
     parts.push(el("div", { class: "card" }, folderView(c.name, fixed, {
-      title: "📌 Videos fijos", where: `${c.long_name} › Videos fijos`, small: true,
+      title: "Videos fijos", icon: "pin", where: `${c.long_name} › Videos fijos`, small: true,
       subtitle: "Para el inicio o el final de un bloque (ej: \"¡Comienza la hora de Bluey!\"). Se eligen en el editor de programación.",
     })));
   }
@@ -306,7 +332,7 @@ function drawConf(c) {
     el("div", { class: "card" },
       el("label", { class: "field" }, "Nombre (así aparece en la tele)", name),
       el("label", { class: "field" }, "Número", number),
-      el("label", { class: "switch" }, parental, " 🔒 Pedir PIN para ver este canal ",
+      el("label", { class: "switch" }, parental, " Pedir PIN para ver este canal ",
         el("small", {}, "(el PIN se define en Ajustes → Opciones de la tele)")),
       el("button", { class: "btn", type: "button", onclick: () => saveChannel(c, {
         long_name: name.value, number: Number(number.value), parental: parental.checked,
@@ -314,7 +340,7 @@ function drawConf(c) {
     el("div", { class: "card" },
       el("h3", {}, "Duplicar"),
       el("p", { class: "muted small" }, "Crea otro canal igual: misma programación, comerciales, cortinillas y logo."),
-      el("button", { class: "btn ghost", type: "button", onclick: () => duplicateChannel(c) }, "⧉ Duplicar este canal")),
+      el("button", { class: "btn ghost", type: "button", onclick: () => duplicateChannel(c) }, ic("copy-plus"), " Duplicar este canal")),
     el("div", { class: "card" },
       el("h3", {}, "Borrar"),
       el("p", { class: "muted small" }, "Los videos de la biblioteca no se borran."),
@@ -372,7 +398,7 @@ function drawWizard() {
   [1, 2, 3].forEach((n) => { $(`wz-${n}`).hidden = n !== wz.step; });
   [...$("wz-steps").children].forEach((li, i) => li.classList.toggle("on", i < wz.step));
   $("wz-prev").hidden = wz.step === 1;
-  $("wz-next").textContent = wz.step === 3 ? "✓ Crear canal" : "Siguiente →";
+  $("wz-next").replaceChildren(...(wz.step === 3 ? [ic("check"), " Crear canal"] : ["Siguiente ", ic("arrow-right")]));
   document.querySelectorAll("#wz-2 .choice").forEach((b) => b.classList.toggle("active", b.dataset.kind === wz.kind));
   if (wz.step === 3) {
     $("wz-3-title").replaceChildren(el("b", {}, wz.kind === "allday" ? "¿Qué pasa este canal todo el día?"
