@@ -148,10 +148,10 @@ def fade_out(canvas, frame, frames, length=8):
 
 # ---------- output ----------
 
-def encode(name, title, frames, render, fx, seconds=12):
+def encode(name, title, frames, render, fx, seconds=12, tune=1):
     """Write <name>.mp4 (music + effects, -16 LUFS like the rest of the TV) and <name>.fx.flac."""
     OUT.mkdir(parents=True, exist_ok=True)
-    music = musica.comercial(seconds)
+    music = musica.comercial(seconds, tune)
     tmp = OUT / f"{name}.mix.wav"
     musica.save(OUT / f"{name}.fx.flac", musica.to_stereo(musica.normalize(fx, 0.7)))
     musica.save(tmp, musica.to_stereo(musica.normalize(music * 0.55 + fx * 0.8)))

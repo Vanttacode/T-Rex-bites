@@ -107,6 +107,35 @@ def song(beat):
                drums(32, beat))
 
 
+# a second tune, bouncier, in G: for commercials that should not sound like the others
+MELODY_2 = [  # 8 bars of 4 beats
+    ("G4", 0.5), ("B4", 0.5), ("D5", 1), ("B4", 0.5), ("D5", 0.5), ("G5", 1),
+    ("E5", 1), ("C5", 1), ("E5", 1), (None, 1),
+    ("D5", 0.5), ("E5", 0.5), ("D5", 1), ("B4", 1), ("G4", 1),
+    ("A4", 1), ("B4", 0.5), ("C5", 0.5), ("D5", 2),
+    ("G5", 1), ("F#5", 0.5), ("E5", 0.5), ("D5", 1), ("B4", 1),
+    ("C5", 1), ("E5", 1), ("G5", 1), ("E5", 1),
+    ("D5", 0.5), ("C5", 0.5), ("B4", 1), ("A4", 1), ("D5", 1),
+    ("G4", 1), ("B4", 1), ("G4", 2),
+]
+CHORD_2 = {"G": ["G3", "D4"], "C": ["C3", "G3"], "D": ["D3", "A3"], "E": ["E3", "B3"]}
+BARS_2 = ["G", "C", "G", "D", "G", "C", "D", "G"]
+
+
+def song2(beat):
+    """32 beats: hopping bass (root, fifth), offbeat chords and drums."""
+    bass = line([(CHORD_2[c][i % 2], 1) for c in BARS_2 for i in range(4)], beat, shape="triangle", vol=0.3)
+    stabs = []
+    for c in BARS_2:
+        root = {"G": ["G4", "B4", "D5"], "C": ["C5", "E5", "G5"], "D": ["D5", "F#5", "A5"]}[c]
+        for _ in range(4):
+            stabs += [(None, 0.5)] + [(root[1], 0.5)]
+    return mix(line(MELODY_2, beat, duty=0.125, vol=0.15, release=0.04),
+               bass,
+               line(stabs, beat, duty=0.25, vol=0.06, release=0.05),
+               drums(32, beat))
+
+
 def to_stereo(x, width=0.002):
     shift = int(RATE * width)
     right = np.concatenate([np.zeros(shift), x[:-shift]])
@@ -145,14 +174,16 @@ def tanda():
     return to_stereo(normalize(fit(np.concatenate([one, one]), 30)))
 
 
-def comercial(seconds=12):
-    beat = 0.375  # 160 bpm
-    body = song(beat)[: int(RATE * (seconds - 2))]
+def comercial(seconds=12, tune=1):
+    """tune 1: the T-Rex Bites song (160 bpm); tune 2: the bouncier one (150 bpm, in G)."""
+    beat = 0.375 if tune == 1 else 0.4
+    body = (song(beat) if tune == 1 else song2(beat))[: int(RATE * (seconds - 2))]
     fade = int(RATE * 0.3)
     body[-fade:] *= np.linspace(1, 0, fade)
     # the last two seconds: a bright final chord
+    chord, low = (["C4", "E4", "G4", "C5"], "C3") if tune == 1 else (["G4", "B4", "D5", "G5"], "G2")
     end = mix(*[tone(freq(n), 2.0, shape="square", duty=0.25, vol=0.1, release=1.2)
-                for n in ["C4", "E4", "G4", "C5"]], tone(freq("C3"), 2.0, shape="triangle", vol=0.3, release=1.2))
+                for n in chord], tone(freq(low), 2.0, shape="triangle", vol=0.3, release=1.2))
     return normalize(np.concatenate([body, end]))
 
 
@@ -196,6 +227,24 @@ def boing(seconds=0.3):
     t = np.arange(int(RATE * seconds)) / RATE
     f = 220 + 260 * np.sin(np.pi * t / seconds)
     return np.sign(np.sin(2 * np.pi * np.cumsum(f) / RATE)) * np.exp(-t * 9) * 0.18
+
+
+def crunch(seed=0):
+    """A crunchy bite: two quick noise bursts."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for k in range(3):
+        n = int(RATE * 0.045)
+        t = np.arange(n) / RATE
+        out += [rng.uniform(-1, 1, n) * np.exp(-t * 60) * 0.5, np.zeros(int(RATE * 0.02))]
+    return np.concatenate(out)
+
+
+def powerup():
+    """Arcade power-up: a fast rising arpeggio."""
+    notes = ["C5", "E5", "G5", "C6", "E6", "G6", "C7"]
+    return np.concatenate([tone(freq(n), 0.06, duty=0.25, vol=0.25, release=0.02) for n in notes]
+                          + [tone(freq("C7"), 0.3, duty=0.25, vol=0.2, release=0.25)])
 
 
 def place(track, clip, at):
