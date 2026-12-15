@@ -336,6 +336,30 @@ def rebrand_guide(confs_dir, guide_image=None):
         os.replace(tmp, path)
 
 
+def share_commercials(confs_dir, fs42_dir):
+    """Each channel's commercials go to the break shared by every channel (v1.2).
+    The videos are moved, not copied; the T-Rex sample clips are dropped."""
+    target = channels.tanda_folder(fs42_dir)
+    changed = 0
+    for path, conf in channels._station_files(Path(confs_dir)):
+        old = channels.share_commercials(conf, fs42_dir)
+        if old is None:
+            continue
+        target.mkdir(parents=True, exist_ok=True)
+        if old.is_dir():
+            for child in sorted(old.iterdir()):
+                if child.is_file() and child.name in PLACEHOLDERS:
+                    child.unlink()
+                else:
+                    merge_move(child, target / child.name)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"station_conf": conf}, indent=2, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+        log(f"comerciales de {conf.get('network_long_name') or conf['network_name']} pasados a la tanda compartida")
+        changed += 1
+    return changed
+
+
 OLD_OSD_COLOR = [255, 138, 31, 230]
 OSD_COLOR = [247, 199, 74, 235]
 
@@ -374,6 +398,7 @@ def main():
         use_signoff(args.confs, args.signoff)
         add_next_up(args.confs)
         rebrand_guide(args.confs, Path(args.signoff).parent / "guia.png")
+        share_commercials(args.confs, args.fs42)
         return
     migrate(args.confs, args.fs42)
     sync_names(args.confs)

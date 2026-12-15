@@ -113,6 +113,7 @@ const PAGES = {
   remote: ["Control", "Cambia de canal y el volumen. En el teléfono, abre http://control.local: es solo el control remoto."],
   library: ["Biblioteca", "Todos los videos de la tele, en categorías y programas. Arrastra videos a una carpeta para subirlos."],
   channels: ["Canales", "Cada canal elige qué pasar de la biblioteca, y tiene sus comerciales, logo y ajustes."],
+  tanda: ["Comerciales", "Los comerciales que pasan las tandas de todos los canales, y su música."],
   settings: ["Ajustes", "WiFi, hora de dormir, opciones de la tele, canal guía, respaldo y actualizaciones."],
 };
 // old addresses (#upload, #more, ...) still open something sensible
@@ -131,6 +132,7 @@ function showTab(name) {
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   if (name === "library") openLibraryTab();
   if (name === "channels") openChannelsTab();
+  if (name === "tanda") openTandaTab();
   if (name === "settings") openSettingsTab();
 }
 

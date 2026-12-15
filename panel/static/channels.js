@@ -229,6 +229,9 @@ function drawAds(c) {
   const parts = [settings];
   if (ads.enabled) {
     const folder = (tag) => c.folders.find((f) => f.tag === tag);
+    parts.push(el("div", { class: "card" }, el("h3", {}, ic("clapperboard"), " Comerciales"),
+      el("p", { class: "muted small" }, "Los comerciales son los mismos para todos los canales: se suben en la pestaña Comerciales, donde también eliges la música."),
+      el("button", { class: "btn small ghost", type: "button", onclick: () => showTab("tanda") }, "Ir a Comerciales")));
     const general = folder("_comerciales");
     if (general) {
       parts.push(el("div", { class: "card" }, folderView(c.name, general, {

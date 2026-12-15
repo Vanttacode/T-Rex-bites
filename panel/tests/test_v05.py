@@ -34,7 +34,7 @@ def test_pautas_and_fixed_videos(env):
     ch = trex(c)
     assert ch["pautas"] == [{"tag": "juguetes", "label": "Juguetes"}]
     tags = [f["tag"] for f in ch["folders"]]
-    assert "_pauta/juguetes" in tags and "_fijos" in tags and "_comerciales" in tags
+    assert "_pauta/juguetes" in tags and "_fijos" in tags and "_comerciales" not in tags
     own = env["fs42"] / "catalog" / "biblioteca" / "canales" / "trextv"
     assert (own / "pautas" / "juguetes" / "_ident_trexbites.mp4").exists()
     week = ch["blocks"]

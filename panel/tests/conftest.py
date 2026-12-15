@@ -68,8 +68,9 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("TREXBITES_FS42_URL", "http://127.0.0.1:9")
 
     # settings are read when the modules load: reload them all with this test's folders
-    from trexbites_panel import core, routes_channels, routes_library, routes_settings, routes_tv, routes_watch
-    for module in (core, routes_library, routes_channels, routes_settings, routes_tv, routes_watch):
+    from trexbites_panel import (core, routes_channels, routes_library, routes_settings, routes_tanda, routes_tv,
+                                 routes_watch)
+    for module in (core, routes_library, routes_channels, routes_settings, routes_tanda, routes_tv, routes_watch):
         importlib.reload(module)
     from trexbites_panel import app as app_module
     app_module = importlib.reload(app_module)

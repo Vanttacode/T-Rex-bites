@@ -19,18 +19,18 @@ def test_enable_commercials(env):
     assert resp.status_code == 200, resp.text
     conf = conf_of(env)
     assert conf["commercial_free"] is False
-    assert conf["commercial_dir"] == "canales/trextv/comerciales"
+    assert conf["commercial_dir"] == "_tanda"
     assert (conf["break_strategy"], conf["break_duration"]) == ("end", 90)
-    # commercials get their own folder with a sample clip, shown in the panel
-    folder = env["fs42"] / "catalog" / "biblioteca" / "canales" / "trextv" / "comerciales"
+    # every channel shares one commercials folder, with a sample clip until there are some
+    folder = env["fs42"] / "catalog" / "biblioteca" / "_tanda"
     assert (folder / "_ident_trexbites.mp4").exists()
     trex = [ch for ch in c.get("/api/channels").json()["channels"] if ch["name"] == "T-Rex TV"][0]
     assert trex["ads"] == {"enabled": True, "strategy": "end", "duration": 90}
-    assert "_comerciales" in [f["tag"] for f in trex["folders"]]
+    assert "_comerciales" not in [f["tag"] for f in trex["folders"]]
     assert env["rebuilds"] == [("T-Rex TV", True)]
 
     # the first real commercial replaces the sample
-    c.post("/api/upload", data={"channel": "T-Rex TV", "tag": "_comerciales"},
+    c.post("/api/upload", data={"channel": "", "tag": "_tanda"},
            files={"file": ("lavate-los-dientes.mp4", b"x", "video/mp4")})
     assert sorted(p.name for p in folder.iterdir()) == ["lavate-los-dientes.mp4"]
 

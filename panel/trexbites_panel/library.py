@@ -44,7 +44,7 @@ HINT_NAMES = {
     "September", "October", "November", "December",
     "q1", "q2", "q3", "q4", "pre", "post", "next",
 }
-RESERVED = HINT_NAMES | {CHANNELS_DIR, "signoff", "bumps", "comerciales", "logos", "pautas", "fijos"}
+RESERVED = HINT_NAMES | {CHANNELS_DIR, "signoff", "bumps", "comerciales", "logos", "pautas", "fijos", "_tanda"}
 
 
 class LibraryError(ValueError):

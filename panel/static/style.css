@@ -540,3 +540,7 @@ details[open] summary { margin-bottom: 12px; }
 /* illustrated icons (branding/make_badges.py) beside some card titles */
 .pic { width: 34px; height: 34px; vertical-align: -9px; margin-right: 4px; object-fit: contain; }
 h3 .pic { width: 28px; height: 28px; vertical-align: -7px; }
+
+/* Comerciales: T-Rex Bites' ready-made commercials */
+.ready-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.ready-list li { padding: 10px 12px; border-radius: 12px; background: var(--teal-soft); }

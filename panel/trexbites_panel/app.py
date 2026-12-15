@@ -1,7 +1,7 @@
 """T-Rex Bites panel: the web page parents open at http://trexbites.local."""
 
 from .core import *  # noqa: F401,F403
-from . import core, nextup, routes_channels, routes_library, routes_settings, routes_tv, routes_watch
+from . import core, nextup, routes_channels, routes_library, routes_settings, routes_tanda, routes_tv, routes_watch, tanda
 
 
 WATCHDOG_FAILURES = 4  # passes of LOOP_SECONDS without an answer from the player (~80 s)
@@ -85,6 +85,7 @@ async def tv_loop(app_):
 async def lifespan(app_):
     app_.state.loop = asyncio.get_running_loop()
     task = asyncio.create_task(tv_loop(app_))
+    app_.state.tanda.sync_later()  # new commercials or music after an update
     yield
     task.cancel()
 
@@ -110,6 +111,7 @@ app.state.next_up = nextup.NextUp(
     FS42_DIR, MEDIA_ASSETS, STATIC_DIR / "fonts" / "fredoka-latin-700-normal.woff2",
     next_up_videos, next_up_label, app.state.media, on_new=next_up_new,
 )
+app.state.tanda = tanda.Tanda(FS42_DIR, MEDIA_ASSETS, STATE_DIR, bump_folders, on_change=tanda_changed)
 app.state.watchdog = {"failures": 0, "restarts": 0, "last_restart": None}
 app.state.night = {"backup_day": None, "update_day": None}
 app.state.usb_job = usb.ImportJob()
@@ -285,5 +287,5 @@ async def remote_digit(digit: str, request: Request):
 
 
 core.APP = app
-for _module in (routes_library, routes_channels, routes_settings, routes_tv, routes_watch):
+for _module in (routes_library, routes_channels, routes_settings, routes_tanda, routes_tv, routes_watch):
     app.include_router(_module.router)

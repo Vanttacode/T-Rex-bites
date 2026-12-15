@@ -348,6 +348,8 @@ def find_folder(channel_name, tag):
     category or program; with one, it is one of that channel's own folders."""
     tag = tag or None
     if not channel_name:
+        if tag == channels.TANDA_TAG:
+            return None, channels.tanda_folder(FS42_DIR)
         if tag and tag in library_tags():
             return None, library.folder(FS42_DIR, tag)
         raise HTTPException(status_code=404, detail="Esa categoría o programa no existe.")
@@ -364,6 +366,9 @@ def rebuild_for(client, channel, tag):
     """Rescan what a change in this folder affects."""
     if channel:
         client.schedule_rebuild(channel["name"])
+    elif tag == channels.TANDA_TAG:
+        for name in channels.channels_with_ads(FS42_DIR / "confs"):
+            client.schedule_rebuild(name)
     else:
         for name in channels.channels_using(FS42_DIR / "confs", tag):
             client.schedule_rebuild(name)
@@ -450,7 +455,7 @@ def has_videos(folder):
     return any(p.is_file() and p.suffix.lower() in VIDEO_EXTENSIONS for p in folder.rglob("*"))
 
 
-SAMPLE_FOR = {channels.COMMERCIAL_TAG: "ident", channels.BUMPS_TAG: "ident", channels.FIXED_TAG: None}
+SAMPLE_FOR = {channels.TANDA_TAG: "ident", channels.COMMERCIAL_TAG: "ident", channels.BUMPS_TAG: "ident", channels.FIXED_TAG: None}
 
 
 def fill_if_empty(folder, tag=None):
@@ -463,7 +468,7 @@ def fill_if_empty(folder, tag=None):
     if tag == channels.BUMPS_TAG:
         # "Ya volvemos" opens each break and "A continuación" closes it
         for where, name in BREAK_BUMPERS.items():
-            sub, src = folder / where, MEDIA_ASSETS / name
+            sub, src = folder / where, break_bumper(name)
             if src.is_file() and not (sub.is_dir() and any(sub.iterdir())):
                 sub.mkdir(exist_ok=True)
                 shutil.copyfile(src, sub / name)
@@ -490,10 +495,50 @@ BREAK_BUMPERS = {"pre": "_ya_volvemos_trexbites.mp4", "post": "_a_continuacion_t
 SAMPLE_NAMES = {PLACEHOLDER_NAME, IDENT_NAME, *BREAK_BUMPERS.values()}
 
 
+def break_bumper(name):
+    """A break cortinilla: the one made with the tanda's music, else the installer's."""
+    made = STATE_DIR / name
+    return made if made.is_file() else MEDIA_ASSETS / name
+
+
+def bump_folders():
+    """Every channel's cortinillas folder (they get the break cortinillas)."""
+    found = []
+    for conf in channels.load_stations(FS42_DIR / "confs"):
+        folder = channels.bump_folder(conf, FS42_DIR)
+        if folder:
+            found.append(folder)
+    return found
+
+
+def tanda_changed():
+    """New commercials or cortinillas were made: the channels with breaks pick them up."""
+    def schedule():
+        for conf in channels.load_stations(FS42_DIR / "confs"):
+            if channels.is_channel(conf):
+                APP.state.fs42.schedule_rebuild(conf["network_name"])
+
+    from_thread(schedule)
+
+
+def tanda_summary(app_):
+    t = app_.state.tanda
+    folder = t.folder
+    own = list_videos(folder, app_.state.media) if folder.is_dir() else []
+    return {
+        "folder": {"tag": channels.TANDA_TAG, "label": channels.folder_label(channels.TANDA_TAG), "videos": own},
+        "ready": {"enabled": t.ready_enabled(), "items": t.ready_list()},
+        "music": {**t.music_info(), "error": t.error},
+        "channels": [c["long_name"] for c in all_channels() if (c.get("ads") or {}).get("enabled")],
+    }
+
+
 def ensure_folders(conf):
     """A channel's own folders, with the sample clips FieldStation42 needs."""
     for tag, folder in channels.station_folders(conf, FS42_DIR):
         fill_if_empty(folder, tag)
+    if channels.ads_enabled(conf):
+        fill_if_empty(channels.tanda_folder(FS42_DIR), channels.TANDA_TAG)
     bumps = channels.bump_folder(conf, FS42_DIR)
     if bumps:
         fill_if_empty(bumps, channels.BUMPS_TAG)

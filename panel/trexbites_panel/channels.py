@@ -35,6 +35,9 @@ FIXED_DIR = "fijos"
 NEXT_DIR = "a_continuacion"
 LOGO_DIR = "logos"
 LOGO_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif")
+# the commercial break shared by every channel (catalog/biblioteca/_tanda)
+TANDA_DIR = "_tanda"
+TANDA_TAG = "_tanda"
 # how the panel names those folders
 COMMERCIAL_TAG = "_comerciales"
 PAUTA_PREFIX = "_pauta/"
@@ -97,6 +100,8 @@ def clean_label(text, what="El nombre"):
 
 
 def folder_label(tag, pautas=()):
+    if tag == TANDA_TAG:
+        return "📺 Comerciales (todos los canales)"
     if tag == COMMERCIAL_TAG:
         return "📺 Comerciales (todo el canal)"
     if tag == BUMPS_TAG:
@@ -198,13 +203,31 @@ def station_folders(conf, fs42_dir):
     own = _base(fs42_dir) / channel_dir(conf)
     folders = []
     if ads_enabled(conf):
-        folders.append((COMMERCIAL_TAG, own / COMMERCIAL_DIR))
+        if conf.get("commercial_dir") == f"{channel_dir(conf)}/{COMMERCIAL_DIR}":
+            folders.append((COMMERCIAL_TAG, own / COMMERCIAL_DIR))  # not moved to the shared break yet
         for pauta in channel_pautas(conf):
             folders.append((PAUTA_PREFIX + pauta["tag"], own / PAUTAS_DIR / pauta["tag"]))
     folders.append((BUMPS_TAG, own / BUMP_DIR))
     if kind(conf) == "schedule":
         folders.append((FIXED_TAG, own / FIXED_DIR))
     return folders
+
+
+def tanda_folder(fs42_dir):
+    return _base(fs42_dir) / TANDA_DIR
+
+
+def channels_with_ads(confs_dir):
+    return [c["network_name"] for c in load_stations(confs_dir) if is_channel(c) and ads_enabled(c)]
+
+
+def share_commercials(conf, fs42_dir):
+    """A channel's own commercials folder (before v1.2) goes into the shared
+    break. Returns the folder to empty, or None when there is nothing to do."""
+    if not is_channel(conf) or conf.get("commercial_dir") != f"{channel_dir(conf)}/{COMMERCIAL_DIR}":
+        return None
+    conf["commercial_dir"] = TANDA_DIR
+    return _base(fs42_dir) / channel_dir(conf) / COMMERCIAL_DIR
 
 
 def ads_enabled(conf):
@@ -745,7 +768,7 @@ def set_ads(conf, ads):
         raise ChannelError("La tanda de comerciales debe durar entre 15 segundos y 10 minutos.")
     conf.update({
         "commercial_free": False,
-        "commercial_dir": f"{channel_dir(conf)}/{COMMERCIAL_DIR}",
+        "commercial_dir": TANDA_DIR,
         "break_strategy": strategy,
         "break_duration": duration,
     })
@@ -894,6 +917,7 @@ def media_dirs(confs_dir, fs42_dir):
     placeholder, ident = [], []
     for tag, _ in library.content_tags(library.load(fs42_dir)):
         placeholder.append(library.folder(fs42_dir, tag))
+    ident.append(tanda_folder(fs42_dir))
     for conf in load_stations(confs_dir):
         for tag, path in station_folders(conf, fs42_dir):
             if tag in (COMMERCIAL_TAG, BUMPS_TAG) or tag.startswith(PAUTA_PREFIX):

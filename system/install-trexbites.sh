@@ -221,7 +221,7 @@ MEDIA_ASSETS=$PREFIX/media
 SCREENS=$SRC_DIR/system/media
 mkdir -p "$MEDIA_ASSETS"
 # raise BRAND when the screens in system/media change: updates then redo them all
-BRAND=3
+BRAND=4
 REBRAND=0
 [ "$(cat "$MEDIA_ASSETS/.marca" 2>/dev/null)" = "$BRAND" ] || REBRAND=1
 
@@ -253,11 +253,24 @@ fi
 # commercial breaks open with "Ya volvemos" and close with "A continuación"
 YA_VOLVEMOS=$MEDIA_ASSETS/_ya_volvemos_trexbites.mp4
 A_CONTINUACION=$MEDIA_ASSETS/_a_continuacion_trexbites.mp4
+# T-Rex Bites' own music (original, no copyright) and ready-made commercials;
+# the panel puts the music chosen in Comerciales under them
+install -d -m 755 "$MEDIA_ASSETS/musica" "$MEDIA_ASSETS/comerciales"
+install -m 644 "$SCREENS"/musica/*.flac "$MEDIA_ASSETS/musica/"
+install -m 644 "$SCREENS"/comerciales/* "$MEDIA_ASSETS/comerciales/"
+music_video() {  # screen.png seconds out.mp4: a still screen with the break music
+    ffmpeg -hide_banner -loglevel error -y \
+        -loop 1 -framerate 25 -i "$1" -stream_loop -1 -i "$MEDIA_ASSETS/musica/tanda.flac" \
+        -t "$2" -vf "scale=1280:720,format=yuv420p" \
+        -af "afade=in:d=0.2,afade=out:st=$(( $2 - 1 )):d=0.8,loudnorm=I=-16:TP=-1.5:LRA=11" \
+        -c:v libx264 -preset veryfast -tune stillimage -c:a aac -ar 48000 "$3.tmp.mp4" \
+        && mv -f "$3.tmp.mp4" "$3"
+}
 if [ "$REBRAND" = 1 ] || [ ! -f "$YA_VOLVEMOS" ]; then
-    still_video "$SCREENS/ya_volvemos.png" 5 880 0.03 "$YA_VOLVEMOS"
+    music_video "$SCREENS/ya_volvemos.png" 5 "$YA_VOLVEMOS"
 fi
 if [ "$REBRAND" = 1 ] || [ ! -f "$A_CONTINUACION" ]; then
-    still_video "$SCREENS/a_continuacion.png" 5 660 0.03 "$A_CONTINUACION"
+    music_video "$SCREENS/a_continuacion.png" 5 "$A_CONTINUACION"
 fi
 # what the panel needs to make each program's "A continuación" clip, and the guide's picture
 for f in a_continuacion_marco.png a_continuacion.json guia.png; do
@@ -272,6 +285,14 @@ fi
 chmod 644 "$PLACEHOLDER" "$MEDIA_ASSETS/a_dormir.png" "$MEDIA_ASSETS/configurar_wifi.png" "$IDENT" \
     "$MEDIA_ASSETS/se_acabo.png" "$SIGNOFF" "$YA_VOLVEMOS" "$A_CONTINUACION"
 trex_py trexbites_panel.migrate --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --signoff "$SIGNOFF"
+# the break every channel shares: T-Rex Bites' commercials in it (unless turned off in Comerciales)
+TANDA=$FS42_DIR/catalog/biblioteca/_tanda
+if [ ! -d "$FS42_DIR/catalog/_tanda_apagados/trexbites" ]; then
+    as_tv mkdir -p "$TANDA/trexbites"
+    for video in "$MEDIA_ASSETS"/comerciales/*.mp4; do
+        [ -f "$TANDA/trexbites/$(basename "$video")" ] || as_tv cp "$video" "$TANDA/trexbites/"
+    done
+fi
 chown -R "$TV_USER:$TV_USER" "$FS42_DIR/confs"
 # what the sleep screen shows: the panel points it at a_dormir.png or se_acabo.png
 if [ ! -e "$STATE_DIR/pantalla.png" ]; then
@@ -298,7 +319,10 @@ done < <(trex_py trexbites_panel.channels --confs "$FS42_DIR/confs" --fs42 "$FS4
 while IFS= read -r folder; do
     [ -n "$folder" ] || continue
     as_tv mkdir -p "$folder"
-    if [ -z "$(find "$folder" -maxdepth 1 -type f -print -quit)" ]; then
+    depth=(-maxdepth 1)
+    # the shared break counts T-Rex Bites' commercials in its subfolder
+    [ "$(basename "$folder")" = _tanda ] && depth=()
+    if [ -z "$(find "$folder" "${depth[@]}" -type f -print -quit)" ]; then
         as_tv cp "$IDENT" "$folder/_ident_trexbites.mp4"
     elif [ "$REBRAND" = 1 ] && [ -f "$folder/_ident_trexbites.mp4" ]; then
         as_tv cp "$IDENT" "$folder/_ident_trexbites.mp4"
@@ -315,6 +339,8 @@ while IFS= read -r folder; do
         done
     fi
 done < <(trex_py trexbites_panel.channels --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --print-bump-dirs)
+# the panel makes the break videos again with the music chosen in Comerciales
+[ "$REBRAND" = 1 ] && rm -f "$STATE_DIR/tanda.firma"
 echo "$BRAND" > "$MEDIA_ASSETS/.marca"
 
 step "Preparando la programación inicial"
