@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Demo from '../components/Demo.astro';
 import Pedido from '../components/Pedido.astro';
-import { PLANS, EXTRAS, CITY, DEADLINE, PHONE, PAGO_EN_LINEA, clp, waLink } from '../config';
+import { FOUNDERS, PLANS, EXTRAS, CITY, DEADLINE, PHONE, PAGO_EN_LINEA, clp, waLink } from '../config';
 
 const steps = [
   { img: 'paso1_pc_viejo', title: 'Tu computador viejo', text: 'Ese notebook o PC que ya no usas. Lo retiramos en tu casa.' },
@@ -21,6 +21,7 @@ const day = [
 ];
 
 const faqs = [
+  ['¿Qué pasa con las actualizaciones?', 'Los primeros 50 clientes reciben gratis, de por vida, cada actualización importante del software. Se instalan solas de noche, sin que tengas que hacer nada.'],
   ['¿Alguien de afuera puede ver o entrar?', 'No. T-Rex Bites funciona solo dentro de tu casa: no tiene cuentas ni nube. El panel y el control se abren solo desde el WiFi de tu casa y con el PIN de papás.'],
   ['¿Necesito internet?', 'No. Todo queda guardado en el computador. Solo usa el WiFi de tu casa para que el celular funcione como control.'],
   ['¿Qué computador sirve?', 'Un PC o notebook de 64 bits, más o menos de 2008 en adelante, con 2 GB de RAM (4 GB ideal) y disco de 32 GB o más. Lo revisamos al retirarlo. Si no sirve, te ofrecemos el Kit.'],
@@ -35,7 +36,7 @@ const faqs = [
 ---
 <Base title="T-Rex Bites · La tele de antes, para tus hijos de hoy">
   <div class="bars"></div>
-  <div class="promo">🎄 Pedidos para Navidad hasta el <strong>{DEADLINE}</strong> · Precios de lanzamiento</div>
+  <div class="promo">🎄 Pedidos para Navidad hasta el <strong>{DEADLINE}</strong> · Primeros {FOUNDERS.total} clientes: <strong>actualizaciones gratis de por vida</strong></div>
 
   <header class="top">
     <div class="wrap nav">
@@ -61,10 +62,15 @@ const faqs = [
             <a class="btn coral" href="#pedido">Quiero mi T-Rex Bites</a>
             <a class="btn ghost" href="#demo">▶ Ver la demo</a>
           </div>
+          <a class="founders" href="#fundadores">
+            <span class="f-top"><strong>Primeros {FOUNDERS.total} clientes:</strong> actualizaciones gratis de por vida</span>
+            <span class="f-bar"><span style={`width:${Math.round(FOUNDERS.taken / FOUNDERS.total * 100)}%`}></span></span>
+            <span class="f-count">Van <strong>{FOUNDERS.taken} de {FOUNDERS.total}</strong> · quedan {FOUNDERS.total - FOUNDERS.taken} cupos</span>
+          </a>
           <p class="from">Desde <strong>{clp(PLANS[0].price)}</strong> <s>{clp(PLANS[0].normal)}</s> · retiro y entrega incluidos</p>
         </div>
         <div class="hero-art">
-          <div class="photo"><img src="/img/living_16x9.webp" alt="Una familia viendo T-Rex Bites en la tele del living" width="900" height="506" /></div>
+          <img class="tele" src="/img/hero_tele.webp" alt="La tele T-Rex Bites mostrando un dibujo animado antiguo en el canal 3" width="900" height="963" />
           <img class="rex" src="/img/trex_saludando.webp" alt="" width="220" height="260" />
         </div>
       </div>
@@ -104,7 +110,7 @@ const faqs = [
           {steps.map((s, i) => (
             <li class="card">
               <span class="num">{i + 1}</span>
-              <img src={`/img/${s.img}.webp`} alt="" loading="lazy" width="400" height="300" />
+              <img src={`/img/${s.img}_ilus.webp`} alt="" loading="lazy" width="900" height="640" />
               <h3>{s.title}</h3>
               <p>{s.text}</p>
             </li>
@@ -144,8 +150,8 @@ const faqs = [
     <section class="remote">
       <div class="wrap remote-grid">
         <div class="shots">
-          <img class="shot-panel" src="/img/panel_channels.webp" alt="El panel de los papás con los canales" loading="lazy" width="900" height="560" />
-          <img class="shot-phone" src="/img/control_celular.webp" alt="El control remoto en el celular" loading="lazy" width="300" height="600" />
+          <img class="shot-panel" src="/img/panel_channels_crop.webp" alt="El panel de los papás con los canales" loading="lazy" width="720" height="380" />
+          <img class="shot-phone" src="/img/control_celular.webp" alt="El control remoto en el celular" loading="lazy" width="780" height="1688" />
         </div>
         <div>
           <span class="osd">Panel de los papás</span>
@@ -158,7 +164,23 @@ const faqs = [
             <li>Límite de tele por día y canales con PIN.</li>
             <li>Mensaje a la tele: “¡A comer!” 🍝</li>
           </ul>
-          <p class="fine">Funciona sin internet, con el WiFi de tu casa. Incluye guía impresa para papás.</p>
+          <p class="fine">No necesita internet para funcionar: usa el WiFi de tu casa. Incluye guía impresa para papás.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="fundadores" class="found-sec">
+      <div class="wrap found-box">
+        <div>
+          <span class="osd rec">Rec · Clientes fundadores</span>
+          <h2>Los primeros {FOUNDERS.total} tienen actualizaciones gratis de por vida</h2>
+          <p>Cada actualización importante del software de T-Rex Bites les llega sin costo, siempre. Nuevas funciones, mejoras del control y del panel: todo incluido, para siempre.</p>
+        </div>
+        <div class="found-meter" aria-label={`${FOUNDERS.taken} de ${FOUNDERS.total} cupos tomados`}>
+          <div class="big"><strong>{FOUNDERS.taken}</strong><span>/{FOUNDERS.total}</span></div>
+          <div class="f-bar"><span style={`width:${Math.round(FOUNDERS.taken / FOUNDERS.total * 100)}%`}></span></div>
+          <p>Quedan <strong>{FOUNDERS.total - FOUNDERS.taken} cupos</strong></p>
+          <a class="btn coral" href="#pedido">Tomar mi cupo</a>
         </div>
       </div>
     </section>
@@ -279,8 +301,24 @@ const faqs = [
 .from { color: var(--muted); }
 .from strong { color: var(--navy); font-size: 1.2rem; }
 .hero-art { position: relative; }
+.hero-art .tele { width: 100%; max-width: 520px; margin-inline: auto; display: block; filter: drop-shadow(10px 12px 0 rgba(30,51,84,.18)); }
+.founders { display: block; margin: 4px 0 16px; padding: 12px 16px; max-width: 460px; background: var(--white); border: 3px solid var(--navy); border-radius: 16px; box-shadow: 4px 4px 0 var(--yellow); text-decoration: none; color: var(--navy); }
+.founders .f-top { display: block; font-size: .95rem; }
+.founders .f-count { display: block; font-size: .88rem; color: var(--muted); margin-top: 6px; }
+.founders .f-count strong { color: var(--coral); }
+.f-bar { display: block; height: 12px; margin-top: 8px; background: #f0e6cf; border: 2px solid var(--navy); border-radius: 99px; overflow: hidden; }
+.f-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--yellow)); }
+.found-sec { background: #fff3c9; border-block: 3px solid var(--navy); }
+.found-box { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+.found-box h2 { margin-top: 10px; }
+.found-meter { background: var(--white); border: 3px solid var(--navy); border-radius: 22px; box-shadow: 6px 6px 0 var(--coral); padding: 22px; text-align: center; }
+.found-meter .big { font-family: 'Fredoka', sans-serif; line-height: 1; color: var(--navy); }
+.found-meter .big strong { font-size: 4rem; color: var(--coral); }
+.found-meter .big span { font-size: 2rem; }
+.found-meter .f-bar { height: 16px; margin: 14px 0 10px; }
+.found-meter p { margin: 0 0 14px; }
 .photo { border: 4px solid var(--navy); border-radius: 28px; overflow: hidden; box-shadow: 10px 10px 0 var(--teal); transform: rotate(1.5deg); }
-.hero-art .rex { position: absolute; width: 34%; left: -12%; bottom: -16%; filter: drop-shadow(0 6px 0 rgba(30,51,84,.2)); }
+.hero-art .rex { position: absolute; width: 30%; left: -6%; bottom: -6%; filter: drop-shadow(0 6px 0 rgba(30,51,84,.2)); }
 
 .why { background: var(--white); border-block: 3px solid var(--navy); }
 .private { background: #e3f6f1; border-bottom: 3px solid var(--navy); }
@@ -382,7 +420,9 @@ details p { padding: 0 22px 18px; margin: 0; color: var(--muted); }
   .sleepy { display: none; }
   .private-grid { grid-template-columns: 1fr; gap: 16px; }
   .private-grid img { width: 140px; }
-  .shots { padding-right: 40px; margin-bottom: 30px; }
+  .shots { padding-right: 0; margin-bottom: 0; }
+  .shot-phone { position: static; display: block; width: 62%; margin: -40px auto 0; }
+  .found-box { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (max-width: 520px) {
   .steps { grid-template-columns: 1fr; }

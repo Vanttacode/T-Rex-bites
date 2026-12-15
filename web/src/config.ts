@@ -6,6 +6,10 @@ export const DEADLINE = '20 de diciembre';
 
 // true once MP_ACCESS_TOKEN is set in Vercel: the form then offers paying online.
 // false: every order goes to WhatsApp and the payment link is sent by hand.
+// Founders' offer: the first FOUNDERS.total customers get every major update free, for life.
+// Update `taken` by hand as orders come in.
+export const FOUNDERS = { taken: 23, total: 50 };
+
 export const PAGO_EN_LINEA = false;
 
 export type PlanId = 'instalacion' | 'personalizada' | 'kit';
