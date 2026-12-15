@@ -363,3 +363,28 @@ def save(im, rel, quality=None):
     else:
         im.save(path, optimize=True)
     return path
+
+
+def test_card(w=1280, h=720):
+    """T-Rex Bites' test card: color bars with the logo in a circle, like the TV of old."""
+    im = Image.new("RGBA", (w, h), (20, 20, 20, 255))
+    d = ImageDraw.Draw(im)
+    top = [(192, 192, 192), (192, 192, 0), (0, 192, 192), (0, 192, 0), (192, 0, 192), (192, 0, 0), (0, 0, 192)]
+    mid = [(0, 0, 192), (19, 19, 19), (192, 0, 192), (19, 19, 19), (0, 192, 192), (19, 19, 19), (192, 192, 192)]
+    bw = w / 7
+    for i in range(7):
+        x0, x1 = round(i * bw), round((i + 1) * bw)
+        d.rectangle((x0, 0, x1, round(h * 0.67)), fill=top[i])
+        d.rectangle((x0, round(h * 0.67), x1, round(h * 0.75)), fill=mid[i])
+    low = [((0, 33, 76), 1.25), ((255, 255, 255), 1.25), ((50, 0, 106), 1.25), ((19, 19, 19), 3.25)]
+    x = 0
+    for color, k in low:
+        d.rectangle((round(x), round(h * 0.75), round(x + bw * k), h), fill=color)
+        x += bw * k
+    r = round(h * 0.33)
+    cx, cy = w // 2, round(h * 0.44)
+    d.ellipse((cx - r - 10, cy - r - 10, cx + r + 10, cy + r + 10), fill=WHITE)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=CREAM, outline=NAVY, width=8)
+    paste(im, logo_tele(round(r * 1.35)), cx, cy - round(r * 0.12))
+    draw_text(im, (cx, cy + round(r * 0.72)), "CANAL 01", font("vcr", round(r * 0.26)), fill=NAVY)
+    return im
