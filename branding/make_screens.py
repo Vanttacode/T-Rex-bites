@@ -5,15 +5,20 @@ Run from the repository root after make_brand.py:  python3 branding/make_screens
 The installer copies the PNGs to /opt/trexbites/media and turns bienvenida,
 ident and fin_transmision into short videos with ffmpeg.
 """
+import json
 import random
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from scipy import ndimage
+from scipy.spatial import ConvexHull
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = ROOT / "panel" / "static" / "brand"
 FONTS = ROOT / "panel" / "static" / "fonts"
 OUT = ROOT / "system" / "media"
+ART = Path(__file__).resolve().parent / "screens-original"
 W, H = 1920, 1080
 
 NAVY = (30, 51, 84)
@@ -113,25 +118,6 @@ def welcome():
     return im
 
 
-def ident():
-    im = background()
-    lg = logo("logo-vertical.png", 700)
-    paste_logo(im, lg, (W - lg.width) // 2, 90, shadow=False)
-    d = ImageDraw.Draw(im)
-    text(d, (W // 2, 905), "Ya volvemos…", font("display", 84), CREAM)
-    return im
-
-
-def signoff():
-    im = background(stars=True)
-    lg = logo("logo-tele.png", 560)
-    paste_logo(im, lg, (W - lg.width) // 2, 90)
-    d = ImageDraw.Draw(im)
-    text(d, (W // 2, 760), "Fin de la transmisión", font("title", 112), CREAM, stroke=8)
-    text(d, (W // 2, 880), "¡Buenas noches! Volvemos mañana", font("body", 56), SOFT)
-    return im
-
-
 def wifi():
     im = background()
     lg = logo("logo-vertical.png", 760)
@@ -161,16 +147,60 @@ def wifi():
     return im
 
 
+def art(name):
+    """One of the illustrated screens in branding/screens-original, at TV size."""
+    return Image.open(ART / name).convert("RGB").resize((W, H), Image.LANCZOS)
+
+
+def next_frame():
+    """"A continuación" with the TV's screen cut out: the next program plays
+    behind it. Also returns where the screen is, for ffmpeg."""
+    im = art("a_continuacion.jpg")
+    a = np.asarray(im).astype(int)
+    light = a.mean(axis=2) >= 90
+    labels, _ = ndimage.label(light)
+    screen = labels == labels[700, 1335]
+    ys, xs = np.nonzero(screen)
+    hull = ConvexHull(np.column_stack((xs, ys)))
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).polygon([(int(xs[i]), int(ys[i])) for i in hull.vertices], fill=255)
+    # a little smaller than the glass, so the bezel's outline stays on top
+    mask = mask.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.2))
+    frame = im.convert("RGBA")
+    frame.putalpha(Image.eval(mask, lambda v: 255 - v))
+    x0, y0, x1, y1 = mask.getbbox()
+    box = {"x": x0, "y": y0, "w": (x1 - x0) // 2 * 2, "h": (y1 - y0) // 2 * 2,
+           # the program's name, on a label under the title
+           "label_x": 1430, "label_y": 1008}
+    return frame, box
+
+
+def guide_picture():
+    """The dinosaur on TV from the guide artwork, for the guide's picture box."""
+    im = Image.open(ART / "guia_base_2.jpg").convert("RGB")
+    w, h = im.size
+    crop = im.crop((int(w * 0.545), int(h * 0.02), int(w * 0.965), int(h * 0.64)))
+    crop.thumbnail((900, 900), Image.LANCZOS)
+    return crop
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    frame, box = next_frame()
     screens = {
         "a_dormir.png": centered_screen("¡A dormir!", "T-Rex Bites vuelve mañana", stars=True),
         "se_acabo.png": centered_screen("¡Se acabó la tele por hoy!", "Mañana hay más T-Rex Bites", title_color=YELLOW),
         "configurar_wifi.png": wifi(),
         "bienvenida.png": welcome(),
-        "ident.png": ident(),
-        "fin_transmision.png": signoff(),
+        # the illustrated screens
+        "ident.png": art("carta_de_ajuste.jpg"),
+        "ya_volvemos.png": art("ya_volvemos.jpg"),
+        "a_continuacion.png": art("a_continuacion.jpg"),
+        "a_continuacion_marco.png": frame,
+        "fin_transmision.png": art("fin_transmisiones.jpg"),
+        "guia.png": guide_picture(),
     }
+    (OUT / "a_continuacion.json").write_text(json.dumps(box) + "\n")
     for name, im in screens.items():
         im.save(OUT / name, optimize=True)
         print(OUT / name)

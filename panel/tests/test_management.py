@@ -153,9 +153,13 @@ def test_save_blocks(env):
     saved = conf_file(env, "T-Rex TV")
     assert saved["monday"] == {}
     sat = saved["saturday"]
-    assert sat["9"] == {"tags": "dibujos", "sequence": "orden-dibujos", "break_strategy": "end", "max_duration": 30}
-    assert sat["11"] == {**sat["9"], "continued": True}
-    assert sat["12"] == {"tags": ["dibujos", "peliculas"], "random_tags": True}
+    assert sat["9"] == {"tags": "dibujos", "sequence": "orden-dibujos", "break_strategy": "end", "max_duration": 30,
+                        "start_bump": "../a_continuacion/dibujos"}
+    first = {k: v for k, v in sat["9"].items() if k != "start_bump"}
+    assert sat["11"] == {**first, "continued": True}
+    # each block opens with "A continuación" (the first program of a mix)
+    assert sat["12"] == {"tags": ["dibujos", "peliculas"], "random_tags": True,
+                         "start_bump": "../a_continuacion/dibujos"}
     assert sat["20"] == {"event": "signoff"} and "21" not in sat
 
     blocks = channels_by_name(c)["T-Rex TV"]["blocks"]["saturday"]

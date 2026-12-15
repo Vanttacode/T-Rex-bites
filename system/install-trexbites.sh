@@ -221,7 +221,7 @@ MEDIA_ASSETS=$PREFIX/media
 SCREENS=$SRC_DIR/system/media
 mkdir -p "$MEDIA_ASSETS"
 # raise BRAND when the screens in system/media change: updates then redo them all
-BRAND=2
+BRAND=3
 REBRAND=0
 [ "$(cat "$MEDIA_ASSETS/.marca" 2>/dev/null)" = "$BRAND" ] || REBRAND=1
 
@@ -250,13 +250,27 @@ if [ "$REBRAND" = 1 ] || [ ! -f "$IDENT" ]; then
     # short station ident that fills the gaps between programs
     still_video "$SCREENS/ident.png" 10 660 0.03 "$IDENT"
 fi
+# commercial breaks open with "Ya volvemos" and close with "A continuación"
+YA_VOLVEMOS=$MEDIA_ASSETS/_ya_volvemos_trexbites.mp4
+A_CONTINUACION=$MEDIA_ASSETS/_a_continuacion_trexbites.mp4
+if [ "$REBRAND" = 1 ] || [ ! -f "$YA_VOLVEMOS" ]; then
+    still_video "$SCREENS/ya_volvemos.png" 5 880 0.03 "$YA_VOLVEMOS"
+fi
+if [ "$REBRAND" = 1 ] || [ ! -f "$A_CONTINUACION" ]; then
+    still_video "$SCREENS/a_continuacion.png" 5 660 0.03 "$A_CONTINUACION"
+fi
+# what the panel needs to make each program's "A continuación" clip, and the guide's picture
+for f in a_continuacion_marco.png a_continuacion.json guia.png; do
+    install -m 644 "$SCREENS/$f" "$MEDIA_ASSETS/$f"
+done
+as_tv mkdir -p "$FS42_DIR/catalog/a_continuacion"
 SIGNOFF=$MEDIA_ASSETS/fin_transmision.mp4
 if [ "$REBRAND" = 1 ] || [ ! -f "$SIGNOFF" ]; then
     # T-Rex Bites' own "end of broadcast": logo, a goodnight and the test tone
     still_video "$SCREENS/fin_transmision.png" 30 1000 0.03 "$SIGNOFF"
 fi
 chmod 644 "$PLACEHOLDER" "$MEDIA_ASSETS/a_dormir.png" "$MEDIA_ASSETS/configurar_wifi.png" "$IDENT" \
-    "$MEDIA_ASSETS/se_acabo.png" "$SIGNOFF"
+    "$MEDIA_ASSETS/se_acabo.png" "$SIGNOFF" "$YA_VOLVEMOS" "$A_CONTINUACION"
 trex_py trexbites_panel.migrate --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --signoff "$SIGNOFF"
 chown -R "$TV_USER:$TV_USER" "$FS42_DIR/confs"
 # what the sleep screen shows: the panel points it at a_dormir.png or se_acabo.png
@@ -288,6 +302,17 @@ while IFS= read -r folder; do
         as_tv cp "$IDENT" "$folder/_ident_trexbites.mp4"
     elif [ "$REBRAND" = 1 ] && [ -f "$folder/_ident_trexbites.mp4" ]; then
         as_tv cp "$IDENT" "$folder/_ident_trexbites.mp4"
+    fi
+    # the channel's cortinillas: pre/ opens each break, post/ closes it
+    if [ "$(basename "$folder")" = bumps ]; then
+        for pair in "pre:$YA_VOLVEMOS:_ya_volvemos_trexbites.mp4" "post:$A_CONTINUACION:_a_continuacion_trexbites.mp4"; do
+            IFS=: read -r where src name <<< "$pair"
+            as_tv mkdir -p "$folder/$where"
+            if [ -z "$(find "$folder/$where" -maxdepth 1 -type f -print -quit)" ] \
+                || { [ "$REBRAND" = 1 ] && [ -f "$folder/$where/$name" ]; }; then
+                as_tv cp "$src" "$folder/$where/$name"
+            fi
+        done
     fi
 done < <(trex_py trexbites_panel.channels --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --print-bump-dirs)
 echo "$BRAND" > "$MEDIA_ASSETS/.marca"

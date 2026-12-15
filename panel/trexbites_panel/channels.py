@@ -31,6 +31,8 @@ BUMP_DIR = "bumps"
 COMMERCIAL_DIR = "comerciales"
 PAUTAS_DIR = "pautas"
 FIXED_DIR = "fijos"
+# "A continuación" clips, one folder per library tag, in catalog/ next to the library
+NEXT_DIR = "a_continuacion"
 LOGO_DIR = "logos"
 LOGO_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif")
 # how the panel names those folders
@@ -248,6 +250,20 @@ def logo_settings(conf, fs42_dir):
 # Hours are whole hours (0-24). In FieldStation42 a block is one slot per hour;
 # the hours after the first carry "continued": true so the block can be read back.
 
+def next_folder_name(tag):
+    return tag.replace("/", "__")
+
+
+def next_bump_ref(tag):
+    """Where FieldStation42 finds the "A continuación" clip of a tag (relative
+    to the library folder; a folder: it picks the clip inside)."""
+    return f"../{NEXT_DIR}/{next_folder_name(tag)}"
+
+
+def next_up_enabled(conf):
+    return kind(conf) == "schedule" and (conf.get("trexbites") or {}).get("a_continuacion", True) is not False
+
+
 def _own_name(conf, path, sub):
     prefix = f"{channel_dir(conf)}/{sub}/"
     if isinstance(path, str) and path.startswith(prefix) and "/" not in path[len(prefix):]:
@@ -395,6 +411,7 @@ def _block_slot(conf, block):
 def _write_week(conf, week, valid_tags):
     pautas = {p["tag"] for p in channel_pautas(conf)}
     own = channel_dir(conf)
+    next_up = next_up_enabled(conf)
     for day in DAYS:
         blocks = week.get(day) or []
         if not isinstance(blocks, list):
@@ -416,6 +433,9 @@ def _write_week(conf, week, valid_tags):
                 # programs of its last hour
                 if hour == block["start"] and block["start_video"]:
                     this["start_bump"] = f"{own}/{FIXED_DIR}/{block['start_video']}"
+                elif hour == block["start"] and next_up:
+                    # "A continuación" with bits of the block's program (the panel makes it)
+                    this["start_bump"] = next_bump_ref(block["tags"][0])
                 if hour == hours[-1] and block["end_video"]:
                     this["end_bump"] = f"{own}/{FIXED_DIR}/{block['end_video']}"
                 slots[str(hour)] = this
@@ -557,6 +577,7 @@ def channel_summaries(confs_dir, fs42_dir):
             "pautas": pautas,
             "logo": logo_settings(conf, fs42_dir),
             "parental": bool(conf.get("parental_controls")),
+            "next_up": next_up_enabled(conf),
             "specials": specials(conf) if k == "schedule" else [],
             "templates": sorted(templates(conf)) if k == "schedule" else [],
             "tags": schedule_tags(conf),
@@ -755,7 +776,7 @@ def _clean_pautas(items, existing=()):
 
 
 def update_station_conf(conf, stations, long_name, number, ads=None, logo=None, pautas=None,
-                        parental=None, allday=None, valid_tags=()):
+                        parental=None, allday=None, valid_tags=(), next_up=None):
     conf = copy.deepcopy(conf)
     conf["network_long_name"] = clean_label(long_name, "El nombre del canal")
     conf["channel_number"] = _clean_number(number, stations, own_name=conf["network_name"])
@@ -777,11 +798,60 @@ def update_station_conf(conf, stations, long_name, number, ads=None, logo=None, 
         set_logo(conf, logo)
     if parental is not None:
         conf["parental_controls"] = bool(parental)
+    if next_up is not None and kind(conf) == "schedule":
+        conf.setdefault("trexbites", {})["a_continuacion"] = bool(next_up)
+        _write_week(conf, week_blocks(conf), set(valid_tags))
     return conf
+
+
+def next_up_tags(stations):
+    """Library tags whose blocks start with an "A continuación" clip."""
+    tags = []
+    for conf in stations:
+        if not (is_channel(conf) and next_up_enabled(conf)):
+            continue
+        for day in DAYS:
+            for slot in (conf.get(day) or {}).values():
+                bump = slot.get("start_bump") if isinstance(slot, dict) else None
+                if isinstance(bump, str) and bump.startswith(f"../{NEXT_DIR}/"):
+                    tag = slot["tags"] if isinstance(slot.get("tags"), str) else slot["tags"][0]
+                    if tag not in tags:
+                        tags.append(tag)
+    return tags
+
+
+def add_next_up(conf):
+    """Older channels: start every block with "A continuación" (no library
+    check needed, it only adds start_bump where the block has none)."""
+    if not next_up_enabled(conf):
+        return False
+    changed = False
+    for day in DAYS:
+        for slot in (conf.get(day) or {}).values():
+            if (isinstance(slot, dict) and "tags" in slot and not slot.get("continued")
+                    and "start_bump" not in slot):
+                tags = slot["tags"]
+                tag = tags if isinstance(tags, str) else (tags[0] if tags else None)
+                if isinstance(tag, str):
+                    slot["start_bump"] = next_bump_ref(tag)
+                    changed = True
+    return changed
 
 
 # ---------- guide channel ----------
 GUIDE_NAME = "Guia"
+# the brand's colors: teal on top, navy below, yellow for the times
+GUIDE_LOOK = {
+    "top_bg": "#12a28b",
+    "bottom_bg": "#1e3354",
+    "message_fg": "#fff8e8",
+    "message_font_family": "DejaVu Sans",
+    "message_font_size": 30,
+    "network_font_family": "DejaVu Sans",
+    "schedule_font_family": "DejaVu Sans",
+    "schedule_highlight_fg": "#f7c74a",
+    "schedule_fg": "#fff8e8",
+}
 
 
 def find_guide(stations):
@@ -811,9 +881,7 @@ def guide_conf(stations, number, images=(), music_dir=None, has_music=False, mes
         "play_sound": bool(has_music and music_dir),
         "sound_to_play": str(music_dir) if has_music and music_dir else None,
         "scroll_speed": 1.0,
-        "top_bg": "#1b1f3b",
-        "bottom_bg": "#262a55",
-        "schedule_highlight_fg": "#ffb347",
+        **GUIDE_LOOK,
         "trexbites": {"kind": "guide"},
     }
 

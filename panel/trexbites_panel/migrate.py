@@ -308,6 +308,34 @@ def use_signoff(confs_dir, signoff):
     return changed
 
 
+def add_next_up(confs_dir):
+    """Channels with a schedule open each block with "A continuación" (v1.1.1)."""
+    changed = 0
+    for path, conf in channels._station_files(Path(confs_dir)):
+        if channels.is_channel(conf) and channels.add_next_up(conf):
+            channels.apply_specials(conf)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"station_conf": conf}, indent=2, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, path)
+            changed += 1
+    return changed
+
+
+def rebrand_guide(confs_dir, guide_image=None):
+    """The guide channel takes the brand's colors and the dinosaur picture."""
+    for path, conf in channels._station_files(Path(confs_dir)):
+        if conf.get("network_type") != "guide" or (conf.get("trexbites") or {}).get("kind") != "guide":
+            continue
+        conf.update(channels.GUIDE_LOOK)
+        images = [i for i in conf.get("images") or [] if not str(i).endswith("/guia.png")]
+        if guide_image and Path(guide_image).is_file():
+            images.insert(0, str(guide_image))
+        conf["images"] = images
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"station_conf": conf}, indent=2, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+
+
 OLD_OSD_COLOR = [255, 138, 31, 230]
 OSD_COLOR = [247, 199, 74, 235]
 
@@ -344,6 +372,8 @@ def main():
         return
     if args.signoff:
         use_signoff(args.confs, args.signoff)
+        add_next_up(args.confs)
+        rebrand_guide(args.confs, Path(args.signoff).parent / "guia.png")
         return
     migrate(args.confs, args.fs42)
     sync_names(args.confs)

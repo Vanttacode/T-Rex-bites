@@ -230,6 +230,38 @@ def _converted(path):
     from_thread(schedule)
 
 
+def next_up_videos(tag):
+    """The library videos of a tag, for its "A continuación" clip."""
+    folder = library.folder(FS42_DIR, tag)
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.rglob("*")
+                  if p.is_file() and p.suffix.lower() in VIDEO_EXTENSIONS and p.name not in SAMPLE_NAMES
+                  and not p.name.startswith("."))
+
+
+def next_up_label(tag):
+    """The program's own name: "Dibujos animados › Bluey" shows "Bluey"."""
+    return library.label_of(library.load(FS42_DIR), tag).split("›")[-1].strip()
+
+
+def next_up_new(tag):
+    """A tag got its first "A continuación" clip: its channels add it to the schedule."""
+    def schedule():
+        for name in channels.channels_using(FS42_DIR / "confs", tag):
+            APP.state.fs42.schedule_rebuild(name)
+
+    from_thread(schedule)
+
+
+def next_up_refresh(app_, names=None):
+    """Make or refresh the "A continuación" clips (cheap when nothing changed)."""
+    stations = channels.load_stations(FS42_DIR / "confs")
+    if names is not None:
+        stations = [c for c in stations if c.get("network_name") in names]
+    app_.state.next_up.request(channels.next_up_tags(stations))
+
+
 def rebuild_all(client, restart=False):
     for conf in channels.load_stations(FS42_DIR / "confs"):
         if channels.is_channel(conf):
@@ -428,7 +460,17 @@ def fill_if_empty(folder, tag=None):
     kind = SAMPLE_FOR.get(tag, "ident" if (tag or "").startswith(channels.PAUTA_PREFIX) else "placeholder")
     if tag is None and folder.name == channels.COMMERCIAL_DIR:
         kind = "ident"
-    if kind is None or has_videos(folder):
+    if tag == channels.BUMPS_TAG:
+        # "Ya volvemos" opens each break and "A continuación" closes it
+        for where, name in BREAK_BUMPERS.items():
+            sub, src = folder / where, MEDIA_ASSETS / name
+            if src.is_file() and not (sub.is_dir() and any(sub.iterdir())):
+                sub.mkdir(exist_ok=True)
+                shutil.copyfile(src, sub / name)
+    # the cortinillas' own subfolders do not count: the gaps need one in the folder itself
+    filled = (any(p.is_file() and p.suffix.lower() in VIDEO_EXTENSIONS for p in folder.iterdir())
+              if tag == channels.BUMPS_TAG else has_videos(folder))
+    if kind is None or filled:
         return
     if kind == "ident" and IDENT.is_file():
         shutil.copyfile(IDENT, folder / IDENT_NAME)
@@ -443,7 +485,9 @@ def remove_placeholder(folder):
 
 IDENT_NAME = "_ident_trexbites.mp4"
 
-SAMPLE_NAMES = {PLACEHOLDER_NAME, IDENT_NAME}
+BREAK_BUMPERS = {"pre": "_ya_volvemos_trexbites.mp4", "post": "_a_continuacion_trexbites.mp4"}
+
+SAMPLE_NAMES = {PLACEHOLDER_NAME, IDENT_NAME, *BREAK_BUMPERS.values()}
 
 
 def ensure_folders(conf):
@@ -578,7 +622,8 @@ def _guide_music():
 
 
 def _build_guide(stations, number, messages):
-    images = [LOGO_IMAGE] if LOGO_IMAGE.is_file() else []
+    # the dinosaur on TV from the guide artwork, then the corner logo
+    images = [p for p in (MEDIA_ASSETS / "guia.png", LOGO_IMAGE) if p.is_file()]
     return channels.guide_conf(stations, number, images, _guide_music_folder(), bool(_guide_music()), messages)
 
 

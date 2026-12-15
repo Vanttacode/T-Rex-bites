@@ -1,7 +1,7 @@
 """T-Rex Bites panel: the web page parents open at http://trexbites.local."""
 
 from .core import *  # noqa: F401,F403
-from . import core, routes_channels, routes_library, routes_settings, routes_tv, routes_watch
+from . import core, nextup, routes_channels, routes_library, routes_settings, routes_tv, routes_watch
 
 
 WATCHDOG_FAILURES = 4  # passes of LOOP_SECONDS without an answer from the player (~80 s)
@@ -50,8 +50,12 @@ async def night_jobs(app_, now):
         await auto_update(app_)
 
 
+NEXT_UP_EVERY = 600
+
+
 async def tv_loop(app_):
     last_sample = 0.0
+    last_next_up = 0.0
     while True:
         try:
             if WIFI_BACKEND == "nmcli":
@@ -68,6 +72,10 @@ async def tv_loop(app_):
                 except FS42Error:
                     pass
             await night_jobs(app_, dt.datetime.now())
+            if time.monotonic() - last_next_up >= NEXT_UP_EVERY:
+                # new videos in a program: its "A continuación" clip shows them
+                last_next_up = time.monotonic()
+                next_up_refresh(app_)
         except Exception:  # the loop must survive anything; the next pass retries
             log.exception("tv loop pass failed")
         await asyncio.sleep(LOOP_SECONDS)
@@ -98,6 +106,10 @@ app.state.converter = media.Converter(
 if REFRESH_SCRIPT.is_file() and (FS42_DIR / "env" / "bin" / "python3").is_file():
     # refresh channels without cutting what is on the air
     app.state.fs42.refresh_cmd = [str(FS42_DIR / "env" / "bin" / "python3"), str(REFRESH_SCRIPT)]
+app.state.next_up = nextup.NextUp(
+    FS42_DIR, MEDIA_ASSETS, STATIC_DIR / "fonts" / "fredoka-latin-700-normal.woff2",
+    next_up_videos, next_up_label, app.state.media, on_new=next_up_new,
+)
 app.state.watchdog = {"failures": 0, "restarts": 0, "last_restart": None}
 app.state.night = {"backup_day": None, "update_day": None}
 app.state.usb_job = usb.ImportJob()

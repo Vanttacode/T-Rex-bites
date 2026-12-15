@@ -31,6 +31,8 @@ class EditChannelBody(BaseModel):
     parental: bool | None = None
     # all-day channels: {"tags": [...], "mode": "random"|"order"}
     allday: dict | None = None
+    # start each block with "A continuación" and bits of its program
+    next_up: bool | None = None
 
 
 class ScheduleBody(BaseModel):
@@ -81,6 +83,7 @@ async def edit_channel(name: str, body: EditChannelBody, request: Request):
             body.parental,
             body.allday,
             library_tags(),
+            next_up=body.next_up,
         )
     except channels.ChannelError as e:
         raise _channel_error(e)
@@ -101,6 +104,7 @@ async def edit_channel(name: str, body: EditChannelBody, request: Request):
     restart = any(old.get(key) != conf.get(key) for key in watched)
     # a new name is saved under the old one (FieldStation42 renames it)
     fs42_client(request).schedule_rebuild(conf["network_name"], restart=restart, delay=3)
+    next_up_refresh(request.app, [conf["network_name"]])
     return {"ok": True, "name": conf["network_name"]}
 
 
@@ -125,6 +129,7 @@ async def save_schedule(name: str, body: ScheduleBody, request: Request):
     ensure_folders(conf)
     await _save_on_tv(fs42_client(request).update_station(name, conf))
     fs42_client(request).schedule_rebuild(name, delay=3)
+    next_up_refresh(request.app, [conf["network_name"]])
     return {"ok": True}
 
 
