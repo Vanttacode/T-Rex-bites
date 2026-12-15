@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía T-Rex Bites para papás</title>
+<style>
+@font-face { font-family: Fredoka; font-weight: 700; src: url(../../panel/static/fonts/fredoka-latin-700-normal.woff2); }
+@font-face { font-family: Fredoka; font-weight: 600; src: url(../../panel/static/fonts/fredoka-latin-600-normal.woff2); }
+@font-face { font-family: Nunito; font-weight: 400; src: url(../../panel/static/fonts/nunito-latin-400-normal.woff2); }
+@font-face { font-family: Nunito; font-weight: 700; src: url(../../panel/static/fonts/nunito-latin-700-normal.woff2); }
+@font-face { font-family: Nunito; font-weight: 800; src: url(../../panel/static/fonts/nunito-latin-800-normal.woff2); }
+@font-face { font-family: VCR; src: url(../redes/fonts/VT323-Regular.ttf); }
+@page { size: A5; margin: 0; }
+:root { --navy:#1e3354; --teal:#12a28b; --yellow:#f7c74a; --coral:#e8456b; --cream:#fff8e8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--cream); color: var(--navy); font-family: Nunito, sans-serif; font-size: 10.2pt; line-height: 1.42; }
+.page { width: 148mm; height: 210mm; padding: 13mm 12mm 14mm; position: relative; overflow: hidden; page-break-after: always; background: var(--cream); }
+.page:last-child { page-break-after: auto; }
+.osd { font-family: VCR, monospace; font-size: 13pt; position: absolute; top: 5mm; left: 12mm; right: 12mm; display: flex; justify-content: space-between; letter-spacing: .5px; }
+.osd b { font-weight: normal; }
+.bars { position: absolute; left: 0; right: 0; bottom: 0; height: 3mm; background: linear-gradient(90deg,#ebebeb 0 14.28%,#f7c74a 0 28.57%,#5ac8dc 0 42.85%,#6ebe5a 0 57.14%,#c85ac8 0 71.42%,#e8456b 0 85.71%,#3c5ac8 0); }
+.pn { position: absolute; bottom: 6mm; right: 12mm; font-family: VCR, monospace; font-size: 12pt; }
+h1, h2, h3 { font-family: Fredoka, sans-serif; margin: 0; line-height: 1.1; }
+h2 { font-size: 21pt; color: var(--teal); -webkit-text-stroke: 0; text-shadow: 0 2px 0 var(--navy); margin-bottom: 4mm; }
+h2.coral { color: var(--coral); }
+h3 { font-size: 12.5pt; margin: 4mm 0 1.5mm; }
+p { margin: 0 0 2.4mm; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; }
+li { margin-bottom: 1.2mm; }
+.url { font-family: Fredoka; font-weight: 700; background: #fff; border: 2px solid var(--navy); border-radius: 99px; padding: .4mm 3mm; white-space: nowrap; box-shadow: 0 2px 0 var(--navy); }
+.box { background: #fff; border: 2px solid var(--navy); border-radius: 5mm; padding: 3.5mm 4mm; box-shadow: 0 2.5px 0 var(--navy); margin: 3mm 0; }
+.tip { background: #fff3cf; border: 2px solid var(--navy); border-radius: 4mm; padding: 2.5mm 3.5mm; margin: 3mm 0; font-size: 9.4pt; }
+.tip b:first-child { font-family: Fredoka; }
+.row { display: flex; gap: 5mm; align-items: flex-start; }
+.row > .grow { flex: 1; }
+.shot { border: 2px solid var(--navy); border-radius: 4mm; box-shadow: 0 2.5px 0 var(--navy); display: block; }
+.phone { width: 38mm; border-radius: 5mm; }
+.wide { width: 100%; }
+.num { display: inline-grid; place-items: center; width: 6mm; height: 6mm; border-radius: 50%; background: var(--yellow); border: 1.6px solid var(--navy); font-family: Fredoka; font-size: 9pt; margin-right: 1.5mm; vertical-align: 1px; }
+table { border-collapse: collapse; width: 100%; font-size: 9.4pt; }
+td { border-bottom: 1.4px dashed #c9bfa8; padding: 1.6mm 1mm; vertical-align: top; }
+td:first-child { font-family: Fredoka; font-weight: 600; white-space: nowrap; padding-right: 3mm; }
+.cover { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 18mm; }
+.cover h1 { font-size: 30pt; color: var(--coral); text-shadow: 0 3px 0 var(--navy); margin-top: 4mm; }
+.cover .sub { font-family: Fredoka; font-weight: 600; font-size: 13pt; margin-top: 2mm; }
+.cover .rex { position: absolute; bottom: 10mm; right: 10mm; width: 34mm; }
+.cover .tv { width: 64mm; }
+.write { border-bottom: 1.6px solid var(--navy); height: 7mm; margin-bottom: 2mm; }
+.small { font-size: 8.8pt; }
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="page cover">
+  <div class="osd"><span>▶ PLAY</span><span>CH 03</span></div>
+  <img class="tv" src="../referencias/logo-vertical.png" alt="">
+  <h1>Guía para papás</h1>
+  <div class="sub">Todo lo que necesitas para usar tu tele T-Rex Bites</div>
+  <img class="rex" src="../redes/sprites/trex_saludando.png" alt="">
+  <div class="bars"></div>
+</section>
+
+<!-- 2. Bienvenida -->
+<section class="page">
+  <div class="osd"><span>▶ PLAY</span><span>BIENVENIDOS</span></div>
+  <h2>¡Bienvenidos!</h2>
+  <p>Tu computador ahora es <b>T-Rex Bites</b>: una tele con canales y horarios, como la de antes. Al prenderla <b>ya hay algo dando</b>; no hay que buscar ni elegir, y no hay scroll infinito.</p>
+  <div class="box">
+    <h3 style="margin-top:0">Lo que hace sola</h3>
+    <ul>
+      <li>Pasa los programas de cada canal en su horario.</li>
+      <li>Entre programas, pone la <b>tanda de comerciales</b> de buenos hábitos y las cortinillas "Ya volvemos" y "A continuación".</li>
+      <li>A la <b>hora de dormir</b> muestra "Fin de transmisiones" y se despide.</li>
+      <li>Funciona <b>sin internet</b>: todo está guardado en el computador.</li>
+    </ul>
+  </div>
+  <h3>Prender y apagar</h3>
+  <p><span class="num">1</span>Prende la tele y elige la entrada <b>HDMI</b> donde quedó conectado el computador.</p>
+  <p><span class="num">2</span>Prende el computador con su botón. En uno o dos minutos aparece el canal.</p>
+  <p><span class="num">3</span>Para apagar, usa el botón de apagar del <b>control en el celular</b> (página siguiente) o deja que se apague sola a la hora de dormir.</p>
+  <div class="tip"><b>Consejo:</b> el computador puede quedar siempre enchufado. Si lo vas a desenchufar, apágalo antes desde el panel.</div>
+  <div class="pn">02</div><div class="bars"></div>
+</section>
+
+<!-- 3. Control remoto -->
+<section class="page">
+  <div class="osd"><span>▶ PLAY</span><span>CONTROL</span></div>
+  <h2>El control remoto es tu celular</h2>
+  <div class="row">
+    <div class="grow">
+      <p>Conecta tu celular al <b>mismo WiFi</b> de la casa y abre:</p>
+      <p style="text-align:center;margin:3mm 0"><span class="url">control.local</span></p>
+      <p class="small">Si tu celular no la encuentra, usa <b>trexbites.local/control</b> o la dirección que la tele muestra en pantalla.</p>
+      <p>En el navegador elige <b>"Agregar a pantalla de inicio"</b> y queda como una app.</p>
+      <h3>Lo que puedes hacer</h3>
+      <ul class="small">
+        <li><b>Cambiar de canal</b>: con los botones de cada canal, subir y bajar, o el canal anterior.</li>
+        <li><b>Volumen</b> y <b>apagar o encender</b> la tele.</li>
+        <li><b>¿Qué dan ahora?</b> para ver qué está pasando en cada canal.</li>
+        <li><b>Guía</b> de canales en la tele.</li>
+        <li><b>Mensaje a la tele</b>, por ejemplo "¡A comer!" 🍽</li>
+        <li><b>Apagar en…</b> 30, 60 o 90 minutos.</li>
+      </ul>
+    </div>
+    <img class="shot phone" src="../referencias/control_celular.png" alt="">
+  </div>
+  <div class="pn">03</div><div class="bars"></div>
+</section>
+
+<!-- 4. Panel -->
+<section class="page">
+  <div class="osd"><span>▶ PLAY</span><span>PANEL</span></div>
+  <h2>El panel de los papás</h2>
+  <p>Para todo lo demás (subir videos, cambiar horarios, ajustes) abre en el computador o en el celular:</p>
+  <p style="text-align:center;margin:3mm 0"><span class="url">trexbites.local</span></p>
+  <div class="tip"><b>PIN:</b> el panel pide un PIN de padres. El de fábrica es <b>1234</b> y la primera vez te pide cambiarlo. Elige uno que los niños no sepan.</div>
+  <img class="shot wide" src="../referencias/panel_channels.png" alt="" style="margin:2mm 0 3mm">
+  <table>
+    <tr><td>🎮 Control</td><td>El control remoto, también desde aquí.</td></tr>
+    <tr><td>📚 Biblioteca</td><td>Todos los videos, ordenados en categorías y programas.</td></tr>
+    <tr><td>📺 Canales</td><td>Cada canal: su programación, apariencia, PIN y ajustes.</td></tr>
+    <tr><td>🎬 Comerciales</td><td>La tanda que sale en todos los canales y su música.</td></tr>
+    <tr><td>⚙️ Ajustes</td><td>WiFi, hora de dormir, límite diario, estado de la tele y más.</td></tr>
+  </table>
+  <div class="pn">04</div><div class="bars"></div>
+</section>
+
+<!-- 5. Subir videos -->
+<section class="page">
+  <div class="osd"><span>● REC</span><span>BIBLIOTECA</span></div>
+  <h2 class="coral">Subir videos</h2>
+  <p>Todos los videos viven en la <b>Biblioteca</b>, ordenados en <b>categorías</b> (Dibujos, Películas, Música…) y, dentro de ellas, <b>programas</b>. Un video se sube una sola vez y cualquier canal lo puede usar.</p>
+  <h3>Desde el celular o el computador</h3>
+  <p><span class="num">1</span>Abre <b>Biblioteca</b> y entra a la categoría o programa.</p>
+  <p><span class="num">2</span>Toca <b>Subir</b> (o arrastra los videos en el computador).</p>
+  <p><span class="num">3</span>Espera a que termine. Si se corta el WiFi, la subida sigue después.</p>
+  <h3>Desde un pendrive</h3>
+  <p>Conecta el pendrive al computador de la tele y en la Biblioteca elige <b>Importar desde pendrive</b>.</p>
+  <h3>Para crear una carpeta nueva</h3>
+  <p>Usa el botón <b>＋</b> en la Biblioteca: una categoría nueva o un programa dentro de una categoría.</p>
+  <div class="tip"><b>Tranquilo:</b> la tele no se corta. Los cambios entran en la programación <b>después</b> del programa que se está viendo. Los videos muy pesados se convierten solos, de noche.</div>
+  <div class="tip"><b>Ojo:</b> sube solo videos que tu familia tenga (DVD propios, videos caseros, compras) o contenido de uso libre.</div>
+  <div class="pn">05</div><div class="bars"></div>
+</section>
+
+<!-- 6. Canales y horarios -->
+<section class="page">
+  <div class="osd"><span>▶ PLAY</span><span>CANALES</span></div>
+  <h2>Canales y horarios</h2>
+  <p>Hay dos tipos de canal:</p>
+  <div class="box">
+    <p><b>🔁 Todo el día:</b> pasa una o varias categorías o programas, al azar o en orden. Ideal para un canal de música o de un solo programa.</p>
+    <p style="margin:0"><b>🗓 Con horario:</b> bloques por hora, como la tele de antes: dibujos en la mañana, películas en la tarde, fin de transmisiones en la noche.</p>
+  </div>
+  <h3>Cambiar la programación</h3>
+  <p>En <b>Canales</b>, abre el canal y entra a <b>Programación</b>. En el computador verás la semana completa: arrastra para crear un bloque, muévelo o estíralo para cambiar sus horas.</p>
+  <ul class="small">
+    <li><b>Capítulos en orden</b>: sigue donde quedó cada día.</li>
+    <li><b>Copiar este día a otros</b> para no repetir trabajo.</li>
+    <li><b>Días especiales</b> (cumpleaños, feriados) con su propia programación.</li>
+    <li><b>Nuevo canal</b>: el botón ＋ te guía en 3 pasos.</li>
+  </ul>
+  <h3>Apariencia</h3>
+  <p>Cada canal tiene su <b>logo</b>, sus <b>cortinillas</b> y videos fijos al empezar o terminar un bloque.</p>
+  <div class="pn">06</div><div class="bars"></div>
+</section>
+
+<!-- 7. Comerciales -->
+<section class="page">
+  <div class="osd"><span>▶ PLAY</span><span>TANDA</span></div>
+  <h2 class="coral">Comerciales que enseñan</h2>
+  <p>Entre programas sale una tanda corta, igual en todos los canales. Viene con los comerciales de <b>T-Rex Bites</b>:</p>
+  <ul class="small">
+    <li>🧼 Manos limpias · 🦷 Dientes fuertes · 🥦 Combustible de dinosaurio · 💃 A mover la cola</li>
+  </ul>
+  <img class="shot wide" src="../referencias/panel_tanda.png" alt="" style="margin:2mm 0 3mm">
+  <p>En la pestaña <b>Comerciales</b> puedes:</p>
+  <ul class="small">
+    <li>Prender o apagar los comerciales de T-Rex Bites.</li>
+    <li>Subir <b>tus comerciales</b>: un video de la familia ("¡a lavarse los dientes!") sale en todos los canales.</li>
+    <li>Cambiar la <b>música de la tanda</b> por una canción tuya; los comerciales y cortinillas se rehacen solos.</li>
+  </ul>
+  <div class="pn">07</div><div class="bars"></div>
+</section>
+
+<!-- 8. Dormir y límites -->
+<section class="page">
+  <div class="osd"><span>▶ PLAY</span><span>20:30</span></div>
+  <h2>Hora de dormir y límites</h2>
+  <p>Todo esto está en <b>Ajustes</b>:</p>
+  <div class="box">
+    <h3 style="margin-top:0">🌙 Hora de dormir</h3>
+    <p>A la hora que elijas, la tele muestra <b>"Fin de transmisiones"</b> y se apaga hasta la mañana. Puedes poner horarios distintos para la semana y el fin de semana.</p>
+    <h3>⌛ Límite de tele por día</h3>
+    <p>Cuando se cumple el tiempo del día, la tele avisa que se acabó por hoy.</p>
+    <h3>🔒 Canales con PIN</h3>
+    <p style="margin:0">Un canal puede pedir PIN para verse (por ejemplo, el de películas de los grandes).</p>
+  </div>
+  <h3>Otras opciones útiles</h3>
+  <ul class="small">
+    <li><b>Volumen al encender</b> y <b>volumen máximo</b>, para que no suba de más.</li>
+    <li><b>Qué se vio</b>: el historial de lo que pasó cada canal.</li>
+    <li><b>Respaldo</b> automático semanal de la configuración.</li>
+  </ul>
+  <div class="pn">08</div><div class="bars"></div>
+</section>
+
+<!-- 9. Si algo falla -->
+<section class="page">
+  <div class="osd"><span>❚❚ PAUSE</span><span>AYUDA</span></div>
+  <h2 class="coral">Si algo no funciona</h2>
+  <table>
+    <tr><td>No veo imagen</td><td>Revisa que la tele esté en la entrada HDMI correcta y que el computador esté prendido.</td></tr>
+    <tr><td>No hay sonido</td><td>Sube el volumen de la tele y el del control. En Ajustes → Opciones de la tele → Pantalla puedes elegir la salida.</td></tr>
+    <tr><td>No abre control.local</td><td>Revisa que el celular esté en el mismo WiFi. Prueba con la dirección que muestra la tele en pantalla.</td></tr>
+    <tr><td>Cambié el WiFi o la clave</td><td>La tele abre la red <b>"T-Rex Bites Config"</b>. Conéctate a ella con el celular, PIN <b>1234</b>, elige tu WiFi y escribe la clave.</td></tr>
+    <tr><td>Algo raro en un canal</td><td>Ajustes → <b>Estado de la tele</b> → botón <b>Reparar</b>.</td></tr>
+    <tr><td>Nada de lo anterior</td><td>Apaga el computador, espera 10 segundos y préndelo. Se arregla solo la mayoría de las veces.</td></tr>
+  </table>
+  <div class="tip" style="margin-top:4mm"><b>Actualizaciones:</b> T-Rex Bites puede actualizarse solo de noche. Si una versión nueva no arranca bien, vuelve sola a la anterior.</div>
+  <div class="pn">09</div><div class="bars"></div>
+</section>
+
+<!-- 10. Contacto -->
+<section class="page">
+  <div class="osd"><span>▶ PLAY</span><span>CH 03</span></div>
+  <h2>Estamos para ayudarte</h2>
+  <div class="row" style="align-items:center">
+    <div class="grow">
+      <p>Somos de <b>Punta Arenas</b> y todo lo hacemos en persona. Si necesitas ayuda, más contenido, un comercial con el nombre de tu hijo o cambiar la programación, escríbenos y coordinamos una visita.</p>
+      <p style="font-family:Fredoka;font-weight:700;font-size:15pt;margin:4mm 0 1mm">WhatsApp</p>
+      <p style="font-family:Fredoka;font-weight:700;font-size:19pt;color:var(--teal);text-shadow:0 2px 0 var(--navy)">+56 9 3776 6334</p>
+    </div>
+    <img src="qr_whatsapp.png" alt="" style="width:36mm;border:2px solid var(--navy);border-radius:4mm">
+  </div>
+  <h3>Anota aquí</h3>
+  <p class="small">La dirección de tu tele (aparece en pantalla):</p>
+  <div class="write"></div>
+  <p class="small">Fecha de instalación:</p>
+  <div class="write"></div>
+  <p class="small" style="margin-top:4mm">No anotes el PIN ni la clave del WiFi en esta guía: puede quedar a la vista.</p>
+  <img src="../redes/sprites/trex_durmiendo.png" alt="" style="position:absolute;bottom:12mm;left:12mm;width:42mm">
+  <p style="position:absolute;bottom:16mm;right:12mm;font-family:Fredoka;font-weight:700;font-size:13pt;text-align:right">¡Que la disfruten!<br><span style="color:var(--coral)">T-Rex Bites</span></p>
+  <div class="bars"></div>
+</section>
+
+</body>
+</html>

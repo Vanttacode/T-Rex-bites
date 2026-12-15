@@ -1,7 +1,7 @@
 # Plan de negocios: T-Rex Bites
 
-> Borrador para decidir. Los precios están en **pesos chilenos (CLP)**, porque supongo que
-> venderás en Chile. Si es otro país, mantén la proporción entre los planes y ajusta los montos.
+> Borrador para decidir. Precios en **pesos chilenos (CLP)**. Servicio **solo en Punta Arenas y 100 % presencial**:
+> retiro, instalación y entrega en la casa del cliente; cada visita se coordina directo con el cliente.
 > Fecha de referencia: 15 de diciembre de 2026.
 
 ## 1. La idea en una frase
@@ -23,18 +23,18 @@ Los papás la controlan desde el celular. **Sin scroll infinito, sin algoritmos,
 
 | Plan | Qué incluye | Precio lanzamiento Navidad | Precio normal |
 |---|---|---|---|
-| **Instalación T-Rex** | Transformamos el PC del cliente: Debian + T-Rex Bites, 3 canales base, comerciales T-Rex, carta de ajuste, horario de dormir, control desde el celular, guía de uso impresa y 15 min de videollamada de entrega. El cliente carga su propio contenido desde el panel. | **$29.990** | $39.990 |
-| **Programación personalizada** *(el plan estrella)* | Todo lo anterior + canal con el **nombre del niño** y su logo, grilla semanal armada con la familia (entrevista de 20 min), organizamos y cargamos el contenido que entrega la familia, 2 comerciales personalizados (ej.: "Martina se lava los dientes"), horarios de comidas/baño/dormir con cortinillas, 30 días de soporte por WhatsApp. | **$79.990** | $99.990 |
+| **Instalación T-Rex** | Transformamos el PC del cliente: Debian + T-Rex Bites, 3 canales base, comerciales T-Rex, carta de ajuste, horario de dormir, control desde el celular, guía de uso impresa y entrega en tu casa, conectado a tu tele y explicado en persona. El cliente carga su propio contenido desde el panel. | **$29.990** | $39.990 |
+| **Programación personalizada** *(el plan estrella)* | Todo lo anterior + canal con el **nombre del niño** y su logo, grilla semanal armada con la familia (lo conversamos en persona), organizamos y cargamos el contenido que entrega la familia, 2 comerciales personalizados (ej.: "Martina se lava los dientes"), horarios de comidas/baño/dormir con cortinillas, 30 días de garantía. | **$79.990** | $99.990 |
 | **Kit T-Rex Box** *(sin PC)* | Para quien no tiene computador: mini-PC o notebook reacondicionado + Programación personalizada, listo para enchufar al HDMI. | **desde $149.990** | $179.990 |
 | Comercial personalizado extra | Un comercial de 12 s con el nombre del niño, un hábito y la música del canal. | $9.990 | $12.990 |
 | Actualización de temporada | Cambio de grilla y contenido nuevo (vacaciones, Navidad, cumpleaños). | $14.990 | $19.990 |
-| Soporte remoto | Plan mensual opcional: cambios de horario, comerciales del mes y ayuda. | $4.990/mes | $4.990/mes |
+| Visita de mantención | Cambios de horario, contenido nuevo o comerciales del mes, en tu casa. | $9.990 | $12.990 |
 
 **Lógica de precios**
 - La instalación es barata a propósito: es la **puerta de entrada** y se puede vender en cantidad.
 - El valor está en la **personalización**: ahí está el trabajo humano y la emoción ("el canal de mi hija").
 - El kit de hardware sube el ticket y resuelve la objeción "no tengo PC".
-- **Retiro y entrega** a domicilio: cobrar aparte según comuna ($3.000–$6.000) o incluirlo en la personalizada.
+- **Retiro y entrega** a domicilio en Punta Arenas: incluido en la ciudad; fuera del radio urbano, cobrar aparte.
 - **Ofertas de Navidad**: "Personalizada + tarjeta de regalo impresa" sin costo extra; 10 % de descuento
   por referido; "pack hermanos/primos" (2 canales personalizados en el mismo equipo) +$19.990.
 
@@ -83,7 +83,7 @@ aproximadamente **$1.100.000/mes**, para unas 50–60 horas de trabajo.
 
 ## 7. Clientes objetivo
 
-1. **Papás y mamás de niños de 2 a 9 años** de 30 a 45 años, preocupados por las pantallas, con nostalgia de los 90.
+1. **Papás y mamás de Punta Arenas con niños de 2 a 9 años** de 30 a 45 años, preocupados por las pantallas, con nostalgia de los 90.
 2. **Abuelos** que quieren regalar algo distinto ("la tele de los nietos en mi casa").
 3. **Jardines infantiles, salas cuna, consultas pediátricas y salas de espera**: canal con horario, sin anuncios. Ticket mayor.
 4. Más adelante: **colegios** (canal del colegio) y **hoteles/cabañas familiares**.
@@ -92,7 +92,7 @@ aproximadamente **$1.100.000/mes**, para unas 50–60 horas de trabajo.
 
 - **Instagram y TikTok** (contenido del pedido a Gemini): reels de "antes/después del PC viejo", el niño
   viendo su canal, la carta de ajuste a las 20:30.
-- **Grupos de Facebook** de mamás/papás de la comuna, Marketplace y grupos de reciclaje de tecnología.
+- **Grupos de Facebook y WhatsApp** de Punta Arenas (mamás/papás, compraventa, colegios), Marketplace y grupos de reciclaje de tecnología.
 - **WhatsApp Business** con catálogo, respuestas rápidas y estados diarios.
 - **Boca a boca**: cada tele entregada lleva una tarjeta con QR y un descuento para referidos.
 - Alianzas: tiendas de computadores reacondicionados, jardines infantiles, psicólogos/as infantiles.
@@ -121,18 +121,18 @@ aproximadamente **$1.100.000/mes**, para unas 50–60 horas de trabajo.
 | Riesgo | Mitigación |
 |---|---|
 | Derechos de autor del contenido | Sección 4: solo programamos contenido de la familia o libre. Asesoría legal. |
-| PC del cliente muy viejo o roto | Checklist previo por WhatsApp (modelo, RAM, disco); ofrecer el Kit Box. |
+| PC del cliente muy viejo o roto | Revisar el equipo al retirarlo (modelo, RAM, disco); ofrecer el Kit Box. |
 | Pérdida de archivos del cliente | Aviso firmado de respaldo; borrar solo con autorización. |
-| Soporte que consume tiempo | Guía impresa, videos tutoriales cortos, plan de soporte pagado. |
+| Soporte que consume tiempo | Guía impresa para papás, visitas de mantención pagadas. |
 | Copias de la idea | La ventaja es la marca, el personaje, los comerciales propios y el servicio humano. |
 | Hardware sin probar | Probar cada instalación 30 min antes de entregarla (canales, sonido HDMI, control remoto). |
 | Privacidad de los niños | Nunca publicar caras ni nombres de niños sin permiso escrito. |
 
 ## 12. Próximos pasos
 
-1. Confirmar país, precios y cupos de Navidad.
+1. Confirmar precios y cupos de Navidad (Punta Arenas).
 2. Pedirle a Gemini el grupo **C** hoy mismo, luego **A** y **B**.
 3. Crear la cuenta de Instagram/TikTok y WhatsApp Business.
-4. Preparar un formulario de pedido (nombre del niño, edad, horarios, PC disponible, comuna).
+4. Formulario de pedido en el sitio web (nombre del niño, edad, PC disponible, dirección en Punta Arenas) con pago por MercadoPago.
 5. Hacer 2–3 instalaciones a amigos o familia a precio de costo para tener testimonios y fotos.
 6. Lanzar la versión 1.x final antes de las entregas (cuando tú lo indiques).
