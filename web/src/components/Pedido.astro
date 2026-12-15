@@ -59,10 +59,6 @@ import { PLANS, EXTRAS, CITY, PAGO_EN_LINEA, clp } from '../config';
       <input type="checkbox" name="respaldo" />
       <span>Entiendo que el computador se borra por completo y <strong>respaldaré mis archivos</strong> antes del retiro.</span>
     </label>
-    <label class="check">
-      <input type="checkbox" name="contenido" />
-      <span>Entiendo que T-Rex Bites programa el contenido que mi familia ya tiene o de uso libre; no vende contenido de terceros.</span>
-    </label>
 
     <div class="total" aria-live="polite">
       <div id="lines"></div>
@@ -146,7 +142,6 @@ import { PLANS, EXTRAS, CITY, PAGO_EN_LINEA, clp } from '../config';
     if (!order) return fail('Falta tu nombre, un teléfono válido o el sector.');
     const plan = PLANS.find((p) => p.id === order.plan)!;
     if (plan.needsPc && !raw.respaldo) return fail('Confirma que respaldarás los archivos del computador.');
-    if (!raw.contenido) return fail('Confirma la parte del contenido.');
     try { localStorage.setItem('trex-pedido', JSON.stringify(order)); } catch {}
 
     if (pay === 'wa') { location.href = waLink(summary(order, document.querySelectorAll('[data-pay]').length > 1 ? 'Quiero reservar y pagar después.' : 'Por favor envíenme el link de pago.')); return; }
