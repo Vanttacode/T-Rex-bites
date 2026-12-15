@@ -1,10 +1,9 @@
-// Creates the MercadoPago Checkout Pro payment (MP_ACCESS_TOKEN is a secret of the Cloudflare Pages project) for an order and returns its link.
+// Creates the MercadoPago Checkout Pro payment for an order and returns its link.
 // Without MP_ACCESS_TOKEN it answers {mode: "whatsapp"} and the page sends the
 // order by WhatsApp instead, so the form never dead-ends.
 import type { APIRoute } from 'astro';
 import { parseOrder, lines, total, summary } from '../../order';
 import { CITY } from '../../config';
-import { env } from 'cloudflare:workers';
 
 export const prerender = false;
 
@@ -22,7 +21,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!order) return json({ error: 'Faltan tu nombre, teléfono o sector.' }, 400);
 
   const ref = 'TRX-' + Date.now().toString(36).toUpperCase();
-  const token = (env as Record<string, string | undefined>).MP_ACCESS_TOKEN;
+  const token = process.env.MP_ACCESS_TOKEN || import.meta.env.MP_ACCESS_TOKEN;
   if (!token) return json({ mode: 'whatsapp', ref, total: total(order), text: summary(order, `Pedido ${ref}`) });
 
   const origin = new URL(request.url).origin;
