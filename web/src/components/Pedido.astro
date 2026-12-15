@@ -1,5 +1,5 @@
 ---
-import { PLANS, EXTRAS, CITY, clp } from '../config';
+import { PLANS, EXTRAS, CITY, PAGO_EN_LINEA, clp } from '../config';
 ---
 <form class="order card" id="order" novalidate>
   <fieldset>
@@ -72,10 +72,20 @@ import { PLANS, EXTRAS, CITY, clp } from '../config';
 
     <p class="error" id="error" role="alert" hidden></p>
     <div class="actions">
-      <button class="btn teal" type="submit" data-pay="mp">Pagar con MercadoPago</button>
-      <button class="btn ghost" type="submit" data-pay="wa">Reservar por WhatsApp y pagar después</button>
+      {PAGO_EN_LINEA ? (
+        <>
+          <button class="btn teal" type="submit" data-pay="mp">Pagar con MercadoPago</button>
+          <button class="btn ghost" type="submit" data-pay="wa">Reservar por WhatsApp y pagar después</button>
+        </>
+      ) : (
+        <button class="btn teal" type="submit" data-pay="wa">💬 Enviar pedido por WhatsApp</button>
+      )}
     </div>
-    <p class="fine">Pago seguro con tarjeta, débito o transferencia en MercadoPago. Después del pago te escribimos para coordinar el retiro y la instalación en tu casa en {CITY}.</p>
+    <p class="fine">
+      {PAGO_EN_LINEA
+        ? `Pago seguro con tarjeta, débito o transferencia en MercadoPago. Después del pago te escribimos para coordinar el retiro y la instalación en tu casa en ${CITY}.`
+        : `Se abre WhatsApp con tu pedido listo para enviar. Te respondemos con el link de pago de MercadoPago (tarjeta, débito o transferencia) y coordinamos el retiro y la instalación en tu casa en ${CITY}.`}
+    </p>
   </fieldset>
 </form>
 
@@ -87,7 +97,7 @@ import { PLANS, EXTRAS, CITY, clp } from '../config';
   const err = document.getElementById('error')!;
   const linesEl = document.getElementById('lines')!;
   const totalEl = document.getElementById('total')!;
-  let pay = 'mp';
+  let pay = (form.querySelector('[data-pay]') as HTMLElement).dataset.pay!;
 
   const data = () => {
     const fd = new FormData(form);
@@ -139,7 +149,7 @@ import { PLANS, EXTRAS, CITY, clp } from '../config';
     if (!raw.contenido) return fail('Confirma la parte del contenido.');
     try { localStorage.setItem('trex-pedido', JSON.stringify(order)); } catch {}
 
-    if (pay === 'wa') { location.href = waLink(summary(order, 'Quiero reservar y pagar después.')); return; }
+    if (pay === 'wa') { location.href = waLink(summary(order, document.querySelectorAll('[data-pay]').length > 1 ? 'Quiero reservar y pagar después.' : 'Por favor envíenme el link de pago.')); return; }
 
     const btns = form.querySelectorAll('button'); btns.forEach((b) => (b.disabled = true));
     try {

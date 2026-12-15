@@ -4,6 +4,10 @@ export const WHATSAPP = 'https://wa.me/56937766334';
 export const CITY = 'Punta Arenas';
 export const DEADLINE = '20 de diciembre';
 
+// true once MP_ACCESS_TOKEN is set in Vercel: the form then offers paying online.
+// false: every order goes to WhatsApp and the payment link is sent by hand.
+export const PAGO_EN_LINEA = false;
+
 export type PlanId = 'instalacion' | 'personalizada' | 'kit';
 
 export interface Plan {

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Demo from '../components/Demo.astro';
 import Pedido from '../components/Pedido.astro';
-import { PLANS, EXTRAS, CITY, DEADLINE, PHONE, clp, waLink } from '../config';
+import { PLANS, EXTRAS, CITY, DEADLINE, PHONE, PAGO_EN_LINEA, clp, waLink } from '../config';
 
 const steps = [
   { img: 'paso1_pc_viejo', title: 'Tu computador viejo', text: 'Ese notebook o PC que ya no usas. Lo retiramos en tu casa.' },
@@ -29,6 +29,7 @@ const faqs = [
   ['¿Mi tele sirve?', 'Si tiene entrada HDMI, sí. Si es más antigua, conversemos: con un adaptador también se puede.'],
   ['¿Puedo cambiar la programación después?', 'Sí. Desde el panel en el celular o el computador subes videos, cambias horarios y apagas o prendes comerciales. Y si prefieres, vamos a tu casa y lo hacemos nosotros.'],
   ['¿Dónde trabajan?', `En ${CITY}. Retiramos, instalamos y explicamos todo en persona, en tu casa. El retiro y la entrega están incluidos dentro de la ciudad.`],
+  ['¿Cómo pago?', 'Con MercadoPago: tarjeta de crédito, débito o transferencia. Al recibir tu pedido por WhatsApp te enviamos el link de pago.'],
   ['¿Cuánto se demora?', 'Normalmente entre 2 y 4 días desde el retiro. Para Navidad, pide antes del ' + DEADLINE + '.'],
 ];
 ---
@@ -228,7 +229,7 @@ const faqs = [
         <div class="center">
           <span class="osd rec">Rec · Pedido</span>
           <h2>Pide tu T-Rex Bites</h2>
-          <p class="lead">Paga ahora con MercadoPago o reserva por WhatsApp y paga al instalar. Te contactamos para coordinar el retiro.</p>
+          <p class="lead">{PAGO_EN_LINEA ? "Paga ahora con MercadoPago o reserva por WhatsApp y paga al instalar. Te contactamos para coordinar el retiro." : "Arma tu pedido y envíalo por WhatsApp. Te respondemos con el link de pago de MercadoPago y coordinamos el retiro."}</p>
         </div>
         <Pedido />
       </div>
