@@ -34,7 +34,8 @@ export const PLANS: Plan[] = [
     normal: 39990,
     blurb: 'Transformamos tu computador en la tele T-Rex Bites y tú cargas tus videos.',
     includes: [
-      '3 canales listos con horarios',
+      'Canal T-REX BITES TV, renovado cada semana',
+      '2 canales tuyos para editar',
       'Comerciales T-Rex de hábitos',
       'Carta de ajuste y hora de dormir',
       'Control remoto en tu celular',
