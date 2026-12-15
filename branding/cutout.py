@@ -12,13 +12,15 @@ def solid_mask(rgb):
     # what differs from the gray, minus the dark glow around each drawing
     solid = (dist > 45) & ~((lum < bg.mean() - 10) & (dist < 75))
     solid = ndimage.binary_closing(solid, iterations=3)
-    # fill specks inside the drawing, not its real holes (a lock's arch, a gear's middle)
-    # (a real hole is the sheet's gray; a spot of the drawing only looks close to it)
+    # fill specks inside the drawing, not its real holes (a lock's arch, a gear's middle,
+    # the gap between an arm and the body): a real hole is the sheet's neutral gray
+    # (or its darker glow); a spot of the drawing has color
     holes, _ = ndimage.label(ndimage.binary_fill_holes(solid) & ~solid)
     index = range(holes.max() + 1)
     sizes = ndimage.sum(np.ones_like(lum), holes, index)
-    mean_dist = ndimage.mean(dist, holes, index)
-    fill = (sizes < 600) | (mean_dist > 16)
+    sat = rgb.max(axis=2) - rgb.min(axis=2)
+    hole_sat = np.asarray(ndimage.median(sat, holes, index))
+    fill = (sizes < 600) | (hole_sat > 20)
     solid |= fill[holes] & (holes > 0)
     return solid, dist, bg
 

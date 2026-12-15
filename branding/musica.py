@@ -136,6 +136,31 @@ def song2(beat):
                drums(32, beat))
 
 
+# a third tune, fast and rhythmic, in F: for the commercials about moving
+MELODY_3 = [  # 8 bars of 4 beats
+    ("F5", 0.5), ("F5", 0.5), ("A5", 0.5), ("C6", 0.5), ("A5", 1), ("F5", 1),
+    ("G5", 0.5), ("G5", 0.5), ("A#5", 0.5), ("D6", 0.5), ("C6", 2),
+    ("A5", 0.5), ("C6", 0.5), ("A5", 0.5), ("F5", 0.5), ("G5", 1), ("E5", 1),
+    ("F5", 0.5), ("G5", 0.5), ("A5", 1), ("C5", 2),
+    ("D5", 0.5), ("F5", 0.5), ("A5", 1), ("D5", 0.5), ("F5", 0.5), ("A5", 1),
+    ("A#5", 0.5), ("A5", 0.5), ("G5", 0.5), ("F5", 0.5), ("G5", 2),
+    ("A5", 0.5), ("G5", 0.5), ("F5", 0.5), ("E5", 0.5), ("D5", 1), ("E5", 1),
+    ("F5", 1), ("C6", 1), ("F5", 2),
+]
+BARS_3 = ["F", "Bb", "F", "C", "Dm", "Bb", "C", "F"]
+ROOTS_3 = {"F": "F2", "Bb": "A#2", "C": "C3", "Dm": "D3"}
+
+
+def song3(beat):
+    """32 beats: driving eighth-note bass, the tune doubled an octave down, busy drums."""
+    bass = line([(ROOTS_3[c], 0.5) for c in BARS_3 for _ in range(8)], beat, shape="triangle", vol=0.3, release=0.03)
+    low = [(n[:-1] + str(int(n[-1]) - 1) if n else None, b) for n, b in MELODY_3]
+    return mix(line(MELODY_3, beat, duty=0.25, vol=0.14, release=0.03),
+               line(low, beat, duty=0.5, vol=0.05, release=0.03),
+               bass,
+               drums(32, beat), np.roll(drums(32, beat), int(RATE * beat / 2)) * 0.5)  # double-time feel
+
+
 def to_stereo(x, width=0.002):
     shift = int(RATE * width)
     right = np.concatenate([np.zeros(shift), x[:-shift]])
@@ -175,13 +200,15 @@ def tanda():
 
 
 def comercial(seconds=12, tune=1):
-    """tune 1: the T-Rex Bites song (160 bpm); tune 2: the bouncier one (150 bpm, in G)."""
-    beat = 0.375 if tune == 1 else 0.4
-    body = (song(beat) if tune == 1 else song2(beat))[: int(RATE * (seconds - 2))]
+    """tune 1: the T-Rex Bites song (160 bpm); 2: the bouncier one (150 bpm, in G);
+    3: the fast one (176 bpm, in F)."""
+    beat = {1: 0.375, 2: 0.4, 3: 60 / 176}[tune]
+    body = {1: song, 2: song2, 3: song3}[tune](beat)[: int(RATE * (seconds - 2))]
     fade = int(RATE * 0.3)
     body[-fade:] *= np.linspace(1, 0, fade)
     # the last two seconds: a bright final chord
-    chord, low = (["C4", "E4", "G4", "C5"], "C3") if tune == 1 else (["G4", "B4", "D5", "G5"], "G2")
+    chord, low = {1: (["C4", "E4", "G4", "C5"], "C3"), 2: (["G4", "B4", "D5", "G5"], "G2"),
+                  3: (["F4", "A4", "C5", "F5"], "F2")}[tune]
     end = mix(*[tone(freq(n), 2.0, shape="square", duty=0.25, vol=0.1, release=1.2)
                 for n in chord], tone(freq(low), 2.0, shape="triangle", vol=0.3, release=1.2))
     return normalize(np.concatenate([body, end]))
@@ -245,6 +272,14 @@ def powerup():
     notes = ["C5", "E5", "G5", "C6", "E6", "G6", "C7"]
     return np.concatenate([tone(freq(n), 0.06, duty=0.25, vol=0.25, release=0.02) for n in notes]
                           + [tone(freq("C7"), 0.3, duty=0.25, vol=0.2, release=0.25)])
+
+
+def fanfare():
+    """Ta-da: three quick notes and a long one."""
+    notes = [("C5", 0.09), ("E5", 0.09), ("G5", 0.09), ("C6", 0.6)]
+    return np.concatenate([mix(tone(freq(n), d, duty=0.5, vol=0.2, release=0.03 if d < 0.3 else 0.4),
+                               tone(freq(n) / 2, d, shape="triangle", vol=0.15, release=0.03 if d < 0.3 else 0.4))
+                           for n, d in notes])
 
 
 def place(track, clip, at):
