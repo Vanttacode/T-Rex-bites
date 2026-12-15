@@ -293,7 +293,7 @@ if [ ! -d "$FS42_DIR/catalog/_tanda_apagados/trexbites" ]; then
         [ -f "$TANDA/trexbites/$(basename "$video")" ] || as_tv cp "$video" "$TANDA/trexbites/"
     done
 fi
-chown -R "$TV_USER:$TV_USER" "$FS42_DIR/confs"
+chown -R "$TV_USER:$TV_USER" "$FS42_DIR/confs" "$FS42_DIR/catalog/a_continuacion"
 # what the sleep screen shows: the panel points it at a_dormir.png or se_acabo.png
 if [ ! -e "$STATE_DIR/pantalla.png" ]; then
     as_tv ln -sfn "$MEDIA_ASSETS/a_dormir.png" "$STATE_DIR/pantalla.png"

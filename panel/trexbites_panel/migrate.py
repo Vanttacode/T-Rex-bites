@@ -399,6 +399,8 @@ def main():
         add_next_up(args.confs)
         rebrand_guide(args.confs, Path(args.signoff).parent / "guia.png")
         share_commercials(args.confs, args.fs42)
+        channels.fill_next_up(channels.load_stations(args.confs), args.fs42,
+                              Path(args.signoff).parent / "_a_continuacion_trexbites.mp4")
         return
     migrate(args.confs, args.fs42)
     sync_names(args.confs)

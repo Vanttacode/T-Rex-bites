@@ -86,6 +86,20 @@ def ffmpeg_command(bits, has_audio, frame, box, label_file, font, out):
     return cmd
 
 
+def place_fallback(folder, fallback):
+    """Until a program's own clip is made, its folder gets T-Rex Bites' generic
+    "A continuación". FieldStation42 cannot build the schedule of a channel
+    whose start bumps are all missing, so the folder must never be empty."""
+    folder, clip = Path(folder), Path(folder) / CLIP_NAME
+    if clip.is_file() or not fallback or not Path(fallback).is_file():
+        return False
+    folder.mkdir(parents=True, exist_ok=True)
+    tmp = folder / (CLIP_NAME + ".nuevo")
+    shutil.copyfile(fallback, tmp)
+    os.replace(tmp, clip)
+    return True
+
+
 class NextUp:
     """Makes the "A continuación" clips, one at a time, in the background."""
 
@@ -163,7 +177,7 @@ class NextUp:
         box = json.loads((self.assets / "a_continuacion.json").read_text())
         font = self.font if self.font.is_file() else Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
         folder.mkdir(parents=True, exist_ok=True)
-        first = not clip.is_file()
+        first = not stamp.is_file()  # the generic clip (no stamp) does not count
         with tempfile.TemporaryDirectory(prefix="a-continuacion-") as tmp:
             label = (self.label_of(tag) or "").strip()
             label_file = None

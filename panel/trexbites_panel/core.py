@@ -259,6 +259,8 @@ def next_up_refresh(app_, names=None):
     stations = channels.load_stations(FS42_DIR / "confs")
     if names is not None:
         stations = [c for c in stations if c.get("network_name") in names]
+    # the generic clip first, so the schedule never waits for ffmpeg
+    channels.fill_next_up(stations, FS42_DIR, break_bumper("_a_continuacion_trexbites.mp4"))
     app_.state.next_up.request(channels.next_up_tags(stations))
 
 

@@ -43,6 +43,16 @@ def test_old_channels_get_next_up_once(tmp_path):
     stations = [json.loads(path.read_text())["station_conf"]]
     assert channels.next_up_tags(stations) == ["manana", "dibujos"]
     # turned off: no clips
+    # until each clip is made, the generic one: FieldStation42 needs at least one
+    generic = tmp_path / "_a_continuacion_trexbites.mp4"
+    generic.write_bytes(b"generic")
+    fs42 = tmp_path / "fs42"
+    assert channels.fill_next_up(stations, fs42, generic) == 2
+    clip = fs42 / "catalog" / "a_continuacion" / "manana" / nextup.CLIP_NAME
+    assert clip.read_bytes() == b"generic"
+    clip.write_bytes(b"own")
+    assert channels.fill_next_up(stations, fs42, generic) == 0 and clip.read_bytes() == b"own"
+    assert channels.fill_next_up(stations, tmp_path / "other", tmp_path / "missing.mp4") == 0
     stations[0]["trexbites"]["a_continuacion"] = False
     assert channels.next_up_tags(stations) == []
 
@@ -87,7 +97,11 @@ def test_real_clip(tmp_path):
     maker = nextup.NextUp(fs42, assets, REPO / "panel" / "static" / "fonts" / "fredoka-latin-700-normal.woff2",
                           lambda tag: vids, lambda tag: "Dinosaurios", media.MediaInfo(tmp_path / "c.json"),
                           on_new=new.append)
-    clip = maker.make("dibujos/dinos")
+    folder = fs42 / "catalog" / "a_continuacion" / "dibujos__dinos"
+    generic = tmp_path / "generic.mp4"
+    generic.write_bytes(b"generic")
+    assert nextup.place_fallback(folder, generic)
+    clip = maker.make("dibujos/dinos")  # replaces the generic clip and still counts as the first
     assert clip == fs42 / "catalog" / "a_continuacion" / "dibujos__dinos" / "a_continuacion.mp4"
     assert new == ["dibujos/dinos"]
     info = media.MediaInfo(tmp_path / "c2.json").probe(clip)

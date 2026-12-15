@@ -843,6 +843,14 @@ def next_up_tags(stations):
     return tags
 
 
+def fill_next_up(stations, fs42_dir, fallback):
+    """Every "A continuación" folder the channels use gets the generic clip
+    until its own is made (see nextup.place_fallback). Returns how many."""
+    from .nextup import place_fallback
+    base = Path(fs42_dir) / "catalog" / NEXT_DIR
+    return sum(place_fallback(base / next_folder_name(tag), fallback) for tag in next_up_tags(stations))
+
+
 def add_next_up(conf):
     """Older channels: start every block with "A continuación" (no library
     check needed, it only adds start_bump where the block has none)."""

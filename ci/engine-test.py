@@ -99,6 +99,10 @@ def setup_new_layout():
         own = library.root(FS42) / channels.channel_dir(conf)
         video(own / channels.BUMP_DIR / "_ident_trexbites.mp4", 3, "black")
         (confs / f"{library.slugify(conf['network_name'])}.json").write_text(json.dumps({"station_conf": conf}))
+    # like the installer: the generic "A continuación" until each program's own is made
+    generic = FS42 / "runtime" / "_a_continuacion_trexbites.mp4"
+    video(generic, 5, "navy")
+    assert channels.fill_next_up([sched], FS42, generic) == 1
 
 
 def setup_old_layout():
