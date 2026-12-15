@@ -1,0 +1,11 @@
+{
+  "name": "trexbites",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": ".cloudflare/output/v1/workers/default/bundle/entry.mjs",
+  "assets": {
+    "directory": ".cloudflare/output/v1/workers/default/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+}
