@@ -235,6 +235,9 @@ async def report(request: Request):
     data = await collect_diagnostics(request.app)
     lines = ["Informe de T-Rex Bites", "=" * 40, json.dumps(data, indent=2, ensure_ascii=False, default=str), ""]
     lines += ["Registro del motor de la tele (fs42)", "-" * 40, *await asyncio.to_thread(_engine_log, 80), ""]
+    if POWER_BACKEND == "systemd":
+        code, out = await asyncio.to_thread(_run, ["/opt/trexbites/bin/trexbites-audio", "status"], 10, True)
+        lines += ["Sonido (tarjetas y salidas)", "-" * 40, out.strip(), ""]
     try:
         lines += ["Última actualización", "-" * 40, *UPDATE_LOG.read_text(errors="replace").splitlines()[-60:]]
     except OSError:

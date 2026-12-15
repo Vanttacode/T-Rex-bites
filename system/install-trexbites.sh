@@ -338,6 +338,7 @@ install -d "$PREFIX/bin"
 install -m 755 "$SRC_DIR/system/trexbites-update.sh" "$PREFIX/bin/trexbites-update"
 install -m 755 "$SRC_DIR/system/trexbites-alias.sh" "$PREFIX/bin/trexbites-alias"
 install -m 755 "$SRC_DIR/system/trexbites-tvhelper.sh" "$PREFIX/bin/trexbites-tvhelper"
+install -m 755 "$SRC_DIR/system/trexbites-audio.py" "$PREFIX/bin/trexbites-audio"
 install -m 755 "$SRC_DIR/system/trexbites-refresh.py" "$PREFIX/bin/trexbites-refresh.py"
 install -m 644 "$SRC_DIR/upstream/trexbites.conf" "$PREFIX/trexbites.conf"
 

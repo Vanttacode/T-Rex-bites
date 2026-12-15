@@ -31,6 +31,8 @@ dbus-user-session
 pipewire
 pipewire-pulse
 wireplumber
+# sound to the TV by HDMI: switch the sound card's profile (trexbites-audio)
+pulseaudio-utils
 network-manager
 # WiFi: connect to protected networks, create the setup network, and let
 # the panel (user "tv") manage connections

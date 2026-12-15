@@ -51,24 +51,13 @@ apply_display() {  # apply_display <mode> <internal> <external>
     esac
 }
 
-# the id of the first sink whose description matches $1 (e.g. "HDMI"), or of the first other one
-sink_id() {
-    local want=$1
-    wpctl status 2>/dev/null | awk -v want="$want" '
-        /Sinks:/ {in_sinks = 1; next}
-        in_sinks && /Sources:|Filters:|Streams:/ {in_sinks = 0}
-        in_sinks && match($0, /[0-9]+\./) {
-            id = substr($0, RSTART, RLENGTH - 1)
-            line = tolower($0)
-            if (want == "hdmi" && line ~ /hdmi|displayport/) {print id; exit}
-            if (want == "local" && line !~ /hdmi|displayport/) {print id; exit}
-        }'
-}
+# sound to the TV (HDMI) or to the computer: trexbites-audio switches the sound
+# card's profile too (many start in "analog only", where HDMI doesn't exist)
+AUDIO=${TREX_AUDIO:-/opt/trexbites/bin/trexbites-audio}
+sound_ok=""
 
 apply_sound() {  # apply_sound <tv|local>
-    local id
-    id=$(sink_id "$([ "$1" = tv ] && echo hdmi || echo local)")
-    [ -n "$id" ] && wpctl set-default "$id" 2>/dev/null
+    if "$AUDIO" "$1" >/dev/null 2>&1; then sound_ok=$1; else sound_ok=""; fi
 }
 
 volume_percent() {
@@ -95,14 +84,18 @@ while true; do
         if is_internal "$out"; then [ -z "$int" ] && int=$out; else [ -z "$ext" ] && ext=$out; fi
     done
     sig="$outputs|$TREX_DISPLAY"
+    if [ -n "$ext" ] && [ "$TREX_DISPLAY" != laptop ]; then sound=tv; else sound=local; fi
     if [ -n "$outputs" ] && [ "$sig" != "$last" ]; then
         apply_display "$TREX_DISPLAY" "$int" "$ext"
-        if [ -n "$ext" ] && [ "$TREX_DISPLAY" != laptop ]; then sound=tv; else sound=local; fi
         apply_sound "$sound"
         # first pass: the TV is just starting; later passes: a cable was plugged or unplugged
         [ -n "$last" ] && restart_tv
         last=$sig
-        write_state "$outputs" "$int" "$ext" "$TREX_DISPLAY" "$sound"
+        write_state "$outputs" "$int" "$ext" "$TREX_DISPLAY" "${sound_ok:-$sound (no se pudo)}"
+    elif [ "$sound_ok" != "$sound" ]; then
+        # a TV can take a few seconds to say it takes sound: keep trying
+        apply_sound "$sound"
+        [ "$sound_ok" = "$sound" ] && write_state "$outputs" "$int" "$ext" "$TREX_DISPLAY" "$sound"
     fi
     if [ "$volume_set" = 0 ] && [ -n "$(volume_percent)" ]; then
         wpctl set-volume @DEFAULT_AUDIO_SINK@ "${TREX_VOLUME_START}%" 2>/dev/null && volume_set=1

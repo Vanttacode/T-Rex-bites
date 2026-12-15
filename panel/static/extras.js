@@ -105,7 +105,10 @@ async function loadStatus() {
         + (d.watchdog.restarts ? ` Se reinició solo ${d.watchdog.restarts} vez/veces.` : "")),
       statusLine(problems.length === 0, problems.length ? `${problems.length} canal(es) con problemas.` : "Todos los canales tienen programación."),
     ];
-    if (d.display && d.display.external) lines.push(statusLine(true, `Pantalla: ${d.display.external} (HDMI) · sonido: ${d.display.sound === "tv" ? "la tele" : "el computador"}.`));
+    if (d.display && d.display.external) {
+      const soundOk = d.display.sound === "tv" || d.display.mode === "laptop";
+      lines.push(statusLine(soundOk, `Pantalla: ${d.display.external} (HDMI) · sonido: ${d.display.sound === "tv" ? "por la tele" : "no pasó a la tele (¿el cable o la tele no llevan sonido?)"}.`));
+    }
     else if (d.display) lines.push(statusLine(null, "Pantalla: la del computador (no hay HDMI conectado)."));
     const cn = d.control_name || {};
     if (cn.service !== "no disponible") lines.push(statusLine(cn.resolves !== false && cn.service === "active",

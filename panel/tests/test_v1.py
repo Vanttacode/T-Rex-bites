@@ -76,7 +76,8 @@ def test_daily_limit(env):
     login(c)
     c.put("/api/tv-settings", json={"daily_limit": 2})
     module = env["module"]
-    now = dt.datetime.now().replace(hour=15, minute=0)
+    # the "extra hour" counts from the real clock, so the test uses it too
+    now = dt.datetime.now()
     for _ in range(3):
         module.app.state.history.record_minute(now, {"status": "playing", "network_name": "T-Rex TV",
                                                      "channel_number": 3, "title": "x"})
