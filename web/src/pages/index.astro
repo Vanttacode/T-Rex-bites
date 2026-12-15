@@ -1,0 +1,367 @@
+---
+import Base from '../layouts/Base.astro';
+import Demo from '../components/Demo.astro';
+import Pedido from '../components/Pedido.astro';
+import { PLANS, EXTRAS, CITY, DEADLINE, PHONE, clp, waLink } from '../config';
+
+const steps = [
+  { img: 'paso1_pc_viejo', title: 'Tu computador viejo', text: 'Ese notebook o PC que ya no usas. Lo retiramos en tu casa.' },
+  { img: 'paso2_transformamos', title: 'Lo transformamos', text: 'Instalamos T-Rex Bites: canales, horarios, comerciales y hora de dormir.' },
+  { img: 'paso3_hdmi', title: 'Lo conectamos a tu tele', text: 'Te lo llevamos y lo dejamos funcionando con un cable HDMI.' },
+  { img: 'paso4_control', title: 'Tu celular es el control', text: 'Cambias de canal, subes el volumen o lo apagas desde el celular.' },
+];
+
+const day = [
+  ['07:30', 'Dibujos de la mañana', 'Mientras toman desayuno.'],
+  ['08:10', 'Tanda: “Dientes fuertes”', 'El T-Rex les recuerda lavarse los dientes.'],
+  ['13:00', 'Película del día', 'Una sola, con cortinilla “A continuación”.'],
+  ['17:30', 'Canal de música', 'Para bailar después del colegio.'],
+  ['19:45', 'Tanda: “Manos limpias”', 'Justo antes de comer.'],
+  ['20:30', 'Fin de transmisiones', 'Se apaga sola. Sin pataletas: la tele “se fue a dormir”.'],
+];
+
+const faqs = [
+  ['¿Necesito internet?', 'No. Todo queda guardado en el computador. Solo usa el WiFi de tu casa para que el celular funcione como control.'],
+  ['¿Qué computador sirve?', 'Un PC o notebook de 64 bits, más o menos de 2008 en adelante, con 2 GB de RAM (4 GB ideal) y disco de 32 GB o más. Lo revisamos al retirarlo. Si no sirve, te ofrecemos el Kit.'],
+  ['¿Qué pasa con lo que tiene el computador?', 'Se borra por completo para dejarlo como tele. Respalda tus fotos y archivos antes del retiro.'],
+  ['¿Qué dibujos trae?', 'T-Rex Bites trae sus propios comerciales, cortinillas, música y pantallas. Los programas son los que tu familia ya tiene (videos, DVD, contenido que compraron) o de uso libre: nosotros los organizamos y los programamos. No vendemos ni descargamos contenido de terceros.'],
+  ['¿Mi tele sirve?', 'Si tiene entrada HDMI, sí. Si es más antigua, conversemos: con un adaptador también se puede.'],
+  ['¿Puedo cambiar la programación después?', 'Sí. Desde el panel en el celular o el computador subes videos, cambias horarios y apagas o prendes comerciales. Y si prefieres, vamos a tu casa y lo hacemos nosotros.'],
+  ['¿Dónde trabajan?', `En ${CITY}. Retiramos, instalamos y explicamos todo en persona, en tu casa. El retiro y la entrega están incluidos dentro de la ciudad.`],
+  ['¿Cuánto se demora?', 'Normalmente entre 2 y 4 días desde el retiro. Para Navidad, pide antes del ' + DEADLINE + '.'],
+];
+---
+<Base title="T-Rex Bites · La tele de antes, para tus hijos de hoy">
+  <div class="bars"></div>
+  <div class="promo">🎄 Pedidos para Navidad hasta el <strong>{DEADLINE}</strong> · Precios de lanzamiento</div>
+
+  <header class="top">
+    <div class="wrap nav">
+      <a href="#" class="brand" aria-label="T-Rex Bites, inicio"><img src="/img/tv.webp" alt="" width="40" height="40" /> <span>T-Rex Bites</span></a>
+      <nav aria-label="Secciones">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#demo">Demo</a>
+        <a href="#precios">Precios</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <a class="btn coral small" href="#pedido">Pedir</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="osd">Play · Canal 03</span>
+          <h1>La tele de antes, <span class="hl">para tus hijos de hoy.</span></h1>
+          <p class="lead">Convertimos un computador en un <strong>canal de tele para niños</strong>: con horarios, comerciales que enseñan hábitos y hora de dormir. Sin scroll infinito. Sin algoritmo. Instalado en tu casa en {CITY}.</p>
+          <div class="cta">
+            <a class="btn coral" href="#pedido">Quiero mi canal</a>
+            <a class="btn ghost" href="#demo">▶ Ver la demo</a>
+          </div>
+          <p class="from">Desde <strong>{clp(PLANS[0].price)}</strong> <s>{clp(PLANS[0].normal)}</s> · retiro y entrega incluidos</p>
+        </div>
+        <div class="hero-art">
+          <div class="photo"><img src="/img/living_16x9.webp" alt="Una familia viendo T-Rex Bites en la tele del living" width="900" height="506" /></div>
+          <img class="rex" src="/img/trex_saludando.webp" alt="" width="220" height="260" />
+        </div>
+      </div>
+    </section>
+
+    <section class="why">
+      <div class="wrap">
+        <h2 class="center">Menos pantalla mala. <span class="hl">Más tele de la buena.</span></h2>
+        <div class="cards3">
+          <div class="card"><div class="ico">📺</div><h3>Ya hay algo dando</h3><p>No hay que elegir entre mil videos. Se prende y está la programación del día, como la tele de cuando éramos niños.</p></div>
+          <div class="card"><div class="ico">🌙</div><h3>Se termina</h3><p>A la hora de dormir aparece “Fin de transmisiones” y la tele se apaga sola. Sin videos infinitos.</p></div>
+          <div class="card"><div class="ico">🦖</div><h3>Tú eliges qué se ve</h3><p>Solo lo que tú cargas. Entre programa y programa, el T-Rex les recuerda lavarse las manos, los dientes y moverse.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="steps-sec">
+      <div class="wrap">
+        <div class="center"><span class="osd rec">Rec · Cómo funciona</span><h2>Así de fácil</h2></div>
+        <ol class="steps">
+          {steps.map((s, i) => (
+            <li class="card">
+              <span class="num">{i + 1}</span>
+              <img src={`/img/${s.img}.webp`} alt="" loading="lazy" width="400" height="300" />
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="demo" class="demo-sec">
+      <div class="wrap">
+        <div class="center">
+          <span class="osd">Play · Demo</span>
+          <h2>Pruébalo aquí mismo</h2>
+          <p class="lead">Esta es la tele T-Rex Bites y su control en el celular. Cambia de canal, sube el volumen, manda un mensaje a la tele o ponla a dormir.</p>
+        </div>
+        <Demo />
+        <p class="note center">En tu casa, entre estos comerciales y cortinillas van los programas de tu familia.</p>
+      </div>
+    </section>
+
+    <section class="day">
+      <div class="wrap day-grid">
+        <div>
+          <span class="osd">Guía de programación</span>
+          <h2>Un día en el canal de Martina</h2>
+          <p class="lead">Armamos la semana con ustedes: qué se ve, a qué hora y cuándo se acaba. Cada niño puede tener su propio canal con su nombre.</p>
+          <img class="sleepy" src="/img/trex_durmiendo.webp" alt="" loading="lazy" width="260" height="200" />
+        </div>
+        <ol class="timeline card">
+          {day.map(([h, t, d]) => (
+            <li><time>{h}</time><div><strong>{t}</strong><span>{d}</span></div></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="remote">
+      <div class="wrap remote-grid">
+        <div class="shots">
+          <img class="shot-panel" src="/img/panel_channels.webp" alt="El panel de los papás con los canales" loading="lazy" width="900" height="560" />
+          <img class="shot-phone" src="/img/control_celular.webp" alt="El control remoto en el celular" loading="lazy" width="300" height="600" />
+        </div>
+        <div>
+          <span class="osd">Panel de los papás</span>
+          <h2>Todo se maneja desde el celular</h2>
+          <ul class="ticks">
+            <li>Control remoto: canal, volumen, apagar en 30, 60 o 90 minutos.</li>
+            <li>Sube videos desde el celular o desde un pendrive.</li>
+            <li>Arrastra para armar la programación de la semana.</li>
+            <li>Hora de dormir distinta para días de colegio y fin de semana.</li>
+            <li>Límite de tele por día y canales con PIN.</li>
+            <li>Mensaje a la tele: “¡A comer!” 🍝</li>
+          </ul>
+          <p class="fine">Funciona sin internet, con el WiFi de tu casa. Incluye guía impresa para papás.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="precios" class="prices">
+      <div class="wrap">
+        <div class="center">
+          <span class="osd rec">Rec · Precios de lanzamiento</span>
+          <h2>Elige tu plan</h2>
+          <p class="lead">Pago único. Retiro, instalación y explicación en tu casa en {CITY}, incluidos.</p>
+        </div>
+        <div class="plans">
+          {PLANS.map((p) => (
+            <article class:list={['card plan', { star: p.tag }]}>
+              {p.tag && <span class="chip tag">⭐ {p.tag}</span>}
+              <h3>{p.name}</h3>
+              <p class="blurb">{p.blurb}</p>
+              <div class="price">
+                {p.from && <small>desde</small>}
+                <strong>{clp(p.price)}</strong>
+                <s>{clp(p.normal)}</s>
+              </div>
+              <ul class="ticks">{p.includes.map((i) => <li>{i}</li>)}</ul>
+              <a class:list={['btn', p.tag ? 'coral' : 'teal']} href="#pedido" data-plan={p.id}>Elegir</a>
+            </article>
+          ))}
+        </div>
+        <p class="extras center">Comercial con el nombre de tu hijo: <strong>{clp(EXTRAS.comercial.price)}</strong> · Pack hermanos/primos: <strong>+{clp(EXTRAS.hermanos.price)}</strong></p>
+      </div>
+    </section>
+
+    <section class="xmas">
+      <div class="wrap xmas-grid">
+        <img src="/img/navidad_arbol_tele.webp" alt="La tele T-Rex Bites junto al árbol de Navidad" loading="lazy" width="900" height="900" />
+        <div>
+          <span class="chip">🎄 Navidad</span>
+          <h2>Un regalo que se ve todos los días</h2>
+          <p>El canal con su nombre, sus comerciales y su hora de dormir. Con la Programación personalizada va <strong>una tarjeta de regalo impresa</strong> para poner bajo el árbol.</p>
+          <p>Coordinamos todo para que sea sorpresa. Pedidos hasta el <strong>{DEADLINE}</strong>.</p>
+          <a class="btn coral" href="#pedido" data-plan="personalizada">Regalar T-Rex Bites</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="legal">
+      <div class="wrap legal-box card">
+        <img src="/img/trex_guinando.webp" alt="" loading="lazy" width="160" height="160" />
+        <div>
+          <h3>Sobre el contenido</h3>
+          <p>T-Rex Bites no vende ni distribuye contenido de terceros. Programamos el contenido que tu familia ya tiene (videos caseros, DVD, lo que compraron) o de uso libre. Los comerciales, cortinillas, música y pantallas T-Rex son nuestros.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="preguntas" class="faq">
+      <div class="wrap">
+        <h2 class="center">Preguntas frecuentes</h2>
+        <div class="faqs">
+          {faqs.map(([q, a]) => (
+            <details class="card"><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="pedido" class="order-sec">
+      <div class="wrap">
+        <div class="center">
+          <span class="osd rec">Rec · Pedido</span>
+          <h2>Pide tu T-Rex Bites</h2>
+          <p class="lead">Paga ahora con MercadoPago o reserva por WhatsApp y paga al instalar. Te contactamos para coordinar el retiro.</p>
+        </div>
+        <Pedido />
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="bars"></div>
+    <div class="wrap foot-grid">
+      <div>
+        <img src="/img/logo-vertical.webp" alt="T-Rex Bites" width="150" height="150" loading="lazy" />
+      </div>
+      <div>
+        <h3>¿Dudas?</h3>
+        <p>Escríbenos por WhatsApp y te respondemos.</p>
+        <a class="btn teal" href={waLink('¡Hola! Quiero saber más de T-Rex Bites 🦖📺')} target="_blank" rel="noopener">💬 {PHONE}</a>
+        <p class="fine">Atendemos en {CITY}, en persona.</p>
+      </div>
+      <div class="credits">
+        <p>T-Rex Bites funciona con <a href="https://github.com/shane-mason/FieldStation42" rel="noopener">FieldStation42</a> (MPL-2.0) sobre Debian.</p>
+        <p>Fuentes Fredoka, Nunito y VT323 (SIL Open Font License).</p>
+        <p>© {new Date().getFullYear()} T-Rex Bites</p>
+      </div>
+    </div>
+  </footer>
+
+  <a class="wa-float" href={waLink('¡Hola! Quiero saber más de T-Rex Bites 🦖📺')} target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">💬</a>
+</Base>
+
+<style>
+.promo { background: var(--navy); color: var(--cream); text-align: center; font-weight: 700; font-size: .95rem; padding: 8px 16px; }
+.promo strong { color: var(--yellow); }
+.top { position: sticky; top: 0; z-index: 20; background: rgba(255,248,232,.92); backdrop-filter: blur(8px); border-bottom: 3px solid var(--navy); }
+.nav { display: flex; align-items: center; gap: 20px; height: 68px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 1.35rem Fredoka, sans-serif; color: var(--navy); text-decoration: none; }
+.nav nav { display: flex; gap: 22px; margin-left: auto; }
+.nav nav a { color: var(--navy); font-weight: 700; text-decoration: none; }
+.nav nav a:hover { color: var(--coral); }
+.btn.small { padding: .5em 1.2em; font-size: 1rem; box-shadow: 0 3px 0 var(--navy); }
+.hl { color: var(--teal); }
+
+.hero { padding-top: clamp(36px, 6vw, 72px); }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+.hero h1 { margin-top: 10px; }
+.hero .hl { color: var(--coral); }
+.cta { display: flex; flex-wrap: wrap; gap: 14px; margin: 26px 0 14px; }
+.from { color: var(--muted); }
+.from strong { color: var(--navy); font-size: 1.2rem; }
+.hero-art { position: relative; }
+.photo { border: 4px solid var(--navy); border-radius: 28px; overflow: hidden; box-shadow: 10px 10px 0 var(--teal); transform: rotate(1.5deg); }
+.hero-art .rex { position: absolute; width: 34%; left: -12%; bottom: -16%; filter: drop-shadow(0 6px 0 rgba(30,51,84,.2)); }
+
+.why { background: var(--white); border-block: 3px solid var(--navy); }
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px; }
+.ico { font-size: 2.4rem; }
+
+.steps { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.steps li { position: relative; padding: 14px 14px 20px; }
+.steps img { border-radius: 14px; border: 2px solid var(--navy); width: 100%; margin-bottom: 14px; }
+.num { position: absolute; top: -16px; left: -12px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--yellow); border: 3px solid var(--navy); border-radius: 50%; font: 700 1.3rem Fredoka, sans-serif; z-index: 1; }
+.steps p { margin: 0; color: var(--muted); }
+
+.demo-sec { background: linear-gradient(var(--cream-2), var(--cream)); border-top: 3px solid var(--navy); }
+.demo-sec .lead { margin-bottom: 34px; }
+.note { color: var(--muted); margin-top: 26px; font-weight: 700; }
+
+.day-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.sleepy { width: 220px; margin-top: 18px; }
+.timeline { list-style: none; margin: 0; padding: 10px 24px; }
+.timeline li { display: grid; grid-template-columns: 74px 1fr; gap: 14px; padding: 14px 0; border-bottom: 2px dashed #e5d9bd; }
+.timeline li:last-child { border: 0; }
+.timeline time { font: 1.6rem VT323, monospace; color: var(--teal-d); }
+.timeline strong { display: block; font-family: Fredoka; font-size: 1.1rem; }
+.timeline span { color: var(--muted); }
+.timeline li:last-child strong { color: var(--coral); }
+
+.remote { background: var(--navy); color: var(--cream); }
+.remote h2, .remote .osd { color: var(--cream); }
+.remote-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+.shots { position: relative; padding-right: 60px; }
+.shot-panel { border-radius: 16px; border: 3px solid var(--cream); }
+.shot-phone { position: absolute; right: 0; bottom: -30px; width: 34%; border-radius: 22px; border: 5px solid var(--cream); box-shadow: 0 16px 30px rgba(0,0,0,.35); }
+.ticks { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; }
+.ticks li { padding-left: 30px; position: relative; }
+.ticks li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 22px; height: 22px; display: grid; place-items: center; background: var(--teal); color: var(--white); border-radius: 50%; font-weight: 800; font-size: .8rem; }
+.remote .fine { color: #b9c3d4; }
+
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; align-items: stretch; }
+.plan { display: flex; flex-direction: column; position: relative; }
+.plan.star { border-color: var(--coral); box-shadow: 0 8px 0 var(--coral); transform: translateY(-10px); }
+.tag { position: absolute; top: -16px; right: 18px; background: var(--coral); color: var(--white); }
+.blurb { color: var(--muted); min-height: 3.2em; }
+.price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.price strong { font: 700 2.4rem Fredoka, sans-serif; color: var(--navy); }
+.price s { color: var(--muted); }
+.price small { width: 100%; color: var(--muted); font-weight: 700; }
+.plan .ticks { flex: 1; }
+.plan .btn { align-self: stretch; }
+.extras { margin-top: 26px; color: var(--muted); }
+
+.xmas { background: #0f6e5e; color: var(--cream); }
+.xmas h2 { color: var(--cream); }
+.xmas-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.xmas img { border-radius: 26px; border: 4px solid var(--cream); max-height: 520px; width: auto; margin-inline: auto; }
+.xmas strong { color: var(--yellow); }
+
+.legal-box { display: flex; gap: 24px; align-items: center; max-width: 900px; margin-inline: auto; }
+.legal-box img { width: 130px; flex: none; }
+.legal-box p { margin: 0; color: var(--muted); }
+.legal { padding-bottom: 0; }
+
+.faqs { display: grid; gap: 14px; max-width: 820px; margin: 30px auto 0; }
+details.card { padding: 0; box-shadow: 0 4px 0 var(--navy); }
+summary { cursor: pointer; padding: 18px 22px; font: 700 1.15rem Fredoka, sans-serif; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '+'; font-size: 1.5rem; line-height: 1; color: var(--teal); }
+details[open] summary::after { content: '−'; }
+details p { padding: 0 22px 18px; margin: 0; color: var(--muted); }
+
+.order-sec { background: var(--cream-2); border-top: 3px solid var(--navy); }
+.order-sec .lead { margin-bottom: 30px; }
+
+.foot { background: var(--navy); color: #c9d2e0; }
+.foot h3 { color: var(--cream); }
+.foot-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 48px; padding: 48px 0; align-items: start; }
+.foot a { color: var(--yellow); }
+.foot .btn { color: var(--white); }
+.credits { font-size: .9rem; }
+.credits p { margin: 0 0 6px; }
+.foot .fine { margin-top: 12px; }
+
+.wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 30; width: 60px; height: 60px; display: grid; place-items: center; font-size: 1.7rem; text-decoration: none; background: #25a85a; border: 3px solid var(--navy); border-radius: 50%; box-shadow: 0 5px 0 var(--navy); }
+
+@media (max-width: 960px) {
+  .steps { grid-template-columns: repeat(2, 1fr); gap: 28px 20px; }
+  .plans { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
+  .plan.star { transform: none; }
+}
+@media (max-width: 860px) {
+  .nav nav { display: none; }
+  .nav .btn { margin-left: auto; }
+  .hero-grid, .day-grid, .remote-grid, .xmas-grid { grid-template-columns: 1fr; gap: 36px; }
+  .hero-art { margin: 0 8px 30px 30px; }
+  .cards3 { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr; gap: 26px; }
+  .sleepy { display: none; }
+  .shots { padding-right: 40px; margin-bottom: 30px; }
+}
+@media (max-width: 520px) {
+  .steps { grid-template-columns: 1fr; }
+  .legal-box { flex-direction: column; text-align: center; }
+}
+</style>

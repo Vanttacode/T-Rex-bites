@@ -1,0 +1,42 @@
+---
+// Page MercadoPago sends the customer back to after paying (or not).
+import Base from '../layouts/Base.astro';
+import { waLink, CITY } from '../config';
+interface Props { title: string; img: string; kind: 'ok' | 'pending' | 'error' }
+const { title, img, kind } = Astro.props;
+---
+<Base title={`${title} · T-Rex Bites`} noindex>
+  <div class="bars"></div>
+  <main class="wrap result">
+    <img src={`/img/${img}.webp`} alt="" width="240" height="240" />
+    <span class:list={['osd', { rec: kind !== 'ok' }]}>{kind === 'ok' ? 'Play · Pedido recibido' : kind === 'pending' ? 'Pausa · Pago pendiente' : 'Stop · Pago no realizado'}</span>
+    <h1>{title}</h1>
+    <slot />
+    <p class="ref" id="ref" hidden></p>
+    <div class="cta">
+      <a class="btn teal" id="wa" href={waLink('¡Hola! Hice un pedido de T-Rex Bites 🦖📺')}>💬 Avisar por WhatsApp</a>
+      <a class="btn ghost" href={kind === 'error' ? '/#pedido' : '/'}>{kind === 'error' ? 'Intentar de nuevo' : 'Volver al inicio'}</a>
+    </div>
+    <p class="fine">Atendemos en {CITY}, en persona.</p>
+  </main>
+  <script define:vars={{ kind }}>
+    const q = new URLSearchParams(location.search);
+    let ref = q.get('external_reference'), order = null;
+    try { ref ||= localStorage.getItem('trex-ref'); order = JSON.parse(localStorage.getItem('trex-pedido') || 'null'); } catch {}
+    const pay = q.get('payment_id');
+    if (ref) { const el = document.getElementById('ref'); el.textContent = 'Pedido ' + ref + (pay ? ' · pago ' + pay : ''); el.hidden = false; }
+    const head = { ok: '¡Hola! Ya pagué mi pedido de T-Rex Bites 🦖📺', pending: '¡Hola! Mi pago de T-Rex Bites quedó pendiente.', error: '¡Hola! Tuve un problema al pagar T-Rex Bites.' }[kind];
+    const lines = [head, ref && 'Pedido: ' + ref, pay && 'Pago: ' + pay, order && 'Nombre: ' + order.nombre, order && 'Plan: ' + order.plan, order && 'Sector: ' + order.sector].filter(Boolean);
+    const wa = document.getElementById('wa');
+    wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
+  </script>
+</Base>
+<style>
+.result { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 0; }
+.result img { width: 200px; margin-bottom: 12px; }
+.result h1 { margin-top: 8px; }
+.result :global(p) { max-width: 560px; font-size: 1.1rem; color: var(--muted); }
+.ref { font: 1.4rem VT323, monospace; color: var(--navy) !important; }
+.cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 12px 0 18px; }
+.fine { font-size: .95rem !important; }
+</style>

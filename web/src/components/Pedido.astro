@@ -1,0 +1,201 @@
+---
+import { PLANS, EXTRAS, CITY, clp } from '../config';
+---
+<form class="order card" id="order" novalidate>
+  <fieldset>
+    <legend>1 · Elige tu plan</legend>
+    <div class="plans">
+      {PLANS.map((p, i) => (
+        <label class="opt">
+          <input type="radio" name="plan" value={p.id} checked={p.id === 'personalizada'} />
+          <span>
+            <strong>{p.name}</strong>
+            <em>{p.from ? 'desde ' : ''}{clp(p.price)}</em>
+          </span>
+        </label>
+      ))}
+    </div>
+    <div class="extras">
+      <label class="inline">
+        <span>{EXTRAS.comercial.name} <small>({clp(EXTRAS.comercial.price)} c/u)</small></span>
+        <select name="comerciales">
+          {[0, 1, 2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
+        </select>
+      </label>
+      <label class="check" id="hermanosRow">
+        <input type="checkbox" name="hermanos" />
+        <span>{EXTRAS.hermanos.name} <small>(+{clp(EXTRAS.hermanos.price)})</small></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="regalo" />
+        <span>Es un regalo 🎁 <small>(lo coordinamos para que sea sorpresa)</small></span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2 · Tus datos</legend>
+    <div class="grid">
+      <label>Nombre<input name="nombre" autocomplete="name" required /></label>
+      <label>Teléfono / WhatsApp<input name="telefono" type="tel" autocomplete="tel" placeholder="+56 9 …" required /></label>
+      <label>Sector o población<input name="sector" placeholder={`Ej.: Centro, ${CITY}`} required /></label>
+      <label>Dirección <small>(opcional)</small><input name="direccion" autocomplete="street-address" /></label>
+      <label>Correo <small>(opcional, para el comprobante)</small><input name="email" type="email" autocomplete="email" /></label>
+      <label>¿Tu tele tiene entrada HDMI?
+        <select name="tiene_hdmi">
+          <option value="">No sé</option><option>Sí</option><option>No</option>
+        </select>
+      </label>
+      <label class="wide">¿Para quién es? <small>(nombres, edades y lo que les gusta)</small>
+        <input name="ninos" placeholder="Ej.: Martina, 5 años, le encantan los dinosaurios" />
+      </label>
+      <label class="wide">Notas <small>(opcional)</small><textarea name="notas" rows="3"></textarea></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>3 · Confirmar</legend>
+    <label class="check" id="backupRow">
+      <input type="checkbox" name="respaldo" />
+      <span>Entiendo que el computador se borra por completo y <strong>respaldaré mis archivos</strong> antes del retiro.</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" name="contenido" />
+      <span>Entiendo que T-Rex Bites programa el contenido que mi familia ya tiene o de uso libre; no vende contenido de terceros.</span>
+    </label>
+
+    <div class="total" aria-live="polite">
+      <div id="lines"></div>
+      <div class="sum"><span>Total</span><strong id="total">—</strong></div>
+      <p class="fine" id="kitNote" hidden>El Kit parte en este valor; si el equipo cambia te avisamos antes de pagar la diferencia.</p>
+    </div>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn teal" type="submit" data-pay="mp">Pagar con MercadoPago</button>
+      <button class="btn ghost" type="submit" data-pay="wa">Reservar por WhatsApp y pagar después</button>
+    </div>
+    <p class="fine">Pago seguro con tarjeta, débito o transferencia en MercadoPago. Después del pago te escribimos para coordinar el retiro y la instalación en tu casa en {CITY}.</p>
+  </fieldset>
+</form>
+
+<script>
+  import { parseOrder, lines, total, summary } from '../order';
+  import { PLANS, clp, waLink } from '../config';
+
+  const form = document.getElementById('order') as HTMLFormElement;
+  const err = document.getElementById('error')!;
+  const linesEl = document.getElementById('lines')!;
+  const totalEl = document.getElementById('total')!;
+  let pay = 'mp';
+
+  const data = () => {
+    const fd = new FormData(form);
+    const o: Record<string, unknown> = Object.fromEntries(fd.entries());
+    o.hermanos = fd.has('hermanos'); o.regalo = fd.has('regalo');
+    return o;
+  };
+
+  function refresh() {
+    const raw = data();
+    const plan = PLANS.find((p) => p.id === raw.plan)!;
+    document.getElementById('hermanosRow')!.hidden = plan.id === 'instalacion';
+    document.getElementById('backupRow')!.hidden = !plan.needsPc;
+    document.getElementById('kitNote')!.hidden = plan.id !== 'kit';
+    const o = parseOrder({ ...raw, nombre: 'x', telefono: '00000000', sector: 'x' })!;
+    linesEl.innerHTML = '';
+    for (const l of lines(o)) {
+      const row = document.createElement('div');
+      row.className = 'line';
+      const a = document.createElement('span'); a.textContent = l.title.replace('T-Rex Bites · ', '') + (l.quantity > 1 ? ` ×${l.quantity}` : '');
+      const b = document.createElement('span'); b.textContent = clp(l.quantity * l.unit_price);
+      row.append(a, b); linesEl.append(row);
+    }
+    totalEl.textContent = clp(total(o));
+  }
+  form.addEventListener('change', refresh);
+  refresh();
+
+  // Preselect a plan from the price cards (#pedido?plan=kit or data-plan buttons).
+  document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const r = form.querySelector<HTMLInputElement>(`input[name=plan][value="${a.dataset.plan}"]`);
+      if (r) { r.checked = true; refresh(); }
+    }),
+  );
+
+  form.querySelectorAll<HTMLButtonElement>('[data-pay]').forEach((b) => b.addEventListener('click', () => (pay = b.dataset.pay!)));
+
+  const fail = (m: string) => { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const raw = data();
+    const order = parseOrder(raw);
+    if (!order) return fail('Falta tu nombre, un teléfono válido o el sector.');
+    const plan = PLANS.find((p) => p.id === order.plan)!;
+    if (plan.needsPc && !raw.respaldo) return fail('Confirma que respaldarás los archivos del computador.');
+    if (!raw.contenido) return fail('Confirma la parte del contenido.');
+    try { localStorage.setItem('trex-pedido', JSON.stringify(order)); } catch {}
+
+    if (pay === 'wa') { location.href = waLink(summary(order, 'Quiero reservar y pagar después.')); return; }
+
+    const btns = form.querySelectorAll('button'); btns.forEach((b) => (b.disabled = true));
+    try {
+      const res = await fetch('/api/pedido', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || 'No se pudo crear el pedido.');
+      try { localStorage.setItem('trex-ref', out.ref); } catch {}
+      location.href = out.mode === 'mercadopago' ? out.url : waLink(out.text);
+    } catch (x) {
+      // No server (or MercadoPago down): the order still reaches us by WhatsApp.
+      location.href = waLink(summary(order));
+    } finally {
+      btns.forEach((b) => (b.disabled = false));
+    }
+  });
+</script>
+
+<style>
+.order { display: grid; gap: 26px; padding: clamp(18px, 4vw, 36px); max-width: 860px; margin-inline: auto; text-align: left; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width: 0; }
+legend { font: 700 1.35rem Fredoka, sans-serif; color: var(--navy); margin-bottom: 12px; padding: 0; }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.opt { position: relative; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; }
+.opt span { display: grid; gap: 4px; height: 100%; padding: 14px 16px; border: 3px solid #d8ccb0; border-radius: 16px; background: var(--cream); transition: border-color .15s, background .15s; }
+.opt strong { font-family: Fredoka; font-size: 1.05rem; line-height: 1.2; }
+.opt em { font-style: normal; font-weight: 800; color: var(--teal-d); }
+.opt input:checked + span { border-color: var(--navy); background: #e3f6f1; box-shadow: 0 4px 0 var(--navy); }
+.opt input:focus-visible + span { outline: 3px solid var(--coral); outline-offset: 3px; }
+.extras { display: grid; gap: 10px; }
+.inline select { width: auto; min-width: 90px; }
+.inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.check[hidden] { display: none; }
+.check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--teal); flex: none; }
+small { color: var(--muted); font-weight: 400; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.grid label { display: block; font-weight: 700; }
+.grid label > input, .grid label > select, .grid label > textarea { margin-top: 6px; }
+.grid { align-items: end; }
+.grid .wide { grid-column: 1 / -1; }
+input:not([type=radio]):not([type=checkbox]), select, textarea {
+  font: inherit; font-weight: 400; color: var(--ink); width: 100%;
+  padding: 11px 14px; border-radius: 12px; border: 2.5px solid #cbbf9f; background: var(--white);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--teal); outline: none; }
+.total { background: var(--cream); border: 2.5px dashed var(--navy); border-radius: 16px; padding: 16px 18px; }
+.total :global(.line) { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
+.sum { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #d8ccb0; margin-top: 8px; padding-top: 8px; }
+.sum span { font: 700 1.2rem Fredoka, sans-serif; }
+.sum strong { font: 700 2rem Fredoka, sans-serif; color: var(--coral); }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.fine { font-size: .9rem; color: var(--muted); margin: 0; }
+.error { background: #ffe3ea; border: 2px solid var(--coral); color: #9b1838; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin: 0; }
+@media (max-width: 700px) {
+  .plans, .grid { grid-template-columns: 1fr; }
+  .actions .btn { width: 100%; }
+}
+</style>

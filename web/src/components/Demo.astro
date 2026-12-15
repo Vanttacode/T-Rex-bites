@@ -1,0 +1,318 @@
+---
+// Interactive demo: a retro TV playing the real T-Rex Bites screens and
+// commercials, driven by a phone that looks like the real remote (control.local).
+---
+<div class="demo">
+  <div class="tv-wrap">
+    <div class="tv" id="tv">
+      <div class="antenna" aria-hidden="true"></div>
+      <div class="cabinet">
+        <div class="screen" id="screen" aria-live="polite">
+          <img id="still" alt="" />
+          <video id="vid" muted playsinline preload="none"></video>
+          <canvas id="noise" width="160" height="90" aria-hidden="true"></canvas>
+          <div class="msg" id="msg" hidden></div>
+          <div class="osd-tv tl" id="osdTl"><span class="play"></span>PLAY</div>
+          <div class="osd-tv tr" id="osdCh">CH 02</div>
+          <div class="osd-tv bl" id="osdVol" hidden></div>
+          <div class="lines" aria-hidden="true"></div>
+          <div class="off" id="off" hidden><span>Toca ⏻ en el control</span></div>
+        </div>
+        <div class="side" aria-hidden="true">
+          <span class="knob"></span><span class="knob"></span>
+          <span class="grill"></span>
+        </div>
+      </div>
+      <div class="legs" aria-hidden="true"><span></span><span></span></div>
+    </div>
+    <p class="caption" id="caption">Canal 2 · Cortinilla del canal</p>
+  </div>
+
+  <div class="phone" aria-label="Control remoto en el celular">
+    <div class="notch" aria-hidden="true"></div>
+    <div class="app">
+      <div class="app-head">
+        <img src="/img/tv.webp" alt="" width="34" height="34" />
+        <div><strong>Control T-Rex</strong><small>control.local</small></div>
+      </div>
+      <div class="now">
+        <small>Ahora en la tele</small>
+        <strong id="nowCh">Canal 2 · T-Rex TV</strong>
+        <span id="nowWhat">Cortinilla del canal</span>
+      </div>
+      <div class="pad">
+        <button data-act="chup" class="big teal" aria-label="Canal siguiente">CH ▲</button>
+        <button data-act="volup" class="big yellow" aria-label="Subir volumen">VOL +</button>
+        <button data-act="chdown" class="big teal" aria-label="Canal anterior">CH ▼</button>
+        <button data-act="voldown" class="big yellow" aria-label="Bajar volumen">VOL −</button>
+      </div>
+      <div class="row">
+        <button data-act="power" class="coral" aria-label="Apagar o encender">⏻</button>
+        <button data-act="mute" id="muteBtn" aria-label="Activar sonido">🔇 Sonido</button>
+        <button data-act="guide">Guía</button>
+      </div>
+      <div class="row">
+        <button data-act="sleep">🌙 Hora de dormir</button>
+        <button data-act="limit">⏳ Se acabó</button>
+      </div>
+      <form class="send" id="sendMsg">
+        <input id="msgText" maxlength="40" placeholder="Mensaje a la tele…" aria-label="Mensaje a la tele" />
+        <button aria-label="Enviar mensaje">➤</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Item = { img?: string; video?: string; t?: number; title: string };
+  type Channel = { n: number; name: string; seq: Item[] };
+
+  const CHANNELS: Channel[] = [
+    { n: 2, name: 'T-Rex TV', seq: [
+      { img: 'ident', t: 3.5, title: 'Cortinilla del canal' },
+      { video: 'manos_limpias', title: 'Comercial: Manos limpias' },
+      { img: 'ya_volvemos', t: 3.5, title: '“Ya volvemos”' },
+      { video: 'dientes_fuertes', title: 'Comercial: Dientes fuertes' },
+      { img: 'a_continuacion', t: 4, title: '“A continuación”' },
+    ] },
+    { n: 3, name: 'Tanda', seq: [
+      { video: 'combustible_dinosaurio', title: 'Comercial: Combustible de dinosaurio' },
+      { video: 'mover_la_cola', title: 'Comercial: A mover la cola' },
+    ] },
+    { n: 4, name: 'Bienvenida', seq: [{ img: 'bienvenida', t: 8, title: 'Pantalla de bienvenida' }] },
+    { n: 5, name: 'Carta de ajuste', seq: [{ img: 'carta_de_ajuste', t: 10, title: 'Carta de ajuste' }] },
+  ];
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const screen = $('screen'), still = $<HTMLImageElement>('still'), vid = $<HTMLVideoElement>('vid');
+  const noise = $<HTMLCanvasElement>('noise'), off = $('off'), msg = $('msg');
+  const osdCh = $('osdCh'), osdVol = $('osdVol'), caption = $('caption');
+  const nowCh = $('nowCh'), nowWhat = $('nowWhat'), muteBtn = $('muteBtn');
+
+  let ch = 0, pos = 0, on = true, visible = false, muted = true, volume = 0.6;
+  let timer = 0, volTimer = 0, msgTimer = 0, special: Item[] | null = null;
+  let audio: AudioContext | null = null;
+
+  function show(item: Item, chLabel: string) {
+    clearTimeout(timer);
+    nowWhat.textContent = item.title;
+    caption.textContent = `${chLabel} · ${item.title}`;
+    if (item.video) {
+      still.hidden = true; vid.hidden = false;
+      vid.src = `/video/${item.video}.mp4`; vid.poster = `/video/${item.video}.jpg`;
+      vid.muted = muted; vid.volume = volume;
+      vid.play().catch(() => {});
+    } else {
+      vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true;
+      still.hidden = false; still.src = `/pantallas/${item.img}.jpg`;
+      if (item.t) timer = window.setTimeout(next, item.t * 1000);
+    }
+  }
+
+  function current(): [Item, string] {
+    if (special) return [special[Math.min(pos, special.length - 1)], 'Especial'];
+    const c = CHANNELS[ch];
+    return [c.seq[pos % c.seq.length], `Canal ${c.n}`];
+  }
+
+  function next() {
+    if (!on || !visible) return;
+    if (special) { if (pos < special.length - 1) { pos++; show(...current()); } return; }
+    pos++; show(...current());
+  }
+  vid.addEventListener('ended', next);
+
+  function tune() {
+    const c = CHANNELS[ch];
+    osdCh.textContent = `CH ${String(c.n).padStart(2, '0')}`;
+    nowCh.textContent = `Canal ${c.n} · ${c.name}`;
+    staticBurst(() => show(...current()));
+  }
+
+  function staticBurst(then: () => void) {
+    vid.pause();
+    noise.hidden = false;
+    const ctx = noise.getContext('2d')!;
+    const img = ctx.createImageData(160, 90);
+    const end = performance.now() + 380;
+    if (!muted) hiss();
+    const frame = () => {
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() * 255;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      if (performance.now() < end) requestAnimationFrame(frame);
+      else { noise.hidden = true; then(); }
+    };
+    frame();
+  }
+
+  function hiss() {
+    try {
+      audio ??= new AudioContext();
+      const len = audio.sampleRate * 0.35, buf = audio.createBuffer(1, len, audio.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = audio.createBufferSource(), g = audio.createGain();
+      g.gain.value = 0.12 * volume; src.buffer = buf; src.connect(g).connect(audio.destination); src.start();
+    } catch {}
+  }
+
+  function showVol() {
+    const n = Math.round(volume * 10);
+    osdVol.textContent = muted ? 'MUTE' : 'VOL ' + '|'.repeat(n) + '·'.repeat(10 - n);
+    osdVol.hidden = false;
+    clearTimeout(volTimer); volTimer = window.setTimeout(() => (osdVol.hidden = true), 1600);
+  }
+
+  function setMuted(m: boolean) {
+    muted = m; vid.muted = m;
+    muteBtn.textContent = m ? '🔇 Sonido' : '🔊 Sonido';
+    muteBtn.setAttribute('aria-label', m ? 'Activar sonido' : 'Silenciar');
+  }
+
+  function power() {
+    on = !on;
+    screen.classList.toggle('powered-off', !on);
+    if (on) {
+      off.hidden = true; special = null; pos = 0;
+      staticBurst(() => show({ img: 'bienvenida', t: 2.5, title: 'Encendiendo…' }, `Canal ${CHANNELS[ch].n}`));
+      setTimeout(() => { if (on && !special) { pos = 0; tune(); } }, 3200);
+      nowCh.textContent = `Canal ${CHANNELS[ch].n} · ${CHANNELS[ch].name}`;
+    } else {
+      clearTimeout(timer); vid.pause();
+      setTimeout(() => (off.hidden = false), 450);
+      nowCh.textContent = 'Tele apagada'; nowWhat.textContent = '—'; caption.textContent = 'Tele apagada';
+    }
+  }
+
+  function playSpecial(seq: Item[]) {
+    if (!on) power();
+    special = seq; pos = 0;
+    osdCh.textContent = 'CH --';
+    nowCh.textContent = 'Pantalla especial';
+    staticBurst(() => show(...current()));
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.phone [data-act]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const act = b.dataset.act;
+      if (act === 'power') return power();
+      if (!on) return power();
+      if (act === 'chup' || act === 'chdown') {
+        special = null; pos = 0;
+        ch = (ch + (act === 'chup' ? 1 : CHANNELS.length - 1)) % CHANNELS.length;
+        return tune();
+      }
+      if (act === 'volup' || act === 'voldown') {
+        if (act === 'volup' && muted) setMuted(false);
+        volume = Math.max(0, Math.min(1, volume + (act === 'volup' ? 0.1 : -0.1)));
+        vid.volume = volume; return showVol();
+      }
+      if (act === 'mute') { setMuted(!muted); return showVol(); }
+      if (act === 'guide') return playSpecial([{ img: 'guia', title: 'Guía de canales' }]);
+      if (act === 'sleep') return playSpecial([
+        { img: 'fin_transmision', t: 4, title: 'Fin de transmisiones' },
+        { img: 'a_dormir', title: 'A dormir: la tele se apaga sola' },
+      ]);
+      if (act === 'limit') return playSpecial([{ img: 'se_acabo', title: 'Se acabó la tele por hoy' }]);
+    }),
+  );
+
+  $('sendMsg').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $<HTMLInputElement>('msgText');
+    const text = input.value.trim();
+    if (!text) return;
+    if (!on) power();
+    msg.textContent = '💬 ' + text; msg.hidden = false; input.value = '';
+    clearTimeout(msgTimer); msgTimer = window.setTimeout(() => (msg.hidden = true), 6000);
+  });
+
+  // Only play while the demo is on screen.
+  new IntersectionObserver(([e]) => {
+    const was = visible;
+    visible = e.isIntersecting;
+    if (visible && !was && on) { if (still.src || vid.src) { if (!vid.hidden) vid.play().catch(() => {}); else next(); } else tune(); }
+    if (!visible) { vid.pause(); clearTimeout(timer); }
+  }, { threshold: 0.35 }).observe(screen);
+</script>
+
+<style>
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: center; }
+.tv-wrap { min-width: 0; }
+.tv { position: relative; padding-top: 70px; max-width: 760px; margin-inline: auto; }
+.antenna { position: absolute; left: 50%; top: 0; width: 220px; height: 82px; transform: translateX(-50%); }
+.antenna::before, .antenna::after { content: ''; position: absolute; bottom: 0; width: 6px; height: 96px; background: var(--navy); border-radius: 3px; transform-origin: bottom; }
+.antenna::before { left: 50%; transform: rotate(-32deg); }
+.antenna::after { left: 50%; transform: rotate(32deg); }
+.cabinet {
+  position: relative; display: grid; grid-template-columns: 1fr 70px; gap: 18px;
+  background: #f4e2b8; border: 5px solid var(--navy); border-radius: 38px; padding: 22px;
+  box-shadow: inset 0 -8px 0 #e2c98f, 0 8px 0 var(--navy);
+}
+.cabinet::before { content: ''; position: absolute; left: 50%; top: -22px; width: 70px; height: 26px; transform: translateX(-50%); background: var(--navy); border-radius: 40px 40px 0 0; }
+.screen {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0b1220;
+  border: 5px solid var(--navy); border-radius: 26px;
+  box-shadow: inset 0 0 0 6px #3a4a63;
+}
+.screen > img, .screen > video, .screen > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.screen > canvas { image-rendering: pixelated; z-index: 2; }
+.screen [hidden] { display: none !important; }
+.lines { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px),
+              radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.45));
+}
+.osd-tv { position: absolute; z-index: 5; font-family: VT323, monospace; font-size: clamp(1rem, 2.4vw, 1.7rem); color: #d9ffd0; text-shadow: 0 0 6px rgba(120,255,120,.7), 2px 2px 0 rgba(0,0,0,.6); display: flex; align-items: center; gap: .35em; letter-spacing: .05em; }
+.osd-tv.tl { top: 5%; left: 4%; }
+.osd-tv.tr { top: 5%; right: 4%; }
+.osd-tv.bl { bottom: 6%; left: 4%; }
+.play { width: 0; height: 0; border-left: .55em solid currentColor; border-top: .32em solid transparent; border-bottom: .32em solid transparent; }
+.msg { position: absolute; z-index: 5; left: 6%; right: 6%; bottom: 14%; padding: .5em .9em; background: var(--yellow); color: var(--navy); border: 3px solid var(--navy); border-radius: 14px; font: 700 clamp(.95rem, 2.4vw, 1.5rem) Fredoka, sans-serif; text-align: center; animation: pop .3s ease-out; }
+@keyframes pop { from { transform: translateY(20px); opacity: 0; } }
+.off { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: #05080f; color: #6c7a91; font: 600 1rem Fredoka, sans-serif; }
+.powered-off > img, .powered-off > video { animation: crtoff .45s ease-in forwards; }
+@keyframes crtoff { 60% { transform: scale(1, .01); filter: brightness(3); } 100% { transform: scale(0, .01); } }
+.side { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 6px; }
+.knob { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c4ccd8, #7d8aa0); border: 4px solid var(--navy); position: relative; }
+.knob::after { content: ''; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 5px; margin-left: -2.5px; background: var(--navy); border-radius: 3px; }
+.knob + .knob::after { transform: rotate(50deg); }
+.grill { width: 46px; flex: 1; min-height: 60px; background: repeating-linear-gradient(0deg, var(--navy) 0 4px, transparent 4px 10px); border-radius: 4px; }
+.legs { display: flex; justify-content: space-between; padding: 0 18%; }
+.legs span { width: 22px; height: 26px; background: var(--navy); border-radius: 0 0 8px 8px; }
+.legs span:first-child { transform: skewX(14deg); } .legs span:last-child { transform: skewX(-14deg); }
+.caption { text-align: center; font-family: VT323, monospace; font-size: 1.35rem; color: var(--muted); margin-top: 14px; }
+
+.phone { width: 300px; justify-self: center; background: var(--navy); border-radius: 44px; padding: 14px; box-shadow: 0 10px 0 #142540, 0 30px 50px rgba(30,51,84,.25); position: relative; }
+.notch { width: 90px; height: 20px; background: var(--navy); border-radius: 0 0 14px 14px; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2; }
+.app { background: #f6f1e6; border-radius: 32px; padding: 34px 14px 18px; display: grid; gap: 12px; }
+.app-head { display: flex; align-items: center; gap: 10px; }
+.app-head small { display: block; color: var(--muted); font-size: .78rem; }
+.app-head strong { font-family: Fredoka; font-size: 1.05rem; }
+.now { background: var(--white); border: 2px solid #d9d2c0; border-radius: 16px; padding: 10px 12px; display: grid; }
+.now small { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.now strong { font-family: Fredoka; color: var(--teal-d); }
+.now span { font-size: .85rem; min-height: 2.6em; }
+.pad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone button { font: 700 .95rem Fredoka, sans-serif; color: var(--navy); background: var(--white); border: 2.5px solid var(--navy); border-radius: 14px; padding: 10px 6px; cursor: pointer; box-shadow: 0 3px 0 var(--navy); transition: transform .08s, box-shadow .08s; }
+.phone button:active { transform: translateY(3px); box-shadow: 0 0 0 var(--navy); }
+.phone .big { padding: 18px 6px; font-size: 1.15rem; }
+.phone .teal { background: var(--teal); color: var(--white); }
+.phone .yellow { background: var(--yellow); }
+.phone .coral { background: var(--coral); color: var(--white); font-size: 1.2rem; }
+.row { display: flex; gap: 8px; } .row > * { flex: 1; }
+.send { display: flex; gap: 6px; }
+.send input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; padding: 9px 12px; border-radius: 12px; border: 2px solid #c9c0aa; background: var(--white); }
+.send button { flex: none; width: 44px; }
+
+@media (max-width: 860px) {
+  .demo { grid-template-columns: 1fr; gap: 28px; }
+  .cabinet { grid-template-columns: 1fr; padding: 14px; border-radius: 28px; }
+  .side { display: none; }
+  .tv { padding-top: 50px; }
+  .antenna { height: 60px; } .antenna::before, .antenna::after { height: 70px; }
+}
+@media (max-width: 340px) { .phone { width: 100%; } }
+</style>

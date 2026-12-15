@@ -1,0 +1,106 @@
+---
+interface Props { title: string; description?: string; noindex?: boolean }
+const {
+  title,
+  description = 'Convertimos un computador en un canal de tele para niños, con horarios, comerciales que enseñan hábitos y hora de dormir. Instalado en tu casa en Punta Arenas.',
+  noindex = false,
+} = Astro.props;
+const og = Astro.site ? new URL('/img/og.jpg', Astro.site).href : '/img/og.jpg';
+---
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="theme-color" content="#1e3354" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={og} />
+  <meta property="og:locale" content="es_CL" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href="/fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/nunito-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+  <slot />
+</body>
+</html>
+
+<style is:global>
+@font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(/fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Fredoka; font-weight: 700; font-display: swap; src: url(/fonts/fredoka-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 400; font-display: swap; src: url(/fonts/nunito-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 700; font-display: swap; src: url(/fonts/nunito-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 800; font-display: swap; src: url(/fonts/nunito-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: VT323; font-display: swap; src: url(/fonts/vt323.ttf) format('truetype'); }
+
+:root {
+  --navy: #1e3354;
+  --navy-2: #2b4670;
+  --teal: #12a28b;
+  --teal-d: #0d7f6d;
+  --yellow: #f7c74a;
+  --coral: #e8456b;
+  --cream: #fff8e8;
+  --cream-2: #fbedcd;
+  --white: #ffffff;
+  --green: #78be5a;
+  --ink: #1e3354;
+  --muted: #55637a;
+  --line: #1e3354;
+  --radius: 22px;
+  --shadow: 0 6px 0 var(--navy);
+  --bars: linear-gradient(90deg, #e9e9e9 0 14.28%, var(--yellow) 0 28.57%, #5ac8dc 0 42.85%, var(--green) 0 57.14%, #c45ac8 0 71.42%, var(--coral) 0 85.71%, #3c5ac8 0);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  margin: 0; background: var(--cream); color: var(--ink);
+  font: 400 17px/1.55 Nunito, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img, video { max-width: 100%; display: block; }
+a { color: var(--teal-d); }
+h1, h2, h3 { font-family: Fredoka, system-ui, sans-serif; font-weight: 700; line-height: 1.1; margin: 0 0 .4em; color: var(--navy); }
+h1 { font-size: clamp(2.3rem, 5.4vw, 4.1rem); }
+h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); }
+h3 { font-size: 1.35rem; }
+p { margin: 0 0 1em; }
+.wrap { width: min(1140px, 100% - 32px); margin-inline: auto; }
+section { padding: clamp(56px, 9vw, 104px) 0; }
+.center { text-align: center; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; }
+.center .lead { margin-inline: auto; }
+
+/* The small retro touches: VHS on-screen text and a color-bar strip. */
+.osd { font-family: VT323, monospace; font-size: 1.35rem; letter-spacing: .04em; color: var(--navy); display: inline-flex; align-items: center; gap: .45em; text-transform: uppercase; }
+.osd::before { content: ''; width: 0; height: 0; border-left: .62em solid currentColor; border-top: .36em solid transparent; border-bottom: .36em solid transparent; }
+.osd.rec::before { width: .55em; height: .55em; border: 0; border-radius: 50%; background: var(--coral); }
+.bars { height: 8px; background: var(--bars); }
+
+.puffy { color: var(--coral); text-shadow: 0 4px 0 var(--navy); -webkit-text-stroke: 1.5px var(--navy); paint-order: stroke fill; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  font: 700 1.08rem Fredoka, sans-serif; text-decoration: none; cursor: pointer;
+  padding: .8em 1.5em; border-radius: 999px; border: 3px solid var(--navy);
+  background: var(--yellow); color: var(--navy); box-shadow: 0 5px 0 var(--navy);
+  transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--navy); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--navy); }
+.btn.teal { background: var(--teal); color: var(--white); }
+.btn.coral { background: var(--coral); color: var(--white); }
+.btn.ghost { background: var(--white); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+
+.card { background: var(--white); border: 3px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+.chip { display: inline-block; font: 700 .85rem Fredoka, sans-serif; padding: .25em .8em; border-radius: 999px; background: var(--yellow); border: 2px solid var(--navy); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
