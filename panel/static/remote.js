@@ -94,7 +94,8 @@ async function send(action, channel) {
   buzz();
   const qs = channel !== undefined ? `?channel=${channel}` : "";
   try {
-    await api(`/api/remote/${action}${qs}`, { method: "POST" });
+    const r = await api(`/api/remote/${action}${qs}`, { method: "POST" });
+    if (r && r.message) toast(r.message);
     setTimeout(refresh, 700);
   } catch (e) { toast(e.message); }
 }

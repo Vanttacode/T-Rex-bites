@@ -139,7 +139,8 @@ function showTab(name) {
 async function sendRemote(action, channel) {
   const qs = channel !== undefined ? `?channel=${channel}` : "";
   try {
-    await api(`/api/remote/${action}${qs}`, { method: "POST" });
+    const r = await api(`/api/remote/${action}${qs}`, { method: "POST" });
+    if (r && r.message) toast(r.message);
     if (navigator.vibrate) navigator.vibrate(25);
     setTimeout(refreshStatus, 800);
   } catch (e) {

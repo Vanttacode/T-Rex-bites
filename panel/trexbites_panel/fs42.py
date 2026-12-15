@@ -34,6 +34,27 @@ class FS42Error(Exception):
     pass
 
 
+LANGUAGES = {
+    "es": "Español", "spa": "Español", "en": "Inglés", "eng": "Inglés", "pt": "Portugués", "por": "Portugués",
+    "fr": "Francés", "fre": "Francés", "fra": "Francés", "it": "Italiano", "ita": "Italiano",
+    "de": "Alemán", "ger": "Alemán", "deu": "Alemán", "ja": "Japonés", "jpn": "Japonés",
+    "ko": "Coreano", "kor": "Coreano", "zh": "Chino", "chi": "Chino", "zho": "Chino",
+    "ru": "Ruso", "rus": "Ruso", "ca": "Catalán", "cat": "Catalán",
+}
+
+
+def track_name(track, tracks):
+    """How the remote and the TV call an audio or subtitle track."""
+    lang = str(track.get("lang") or "").lower()
+    name = LANGUAGES.get(lang) or LANGUAGES.get(lang.split("-")[0])
+    title = str(track.get("title") or "").strip()
+    if name and title and title.lower() not in name.lower() and name.lower() not in title.lower():
+        name = f"{name} ({title[:30]})"
+    name = name or title[:40] or (lang.upper() if lang and lang != "und" else "")
+    position = f"{tracks.index(track) + 1} de {len(tracks)}"
+    return f"{name} · {position}" if name else position
+
+
 class FS42Client:
 
     def __init__(self, base_url, fs42_dir):
@@ -81,6 +102,63 @@ class FS42Client:
         except ValueError:
             return {}
 
+    # ---------- the TV's video player (mpv), straight through its socket ----------
+
+    async def mpv(self, *commands, timeout=3):
+        """Send mpv JSON-IPC commands; returns the "data" of each answer.
+        Raises FS42Error when the player is not there (TV off, guide on screen)."""
+        sock = self.fs42_dir / "runtime" / "mpv.socket"
+        try:
+            reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(str(sock)), timeout)
+        except (OSError, asyncio.TimeoutError) as e:
+            raise FS42Error("La tele no está mostrando un video ahora.") from e
+        answers = []
+        try:
+            for n, command in enumerate(commands, start=1):
+                writer.write((json.dumps({"command": list(command), "request_id": n}) + "\n").encode())
+                await writer.drain()
+                while True:  # skip mpv's event messages until our answer
+                    line = await asyncio.wait_for(reader.readline(), timeout)
+                    if not line:
+                        raise FS42Error("La tele no respondió.")
+                    msg = json.loads(line)
+                    if msg.get("request_id") == n:
+                        answers.append(msg.get("data") if msg.get("error") == "success" else None)
+                        break
+        except (OSError, ValueError, asyncio.TimeoutError) as e:
+            raise FS42Error("La tele no respondió.") from e
+        finally:
+            writer.close()
+        return answers
+
+    async def cycle_track(self, kind):
+        """Next language ("audio") or subtitles ("sub", with an "off" step).
+        Says on the TV and returns what is on now, in words."""
+        (tracks,) = await self.mpv(["get_property", "track-list"])
+        tracks = [t for t in tracks or [] if t.get("type") == kind]
+        if kind == "audio" and len(tracks) < 2:
+            text = "Este video tiene un solo idioma"
+            await self.mpv(["show-text", text, 3000])
+            return text
+        if kind == "sub" and not tracks:
+            text = "Este video no trae subtítulos"
+            await self.mpv(["show-text", text, 3000])
+            return text
+        current = next((i for i, t in enumerate(tracks) if t.get("selected")), None)
+        if kind == "audio":
+            pick = tracks[((current or 0) + 1) % len(tracks)]
+            await self.mpv(["set_property", "aid", pick["id"]])
+            text = f"Idioma: {track_name(pick, tracks)}"
+        elif current is not None and current + 1 >= len(tracks):
+            await self.mpv(["set_property", "sid", "no"])
+            text = "Subtítulos: apagados"
+        else:
+            pick = tracks[0 if current is None else current + 1]
+            await self.mpv(["set_property", "sid", pick["id"]], ["set_property", "sub-visibility", True])
+            text = f"Subtítulos: {track_name(pick, tracks)}"
+        await self.mpv(["show-text", text, 3000])
+        return text
+
     # ---------- remote control ----------
 
     async def remote(self, action, channel=None):
@@ -90,6 +168,12 @@ class FS42Client:
             return await self.request("GET", f"/player/channels/{channel}")
         if action not in REMOTE_ACTIONS:
             raise ValueError("Botón desconocido.")
+        if action in ("audio", "subtitles"):
+            try:
+                return {"message": await self.cycle_track("audio" if action == "audio" else "sub")}
+            except FS42Error:
+                # no socket (other FieldStation42 setups): let FieldStation42 do it, without words
+                pass
         method, path = REMOTE_ACTIONS[action]
         return await self.request(method, path)
 

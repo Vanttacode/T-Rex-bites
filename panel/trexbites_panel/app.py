@@ -205,13 +205,16 @@ async def change_pin(body: ChangePinBody, request: Request):
 
 @app.post("/api/remote/{action}", dependencies=[Depends(require_remote)])
 async def remote(action: str, request: Request, channel: int | None = None):
+    if action == "guide" and channels.find_guide(channels.load_stations(FS42_DIR / "confs")) is None:
+        raise HTTPException(status_code=400, detail="La guía está apagada. Actívala en el panel: Ajustes, Guía de canales.")
     try:
-        await fs42_client(request).remote(action, channel)
+        result = await fs42_client(request).remote(action, channel)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except FS42Error as e:
         raise HTTPException(status_code=502, detail=str(e))
-    return {"ok": True}
+    message = result.get("message") if isinstance(result, dict) else None
+    return {"ok": True, "message": message} if message else {"ok": True}
 
 
 @app.get("/api/remote-channels", dependencies=[Depends(require_remote)])

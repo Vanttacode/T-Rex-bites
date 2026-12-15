@@ -21,6 +21,8 @@ log = logging.getLogger("trexbites.media")
 GOOD_VIDEO_CODECS = {"h264"}
 GOOD_AUDIO_CODECS = {"aac", "mp3"}
 GOOD_CONTAINERS = {".mp4", ".m4v"}
+# subtitles that fit in an .mp4 (as mov_text); picture subtitles (DVD, Blu-ray) do not
+TEXT_SUBTITLES = {"subrip", "srt", "ass", "ssa", "webvtt", "mov_text", "text"}
 MAX_HEIGHT = 720
 # EBU R128 loudness: every video at the same volume (TV broadcast standard)
 LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11"
@@ -75,7 +77,8 @@ class MediaInfo:
         """{"duration": seconds, "vcodec", "acodec", "height", "converted"} or None."""
         path = Path(path)
         hit = self.cached(path)
-        if hit is not None:
+        # entries saved before v1.1.1 do not list the tracks: probe again
+        if hit is not None and "audio_tracks" in hit:
             return hit
         if not _has("ffprobe"):
             return None
@@ -86,7 +89,8 @@ class MediaInfo:
             data = json.loads(result.stdout or "{}")
         except (OSError, subprocess.SubprocessError, ValueError):
             return None
-        info = {"duration": None, "vcodec": None, "acodec": None, "height": None, "converted": False}
+        info = {"duration": None, "vcodec": None, "acodec": None, "height": None, "converted": False,
+                "audio_tracks": 0, "acodecs": [], "text_subs": []}
         try:
             info["duration"] = round(float(data.get("format", {}).get("duration")))
         except (TypeError, ValueError):
@@ -99,8 +103,12 @@ class MediaInfo:
                     continue
                 info["vcodec"] = stream.get("codec_name")
                 info["height"] = stream.get("height")
-            elif stream.get("codec_type") == "audio" and not info["acodec"]:
-                info["acodec"] = stream.get("codec_name")
+            elif stream.get("codec_type") == "audio":
+                info["acodec"] = info["acodec"] or stream.get("codec_name")
+                info["audio_tracks"] += 1
+                info["acodecs"].append(stream.get("codec_name"))
+            elif stream.get("codec_type") == "subtitle" and stream.get("codec_name") in TEXT_SUBTITLES:
+                info["text_subs"].append(stream.get("index"))
         try:
             st = path.stat()
         except OSError:
@@ -122,12 +130,20 @@ def needs_video_conversion(path, info):
 def ffmpeg_command(src, dst, info, convert_video, normalize):
     """The ffmpeg call that makes dst from src, or None when nothing is needed."""
     video = convert_video and needs_video_conversion(src, info)
-    audio_bad = info.get("acodec") is not None and info["acodec"] not in GOOD_AUDIO_CODECS
+    acodecs = info.get("acodecs") or ([info["acodec"]] if info.get("acodec") else [])
+    audio_bad = any(c not in GOOD_AUDIO_CODECS for c in acodecs)
     audio = (normalize or audio_bad or video) and info.get("acodec") is not None
     if not video and not audio:
         return None
+    # keep every language and the text subtitles: the remote's Idioma and
+    # Subtítulos buttons switch between them
     cmd = ["nice", "-n", "19", "ffmpeg", "-hide_banner", "-nostdin", "-y", "-i", str(src),
-           "-map", "0:v:0?", "-map", "0:a:0?", "-sn", "-dn"]
+           "-map", "0:v:0?", "-map", "0:a?"]
+    subs = [i for i in info.get("text_subs") or [] if isinstance(i, int)]
+    for index in subs:
+        cmd += ["-map", f"0:{index}"]
+    cmd += ["-c:s", "mov_text"] if subs else ["-sn"]
+    cmd += ["-dn"]
     if video:
         cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
                 "-vf", f"scale=-2:'min({MAX_HEIGHT},ih)'"]
