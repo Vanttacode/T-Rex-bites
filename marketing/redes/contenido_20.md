@@ -10,17 +10,17 @@ Ritmo sugerido: 1 publicación al día por 20 días y 1 a 3 historias diarias (l
 ## Publicaciones (feed)
 
 **01 · La tele de antes, en tu living**
-¿Te acuerdas de cuando prendías la tele y ya había algo dando? 📺 Eso hacemos: convertimos un computador en un canal de tele para tus hijos, con horarios, dibujos y comerciales que enseñan. Sin scroll infinito.
+¿Te acuerdas de cuando prendías la tele y ya había algo dando? 📺 Eso hacemos: convertimos un computador en una tele con varios canales para tus hijos, con horarios, dibujos y comerciales que enseñan. Privada, dentro de tu casa y manejada por ti. Sin scroll infinito.
 👉 Escríbenos al WhatsApp +56 9 3776 6334
 
 **02 · Antes y ahora**
 Las pantallas de hoy no se terminan nunca. La tele de antes sí. 🦖 Con T-Rex Bites tú eliges qué se ve y a qué hora, y a la hora de dormir… fin de transmisiones.
 
 **03 · Un día en el canal**
-Así se ve un día en un canal T-Rex Bites: dibujos en la mañana, una película después de almuerzo, música en la tarde y a las 20:30 se apaga sola. La grilla la armamos con ustedes. 🗓️
+Así se ve un día en uno de los canales T-Rex Bites: dibujos en la mañana, una película después de almuerzo, música en la tarde y a las 20:30 se apaga sola. Cada canal tiene su propia grilla y la armamos con ustedes. 🗓️
 
-**04 · ¿Necesita internet?**
-No. Todo queda guardado en el computador. El WiFi de la casa solo sirve para que el celular sea el control remoto. Sin anuncios ni videos sugeridos. ✅
+**04 · Privada y dentro de tu casa**
+T-Rex Bites funciona solo dentro de tu casa 🔒 No necesita internet para funcionar, no tiene cuentas ni nube y nadie de afuera puede entrar: el panel y el control se abren solo desde el WiFi de tu casa. Ustedes deciden y cambian todo. ✅
 
 **05 · ¿Qué computador sirve?**
 ¿Tienes un notebook o PC guardado? Probablemente sirve: 64 bits, 2 GB de RAM y salida HDMI. Lo revisamos al retirarlo. ¿No tienes? Te llevamos uno con el Kit T-Rex Box. 💻
@@ -90,7 +90,7 @@ Instalación $29.990 · Personalizada $79.990 · Kit T-Rex Box desde $149.990. P
 | 12 | Mensaje a la tele | Sticker de pregunta: "¿Qué mensaje le mandarías?". |
 | 13 | El panel de los papás | — |
 | 14 | ¿Tu computador viejo sirve? | Sticker de pregunta: "Cuéntanos qué computador tienes". |
-| 15 | Sin internet. Sin algoritmo. Sin anuncios. | — |
+| 15 | Privada y en tu casa | Sticker de emoji 🔒. |
 | 16 | El canal de Sofía | Link al WhatsApp "Quiero el canal de mi hijo". |
 | 17 | Todo en persona en Punta Arenas | Sticker de ubicación "Punta Arenas". |
 | 18 | Precios de lanzamiento | Link al WhatsApp. |

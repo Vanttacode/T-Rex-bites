@@ -15,12 +15,13 @@ const day = [
   ['07:30', 'Dibujos de la mañana', 'Mientras toman desayuno.'],
   ['08:10', 'Tanda: “Dientes fuertes”', 'El T-Rex les recuerda lavarse los dientes.'],
   ['13:00', 'Película del día', 'Una sola, con cortinilla “A continuación”.'],
-  ['17:30', 'Canal de música', 'Para bailar después del colegio.'],
+  ['17:30', 'Música para bailar', 'Después del colegio.'],
   ['19:45', 'Tanda: “Manos limpias”', 'Justo antes de comer.'],
   ['20:30', 'Fin de transmisiones', 'Se apaga sola. Sin pataletas: la tele “se fue a dormir”.'],
 ];
 
 const faqs = [
+  ['¿Alguien de afuera puede ver o entrar?', 'No. T-Rex Bites funciona solo dentro de tu casa: no tiene cuentas ni nube. El panel y el control se abren solo desde el WiFi de tu casa y con el PIN de papás.'],
   ['¿Necesito internet?', 'No. Todo queda guardado en el computador. Solo usa el WiFi de tu casa para que el celular funcione como control.'],
   ['¿Qué computador sirve?', 'Un PC o notebook de 64 bits, más o menos de 2008 en adelante, con 2 GB de RAM (4 GB ideal) y disco de 32 GB o más. Lo revisamos al retirarlo. Si no sirve, te ofrecemos el Kit.'],
   ['¿Qué pasa con lo que tiene el computador?', 'Se borra por completo para dejarlo como tele. Respalda tus fotos y archivos antes del retiro.'],
@@ -54,9 +55,9 @@ const faqs = [
         <div>
           <span class="osd">Play · Canal 03</span>
           <h1>La tele de antes, <span class="hl">para tus hijos de hoy.</span></h1>
-          <p class="lead">Convertimos un computador en un <strong>canal de tele para niños</strong>: con horarios, comerciales que enseñan hábitos y hora de dormir. Sin scroll infinito. Sin algoritmo. Instalado en tu casa en {CITY}.</p>
+          <p class="lead">Convertimos un computador en una <strong>tele para niños con varios canales propios</strong>: con horarios, comerciales que enseñan hábitos y hora de dormir. <strong>Privada</strong>, funciona dentro de tu casa y la manejas tú. Sin scroll infinito. Sin algoritmo. Instalada en {CITY}.</p>
           <div class="cta">
-            <a class="btn coral" href="#pedido">Quiero mi canal</a>
+            <a class="btn coral" href="#pedido">Quiero mi T-Rex Bites</a>
             <a class="btn ghost" href="#demo">▶ Ver la demo</a>
           </div>
           <p class="from">Desde <strong>{clp(PLANS[0].price)}</strong> <s>{clp(PLANS[0].normal)}</s> · retiro y entrega incluidos</p>
@@ -75,6 +76,22 @@ const faqs = [
           <div class="card"><div class="ico">📺</div><h3>Ya hay algo dando</h3><p>No hay que elegir entre mil videos. Se prende y está la programación del día, como la tele de cuando éramos niños.</p></div>
           <div class="card"><div class="ico">🌙</div><h3>Se termina</h3><p>A la hora de dormir aparece “Fin de transmisiones” y la tele se apaga sola. Sin videos infinitos.</p></div>
           <div class="card"><div class="ico">🦖</div><h3>Tú eliges qué se ve</h3><p>Solo lo que tú cargas. Entre programa y programa, el T-Rex les recuerda lavarse las manos, los dientes y moverse.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="private">
+      <div class="wrap private-grid">
+        <img src="/img/trex_guinando.webp" alt="" loading="lazy" width="260" height="260" />
+        <div>
+          <span class="osd">Rec · Solo en tu casa</span>
+          <h2>Privada y tuya</h2>
+          <ul class="ticks">
+            <li><strong>Funciona dentro de tu casa.</strong> No necesita internet: todo queda guardado en el computador.</li>
+            <li><strong>Nadie de afuera puede entrar.</strong> Se maneja solo desde el WiFi de tu casa, con el PIN de papás.</li>
+            <li><strong>Ustedes deciden y cambian todo:</strong> canales, horarios, videos, comerciales y hora de dormir.</li>
+            <li><strong>Sin cuentas, sin nube, sin anuncios</strong> y sin algoritmo que elija por tus hijos.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -112,7 +129,7 @@ const faqs = [
         <div>
           <span class="osd">Guía de programación</span>
           <h2>Un día en el canal de Martina</h2>
-          <p class="lead">Armamos la semana con ustedes: qué se ve, a qué hora y cuándo se acaba. Cada niño puede tener su propio canal con su nombre.</p>
+          <p class="lead">La tele trae varios canales y cada uno tiene su propia programación: qué se ve, a qué hora y cuándo se acaba. La armamos con ustedes, y cada niño puede tener además su propio canal con su nombre.</p>
           <img class="sleepy" src="/img/trex_durmiendo.webp" alt="" loading="lazy" width="260" height="200" />
         </div>
         <ol class="timeline card">
@@ -265,6 +282,10 @@ const faqs = [
 .hero-art .rex { position: absolute; width: 34%; left: -12%; bottom: -16%; filter: drop-shadow(0 6px 0 rgba(30,51,84,.2)); }
 
 .why { background: var(--white); border-block: 3px solid var(--navy); }
+.private { background: #e3f6f1; border-bottom: 3px solid var(--navy); }
+.private-grid { display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: center; max-width: 920px; }
+.private-grid img { width: 220px; }
+.private .ticks { gap: 14px; font-size: 1.08rem; }
 .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px; }
 .ico { font-size: 2.4rem; }
 
@@ -358,6 +379,8 @@ details p { padding: 0 22px 18px; margin: 0; color: var(--muted); }
   .cards3 { grid-template-columns: 1fr; }
   .foot-grid { grid-template-columns: 1fr; gap: 26px; }
   .sleepy { display: none; }
+  .private-grid { grid-template-columns: 1fr; gap: 16px; }
+  .private-grid img { width: 140px; }
   .shots { padding-right: 40px; margin-bottom: 30px; }
 }
 @media (max-width: 520px) {

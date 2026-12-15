@@ -244,21 +244,22 @@ def posts():
     finish(c, False)
     save(c, P + "02_antes_y_ahora.png")
 
-    c, y = card_piece(P + "03_un_dia_en_el_canal.png", ["Un día en", ("el canal", TEAL)], right="GUÍA")
+    c, y = card_piece(P + "03_un_dia_en_el_canal.png", ["Un día en", ("el canal 2", TEAL)], right="CH 02")
     schedule(c, (70, y + 30, 1010, 1190), [("07:30", "Dibujos de la mañana", None), ("08:10", "Tanda: Dientes fuertes", None),
-                                           ("13:00", "Película del día", None), ("17:30", "Canal de música", None),
+                                           ("13:00", "Película del día", None), ("17:30", "Música para bailar", None),
                                            ("19:45", "Tanda: Manos limpias", None),
                                            ("20:30", "Fin de transmisiones", CORAL)], 40)
     finish(c, False)
     save(c, P + "03_un_dia_en_el_canal.png")
 
-    c, y = card_piece(P + "04_sin_internet.png", ["¿Necesita", ("internet?", CORAL)])
-    paste(c, shadowed(sprite("trex_guinando", height=330), (8, 10)), 540, y + 40, "mt")
-    qa(c, y + 410, "No. Todo queda guardado en el computador.",
-       "Solo usa el WiFi de tu casa para que el celular funcione como control remoto. Sin anuncios, sin "
-       "videos sugeridos, sin sorpresas.")
+    c, y = card_piece(P + "04_privada_en_tu_casa.png", ["Privada y", ("dentro de tu casa", CORAL)])
+    paste(c, shadowed(sprite("trex_guinando", height=300), (8, 10)), 540, y + 30, "mt")
+    checklist(c, 110, y + 370, ["Funciona en tu casa, sin internet", "Nadie de afuera puede entrar",
+                                "Se maneja solo desde el WiFi de tu casa, con PIN de papás",
+                                "Ustedes deciden y cambian todo", "Sin cuentas, sin nube, sin anuncios"], 40,
+              gap=1.55, max_w=860)
     finish(c, False)
-    save(c, P + "04_sin_internet.png")
+    save(c, P + "04_privada_en_tu_casa.png")
 
     c, y = card_piece(P + "05_que_computador_sirve.png", ["¿Qué computador", ("sirve?", TEAL)])
     y = checklist(c, 120, y + 50, ["PC o notebook de 64 bits (de 2008 en adelante)", "2 GB de RAM (4 GB ideal)",
@@ -436,13 +437,13 @@ def stories():
     finish(c, True)
     save(c, S + "14_que_computador_sirve.png")
 
-    c, y = card_piece(S + "15_sin_internet.png", ["Sin internet.", ("Sin algoritmo.", CORAL), ("Sin anuncios.", TEAL)],
-                      story=True)
-    paste(c, tv_with(on_screen(pantalla("ident")), 720), 540, y + 40, "mt")
-    paragraph(c, 540, y + 860, "Todo queda guardado en el computador. Solo se ve lo que tú cargas.", 44, 900,
-              kind="body7", line=1.25)
+    c, y = card_piece(S + "15_privada_en_tu_casa.png", ["Privada y", ("dentro de tu casa", CORAL)], story=True)
+    paste(c, tv_with(on_screen(pantalla("ident")), 640), 540, y + 30, "mt")
+    checklist(c, 110, y + 760, ["Funciona en tu casa, sin internet", "Nadie de afuera puede entrar",
+                                "Solo desde el WiFi de tu casa, con PIN", "Ustedes deciden y cambian todo"], 46,
+              gap=1.55, max_w=880)
     finish(c, True)
-    save(c, S + "15_sin_internet.png")
+    save(c, S + "15_privada_en_tu_casa.png")
 
     tv_piece(S + "16_canal_de_sofia.png", ["El canal", ("de Sofía", CORAL)], channel_screen("Sofía", "05"),
              story=True, checks=["Con su nombre y su logo", "Sus horarios", "2 comerciales con su nombre"],

@@ -415,7 +415,7 @@ def group_ad():
     osd(c, (1030, 60), f"{CITY.upper()}", 44, CREAM, anchor="rm", glow=False)
     color_bars(c, (0, 120, 1080, 130))
     puffy(c, 540, 160, ["La tele de antes,", ("para tus hijos", CORAL)], 76)
-    paragraph(c, 540, 380, "Transformamos tu computador viejo en un canal de TV infantil, sin scroll ni algoritmos.",
+    paragraph(c, 540, 380, "Transformamos tu computador viejo en una tele con varios canales para niños. Privada y en tu casa.",
               36, 940)
     paste(c, tv_with(frame("combustible_dinosaurio", 5), 420), 250, 690)
     checklist(c, 480, 520, ["Canales con horario", "Comerciales de buenos hábitos", "Se apaga a la hora de dormir",

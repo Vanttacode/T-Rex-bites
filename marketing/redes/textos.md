@@ -11,13 +11,13 @@ Hashtags base (elige 5–8): #PuntaArenas #Magallanes #MamásPuntaArenas #Crianz
 ## Biografía
 
 **Instagram (150):**
-🦖📺 La tele de antes, para tus hijos. Transformamos tu PC viejo en un canal de TV infantil. Anti-scroll · Punta Arenas · WhatsApp 👇
+🦖📺 La tele de antes, para tus hijos. Tu PC viejo → una tele con varios canales para niños. Privada, en tu casa y manejada por ti. Punta Arenas 👇
 
 **TikTok (80):**
 🦖📺 Tu PC viejo → la tele de antes. Anti-scroll. Punta Arenas.
 
 **Facebook (Información):**
-T-Rex Bites convierte tu computador viejo en un canal de televisión para tus hijos, como la tele de los 90: canales con horario, comerciales que enseñan buenos hábitos y fin de transmisiones a la hora de dormir. Sin algoritmos, sin anuncios, sin internet. Retiro e instalación a domicilio en Punta Arenas. WhatsApp +56 9 3776 6334.
+T-Rex Bites convierte tu computador viejo en una tele para tus hijos con varios canales propios, como la tele de los 90: cada canal con su horario, comerciales que enseñan buenos hábitos y fin de transmisiones a la hora de dormir. Es privada y funciona dentro de tu casa: no necesita internet, nadie de afuera puede entrar y los papás deciden y cambian todo desde el celular. Sin algoritmos ni anuncios. Retiro e instalación a domicilio en Punta Arenas. WhatsApp +56 9 3776 6334.
 
 ---
 
@@ -25,7 +25,7 @@ T-Rex Bites convierte tu computador viejo en un canal de televisión para tus hi
 
 **01 · Navidad (01_navidad_regala.png)**
 Esta Navidad, regálale la tele de antes 🎄📺
-Transformamos el computador que tienes guardado en un canal de tele para tus hijos: con horario, comerciales que enseñan y una tele que se despide sola a la hora de dormir.
+Transformamos el computador que tienes guardado en una tele para tus hijos con varios canales: con horario, comerciales que enseñan y una tele que se despide sola a la hora de dormir. Privada, dentro de tu casa y manejada por ti.
 🦖 Instalación desde $29.990 · Retiro e instalación a domicilio en Punta Arenas
 📅 Pedidos con entrega antes de Navidad hasta el 20 de diciembre.
 👉 Escríbenos por WhatsApp: +56 9 3776 6334
@@ -89,12 +89,13 @@ Esta Navidad, regálale la tele de antes 🎄📺 Pedidos hasta el 20 de diciemb
 
 🦖📺 **¿Tienes un computador viejo guardado? Lo transformamos en la tele de antes para tus hijos**
 
-T-Rex Bites convierte tu PC o notebook viejo en un canal de TV infantil, como la tele de los 90:
+T-Rex Bites convierte tu PC o notebook viejo en una tele para niños con varios canales, como la tele de los 90:
 ✅ Canales con horario (dibujos en la mañana, películas en la tarde)
 ✅ Comerciales que enseñan buenos hábitos (lavarse las manos, los dientes, comer sano)
 ✅ A la hora de dormir aparece "fin de transmisiones" y la tele se apaga sola
 ✅ Tú lo controlas desde tu celular: horarios, PIN y límite diario
-✅ Sin algoritmos, sin anuncios, sin internet
+✅ Privada: funciona dentro de tu casa, sin internet, y nadie de afuera puede entrar
+✅ Sin algoritmos ni anuncios
 
 💰 Precios de lanzamiento:
 • Instalación en tu PC: $29.990
@@ -110,7 +111,7 @@ T-Rex Bites convierte tu PC o notebook viejo en un canal de TV infantil, como la
 ## Grupos de WhatsApp (aviso_whatsapp.png)
 
 🦖📺 *T-Rex Bites · la tele de antes, para tus hijos*
-Transformamos tu computador viejo en un canal de tele infantil con horario, comerciales de buenos hábitos y hora de dormir. Sin scroll ni algoritmos.
+Transformamos tu computador viejo en una tele con varios canales para niños: horarios, comerciales de buenos hábitos y hora de dormir. Privada, funciona dentro de tu casa y la manejas tú. Sin scroll ni algoritmos.
 💰 Desde $29.990 · 📍 Punta Arenas, a domicilio
 🎄 Pedidos Navidad hasta el 20/12
 📲 https://wa.me/56937766334
@@ -126,6 +127,8 @@ Transformamos tu computador viejo en un canal de tele infantil con horario, come
 **/computador**: Sirve casi cualquier notebook o PC de 64 bits desde aprox. 2008, con 2 GB de RAM o más (ideal 4 GB) y 32 GB de disco. Ojo: se borra todo lo que tenga, así que hay que respaldar antes. Lo revisamos al retirarlo.
 
 **/sinpc**: ¡No hay problema! Tenemos el Kit T-Rex Box con el equipo incluido, desde $149.990.
+
+**/privacidad**: T-Rex Bites funciona solo dentro de tu casa: no necesita internet para funcionar, no tiene cuentas ni nube, y nadie de afuera puede entrar. El panel y el control se abren solo desde el WiFi de tu casa, con el PIN de papás. Ustedes deciden y cambian todo: canales, horarios, videos y hora de dormir.
 
 **/tele**: Funciona con cualquier tele con entrada HDMI (o con adaptador). Si la tele es muy antigua, lo conversamos.
 
