@@ -182,6 +182,22 @@ def whoosh(seconds=0.35):
     return smooth * env * 1.2
 
 
+def brush(seed=0, seconds=0.16):
+    """One stroke of a toothbrush: a short scratchy shhk."""
+    n = int(RATE * seconds)
+    noise = np.random.default_rng(seed).uniform(-1, 1, n)
+    hiss = noise - np.convolve(noise, np.ones(6) / 6, mode="same")  # keep the high part
+    env = np.sin(np.linspace(0, np.pi, n)) ** 1.5
+    return hiss * env * 0.55
+
+
+def boing(seconds=0.3):
+    """A little bounce, for the sugar monsters."""
+    t = np.arange(int(RATE * seconds)) / RATE
+    f = 220 + 260 * np.sin(np.pi * t / seconds)
+    return np.sign(np.sin(2 * np.pi * np.cumsum(f) / RATE)) * np.exp(-t * 9) * 0.18
+
+
 def place(track, clip, at):
     i = int(RATE * at)
     end = min(len(track), i + len(clip))
