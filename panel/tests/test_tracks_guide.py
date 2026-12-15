@@ -1,93 +1,12 @@
-"""Idioma, Subtítulos and Guía buttons of the remote."""
+"""Guía button of the remote; conversions keep every audio and subtitle track."""
 
-import asyncio
 import json
 import shutil
 import subprocess
 
 import pytest
 
-from trexbites_panel import fs42, media
-
-
-class FakeMpv:
-    """A tiny mpv JSON-IPC server on a unix socket."""
-
-    def __init__(self, tracks):
-        self.tracks = tracks
-        self.shown = []
-
-    async def handle(self, reader, writer):
-        while line := await reader.readline():
-            msg = json.loads(line)
-            cmd, rid = msg["command"], msg["request_id"]
-            writer.write(b'{"event":"property-change"}\n')  # noise mpv may send
-            data = None
-            if cmd[0] == "get_property" and cmd[1] == "track-list":
-                data = self.tracks
-            elif cmd[0] == "set_property" and cmd[1] in ("aid", "sid"):
-                kind = "audio" if cmd[1] == "aid" else "sub"
-                for t in self.tracks:
-                    if t["type"] == kind:
-                        t["selected"] = t["id"] == cmd[2]
-            elif cmd[0] == "show-text":
-                self.shown.append(cmd[1])
-            writer.write((json.dumps({"request_id": rid, "error": "success", "data": data}) + "\n").encode())
-            await writer.drain()
-        writer.close()
-
-
-def run_with_mpv(tmp_path, tracks, actions):
-    (tmp_path / "runtime").mkdir()
-    fake = FakeMpv(tracks)
-    client = fs42.FS42Client("http://127.0.0.1:1", tmp_path)
-
-    async def go():
-        server = await asyncio.start_unix_server(fake.handle, path=str(tmp_path / "runtime" / "mpv.socket"))
-        async with server:
-            return [(await client.remote(a))["message"] for a in actions]
-
-    return asyncio.run(go()), fake
-
-
-def test_language_cycles_and_says_it(tmp_path):
-    tracks = [
-        {"id": 1, "type": "video", "selected": True},
-        {"id": 1, "type": "audio", "lang": "spa", "selected": True},
-        {"id": 2, "type": "audio", "lang": "eng", "selected": False},
-    ]
-    said, fake = run_with_mpv(tmp_path, tracks, ["audio", "audio"])
-    assert said == ["Idioma: Inglés · 2 de 2", "Idioma: Español · 1 de 2"]
-    assert fake.shown == said
-
-
-def test_one_language_and_no_subtitles(tmp_path):
-    tracks = [{"id": 1, "type": "audio", "lang": "und", "selected": True}]
-    said, _ = run_with_mpv(tmp_path, tracks, ["audio", "subtitles"])
-    assert said == ["Este video tiene un solo idioma", "Este video no trae subtítulos"]
-
-
-def test_subtitles_cycle_through_off(tmp_path):
-    tracks = [
-        {"id": 1, "type": "sub", "lang": "es", "selected": False},
-        {"id": 2, "type": "sub", "lang": "en", "title": "SDH", "selected": False},
-    ]
-    said, _ = run_with_mpv(tmp_path, tracks, ["subtitles"] * 4)
-    assert said == ["Subtítulos: Español · 1 de 2", "Subtítulos: Inglés (SDH) · 2 de 2",
-                    "Subtítulos: apagados", "Subtítulos: Español · 1 de 2"]
-
-
-def test_no_player_socket_falls_back_to_fieldstation42(tmp_path, monkeypatch):
-    client = fs42.FS42Client("http://127.0.0.1:1", tmp_path)
-    called = []
-
-    async def fake_request(method, path, **kw):
-        called.append(path)
-        return {"status": "ok"}
-
-    monkeypatch.setattr(client, "request", fake_request)
-    asyncio.run(client.remote("subtitles"))
-    assert called == ["/player/mpv/cycle-subtitles"]
+from trexbites_panel import media
 
 
 def test_guide_button_says_when_guide_is_off(env):

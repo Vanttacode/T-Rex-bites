@@ -135,8 +135,7 @@ def ffmpeg_command(src, dst, info, convert_video, normalize):
     audio = (normalize or audio_bad or video) and info.get("acodec") is not None
     if not video and not audio:
         return None
-    # keep every language and the text subtitles: the remote's Idioma and
-    # Subtítulos buttons switch between them
+    # keep every language and the text subtitles (the player uses the default ones);
     cmd = ["nice", "-n", "19", "ffmpeg", "-hide_banner", "-nostdin", "-y", "-i", str(src),
            "-map", "0:v:0?", "-map", "0:a?"]
     subs = [i for i in info.get("text_subs") or [] if isinstance(i, int)]
