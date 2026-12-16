@@ -1,7 +1,7 @@
 """T-Rex Bites panel: the web page parents open at http://trexbites.local."""
 
 from .core import *  # noqa: F401,F403
-from . import core, nextup, routes_channels, routes_library, routes_settings, routes_tanda, routes_tv, routes_watch, tanda
+from . import activacion, core, nextup, routes_channels, routes_library, routes_settings, routes_tanda, routes_tv, routes_watch, tanda
 
 
 WATCHDOG_FAILURES = 4  # passes of LOOP_SECONDS without an answer from the player (~80 s)
@@ -60,6 +60,17 @@ async def night_jobs(app_, now):
 NEXT_UP_EVERY = 600
 
 
+async def license_tick(app_):
+    """Activation: ask the server until the box is activated; check it once a night."""
+    if core.LICENSE_BACKEND == "none":
+        return
+    happened = await app_.state.activation.tick()
+    if happened == "activada":
+        log_event("ok", "¡Tele activada! Ya puede funcionar.")
+    elif happened == "anulada":
+        log_event("error", "La licencia de esta tele fue anulada: la tele se detuvo.")
+
+
 async def tv_loop(app_):
     last_sample = 0.0
     last_next_up = 0.0
@@ -78,6 +89,7 @@ async def tv_loop(app_):
                     await asyncio.to_thread(app_.state.history.record_minute, dt.datetime.now(), status)
                 except FS42Error:
                     pass
+            await license_tick(app_)
             await night_jobs(app_, dt.datetime.now())
             if time.monotonic() - last_next_up >= NEXT_UP_EVERY:
                 # new videos in a program: its "A continuación" clip shows them
@@ -123,6 +135,7 @@ app.state.watchdog = {"failures": 0, "restarts": 0, "last_restart": None}
 app.state.tvfeed = tvfeed.TVFeed(FS42_DIR, TV_FEED_STATE, tvfeed.feed_url(TREX_CONF, updates.DEFAULT_REPO))
 app.state.night = {"backup_day": None, "update_day": None}
 app.state.usb_job = usb.ImportJob()
+app.state.activation = activacion.Activation(activacion.server_url(TREX_CONF), _current_version())
 
 if POWER_BACKEND == "systemd":
     # restart the TV's own services directly: the player and the on-screen logo
@@ -159,6 +172,29 @@ async def manifest(request: Request):
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
+@app.middleware("http")
+async def only_when_activated(request: Request, call_next):
+    """A box that is not activated answers only logging in, the WiFi and the activation."""
+    path = request.url.path
+    if path.startswith("/api/") and not path.startswith(NOT_ACTIVATED_API) and not is_activated():
+        return JSONResponse({"detail": "Esta tele no está activada.", "activacion": license_info()}, status_code=403)
+    return await call_next(request)
+
+
+@app.get("/api/licencia")
+async def license_status():
+    return license_info()
+
+
+@app.post("/api/licencia/revisar")
+async def license_check_now(request: Request):
+    """"Ya me activaron": ask the server now (and every minute for a while)."""
+    if core.LICENSE_BACKEND != "none" and license_info()["estado"] != "activa":
+        request.app.state.activation.ask_soon()
+        await license_tick(request.app)
+    return license_info()
+
+
 @app.exception_handler(StarletteHTTPException)
 async def not_found_to_panel(request: Request, exc: StarletteHTTPException):
     """Unknown pages open the panel. While the setup network is on, phones check
@@ -186,6 +222,7 @@ async def session_info(request: Request):
     return {
         "logged_in": state.valid_session(request.cookies.get(SESSION_COOKIE)),
         "pin_is_default": state.pin_is_default,
+        "activacion": license_info(),
     }
 
 

@@ -73,6 +73,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("TREXBITES_UPDATE_STATE", str(tmp_path / "state" / "update.json"))
     monkeypatch.setenv("TREXBITES_FS42_URL", "http://127.0.0.1:9")
     monkeypatch.setenv("TREXBITES_TV_FEED", "none")
+    monkeypatch.setenv("TREXBITES_LICENCIA", "none")
     monkeypatch.setenv("TREXBITES_TV_FEED_STATE", str(tmp_path / "state" / "trexbites_tv.json"))
     # older tests make several channels; the 2-channel limit has its own test
     (tmp_path / "trexbites.conf").write_text('TREX_CANALES="20"\n')

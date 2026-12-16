@@ -10,6 +10,8 @@ WorkingDirectory=/opt/trexbites/fieldstation42
 # channel change effect chosen in the panel (long = static, short, none)
 Environment=TREX_TRANSITION=long
 EnvironmentFile=-/var/lib/trexbites/player.env
+# only an activated T-Rex Bites plays (see panel/trexbites_panel/licencia.py)
+ExecCondition=/usr/bin/python3 /opt/trexbites/panel/trexbites_panel/licencia.py --check
 ExecStart=/opt/trexbites/fieldstation42/env/bin/python3 field_player.py --transition ${TREX_TRANSITION}
 Restart=always
 RestartSec=5

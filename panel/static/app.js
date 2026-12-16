@@ -20,6 +20,9 @@ async function api(path, options = {}) {
   if (resp.status === 401 && path !== "/api/login" && path !== "/api/pin") {
     showLogin();
   }
+  if (resp.status === 403 && data.activacion && !wifiOnly) {
+    showActivation(data.activacion);
+  }
   if (!resp.ok) {
     throw new Error(data.detail || `Error ${resp.status}`);
   }
@@ -66,7 +69,44 @@ function el(tag, attrs = {}, ...children) {
 
 // ---------- login ----------
 
+// ---------- activation ----------
+
+let wifiOnly = false;  // not activated: the panel only opens to set up the WiFi
+
+function showActivation(info) {
+  $("view-app").hidden = true;
+  $("view-login").hidden = true;
+  $("view-activar").hidden = false;
+  if (info) {
+    $("activar-code").textContent = info.codigo || "—";
+    $("activar-msg").textContent = info.conectada === false
+      ? "La tele no tiene internet: conéctala al WiFi o con un cable para activarla."
+      : (info.mensaje || "Apenas la activemos, empieza sola.");
+  }
+  clearInterval(showActivation.timer);
+  showActivation.timer = setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const a = await api("/api/licencia");
+      if (a.estado === "sin_activar") showActivation(a);
+      else location.reload();
+    } catch (_) { /* the TV may be restarting */ }
+  }, 10000);
+}
+
+async function checkActivation() {
+  $("activar-msg").textContent = "Revisando…";
+  try {
+    const a = await api("/api/licencia/revisar", { method: "POST" });
+    if (a.estado === "sin_activar") showActivation(a);
+    else location.reload();
+  } catch (e) {
+    $("activar-msg").textContent = e.message;
+  }
+}
+
 function showLogin() {
+  $("view-activar").hidden = true;
   $("view-app").hidden = true;
   $("view-login").hidden = false;
   pin = "";
@@ -357,6 +397,7 @@ async function savePin() {
 
 async function startApp(pinIsDefault) {
   $("view-login").hidden = true;
+  $("view-activar").hidden = true;
   $("view-app").hidden = false;
   $("pin-default-warning").hidden = !pinIsDefault;
   let wifiSetup = false;
@@ -364,6 +405,11 @@ async function startApp(pinIsDefault) {
     const w = await api("/api/wifi");
     wifiSetup = !!(w.hotspot || w.needs_setup);
   } catch (_) { /* panel without WiFi support */ }
+  if (wifiOnly) {
+    showTab("settings");
+    $("wifi-card").scrollIntoView();
+    return;
+  }
   try { await loadChannels(); } catch (e) { toast(e.message); }
   if (typeof loadUpdate === "function") loadUpdate(false);
   if (wifiSetup) {
@@ -395,6 +441,8 @@ function wireUp() {
     if (!uploadsPending) $("upload-list").replaceChildren();
   });
   $("pin-save").addEventListener("click", savePin);
+  $("activar-check").addEventListener("click", checkActivation);
+  $("activar-wifi").addEventListener("click", () => { wifiOnly = true; clearInterval(showActivation.timer); showLogin(); });
   $("logout").addEventListener("click", async () => { await api("/api/logout", { method: "POST" }); showLogin(); });
   $("advanced-link").href = `http://${location.hostname}:4242/`;
   window.addEventListener("hashchange", () => {
@@ -414,7 +462,8 @@ window.addEventListener("DOMContentLoaded", async function init() {
   wireUp();
   try {
     const s = await api("/api/session");
-    if (s.logged_in) startApp(s.pin_is_default);
+    if (s.activacion && s.activacion.estado === "sin_activar") showActivation(s.activacion);
+    else if (s.logged_in) startApp(s.pin_is_default);
     else showLogin();
   } catch (_) {
     showLogin();

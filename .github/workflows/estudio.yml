@@ -1,0 +1,53 @@
+# T-Rex Estudio (the team's program: activations and T-REX BITES TV's weekly
+# programming), built for Windows and Linux as one file each.
+#   - every push that changes estudio/: downloadable from the run's artifacts
+#   - a tag estudio-vX.Y.Z: also a pre-release with both files (pre-release, so
+#     the TVs' updater never mistakes it for a TV update)
+name: T-Rex Estudio
+
+on:
+  push:
+    paths: ["estudio/**", ".github/workflows/estudio.yml"]
+    tags: ["estudio-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            file: TRexEstudio.exe
+            sep: ";"
+          - os: ubuntu-22.04
+            file: TRexEstudio-linux
+            sep: ":"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        shell: bash
+        working-directory: estudio
+        run: |
+          python -m pip install --quiet pyinstaller
+          python -m PyInstaller --onefile --name "${{ matrix.file }}" \
+            --add-data "estudio.html${{ matrix.sep }}." --add-data "logo.png${{ matrix.sep }}." \
+            trex_estudio.py
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: estudio/dist/${{ matrix.file }}*
+      - name: Pre-release
+        if: startsWith(github.ref, 'refs/tags/estudio-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          name: T-Rex Estudio ${{ github.ref_name }}
+          files: estudio/dist/${{ matrix.file }}*

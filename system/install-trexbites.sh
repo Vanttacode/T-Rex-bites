@@ -136,6 +136,9 @@ for grp in audio video input render; do
     getent group "$grp" >/dev/null && usermod -aG "$grp" "$TV_USER"
 done
 
+# a box that was already in use (an update, or installing again)
+WAS_INSTALLED=0
+[ -f "$STATE_DIR/installed" ] && WAS_INSTALLED=1
 mkdir -p "$PREFIX" "$MEDIA_DIR/catalog" "$MEDIA_DIR/.uploads" "$STATE_DIR"
 chown "$TV_USER:$TV_USER" "$PREFIX" "$MEDIA_DIR" "$MEDIA_DIR/catalog" "$MEDIA_DIR/.uploads" "$STATE_DIR"
 
@@ -387,6 +390,12 @@ install -d -o "$TV_USER" -g "$TV_USER" "$TV_HOME/.config/systemd/user"
 cp -r "$SRC_DIR/system/home/tv/." "$TV_HOME/"
 chmod +x "$TV_HOME/.xinitrc"
 chown -R "$TV_USER:$TV_USER" "$TV_HOME"
+
+# activation: the TV plays only with a license made for this box. Boxes sold
+# before activation existed keep playing for a while and activate themselves.
+if [ "$WAS_INSTALLED" = 1 ] && [ ! -f "$STATE_DIR/licencia.json" ]; then
+    as_tv python3 "$PANEL_DIR/trexbites_panel/licencia.py" --gracia
+fi
 
 # channel logos and the channel banner are drawn by FieldStation42's OSD;
 # osd/osd.json is the person's own file, so it is only written the first time

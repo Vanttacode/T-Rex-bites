@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from urllib.parse import quote
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import backup, bedtime, channels, library, media, migrate, tvfeed, updates, usb, watch
+from . import activacion, backup, bedtime, channels, library, media, migrate, tvfeed, updates, usb, watch
 from .fs42 import FS42Client, FS42Error
 from .history import History
 from .state import PanelState, _hash_pin
@@ -622,7 +622,27 @@ TV_FEED_STATE = Path(os.environ.get("TREXBITES_TV_FEED_STATE", str(STATE_DIR / "
 
 
 def channel_limit():
-    return tvfeed.channel_limit(TREX_CONF)
+    """How many channels the parents can make: 2, or what the license says (Pro levels)."""
+    if LICENSE_BACKEND == "none" or APP is None:
+        return tvfeed.channel_limit(TREX_CONF)
+    return APP.state.activation.status()["canales"]
+
+
+# activation: the TV only plays with a license made for this box (licencia.py)
+LICENSE_BACKEND = os.environ.get("TREXBITES_LICENCIA", "http")
+# what the panel still answers while the box is not activated: logging in and
+# the WiFi (needed to reach the server), and the activation itself
+NOT_ACTIVATED_API = ("/api/session", "/api/login", "/api/logout", "/api/pin", "/api/wifi", "/api/licencia")
+
+
+def license_info():
+    if LICENSE_BACKEND == "none" or APP is None:
+        return {"estado": "activa", "codigo": "", "serial": None, "canales": channel_limit(), "nivel": "normal"}
+    return APP.state.activation.public()
+
+
+def is_activated():
+    return license_info()["estado"] in ("activa", "gracia")
 
 
 async def save_trexbites_tv(app_, week, valid_tags):
@@ -753,6 +773,9 @@ async def apply_power(app_, now=None):
         watched = await asyncio.to_thread(minutes_today, app_, now)
         if watched >= limit:
             power_state, reason, until = "off", "limit", bedtime.next_wake(now, bedtime_settings(state))
+    if not is_activated():
+        # "Esta tele no está activada" with the box's code, instead of the TV
+        power_state, reason, until = "activate", "licencia", None
     if app_.state.wifi.needs_setup:
         # first start without any network: the screen explains how to set up WiFi
         power_state, reason, until = "setup", "wifi", None

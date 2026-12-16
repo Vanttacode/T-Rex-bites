@@ -27,9 +27,10 @@ EXTRA_TIME = dt.timedelta(hours=1)
 PLAYER_UNIT = "fs42.service"
 BEDTIME_UNIT = "trexbites-bedtime.service"
 SETUP_UNIT = "trexbites-setup.service"
+ACTIVATE_UNIT = "trexbites-activar.service"
 # what the screen shows for each state; the units conflict with each other,
 # so starting one stops the others
-UNITS = {"on": PLAYER_UNIT, "off": BEDTIME_UNIT, "setup": SETUP_UNIT}
+UNITS = {"on": PLAYER_UNIT, "off": BEDTIME_UNIT, "setup": SETUP_UNIT, "activate": ACTIVATE_UNIT}
 
 
 def clean_settings(data):

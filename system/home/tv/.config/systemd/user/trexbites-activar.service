@@ -1,0 +1,13 @@
+# "Esta tele no está activada": shown instead of the TV until T-Rex Bites
+# activates this box. Starting it stops the TV, the bedtime and the WiFi screens.
+[Unit]
+Description=T-Rex Bites - pantalla de activación
+Conflicts=fs42.service trexbites-bedtime.service trexbites-setup.service
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/trexbites/panel/trexbites_panel/activar_screen.py
+Restart=always
+RestartSec=3

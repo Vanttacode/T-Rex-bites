@@ -108,6 +108,8 @@ label.btn { position: relative; }
 
 /* ---------- PIN screen ---------- */
 #view-login .card { max-width: 400px; margin: 24px auto; padding: 28px 24px; }
+.activar-code { font: 700 2.4rem/1.2 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .08em; margin: 14px 0; padding: 12px; border-radius: 14px; background: var(--navy, #1e3354); color: #fff8e8; }
+#view-activar .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 .login-logo { display: block; width: 190px; max-width: 60%; margin: 0 auto 6px; }
 .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
 .pin-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--navy); transition: background 0.1s; }

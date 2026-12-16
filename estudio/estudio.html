@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-Rex Estudio</title>
+<style>
+  :root { --navy: #1e3354; --navy2: #2a4470; --cream: #fff8e8; --ink: #1d2433; --muted: #5d6b80;
+          --yellow: #f7c74a; --teal: #12a28b; --red: #d6455d; --line: #e3dccb; --card: #fffdf7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--cream); color: var(--ink); }
+  header { background: var(--navy); color: var(--cream); padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header img { height: 36px; }
+  header h1 { font-size: 20px; margin: 0; color: var(--yellow); letter-spacing: .02em; }
+  nav { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  nav button { background: var(--navy2); color: var(--cream); border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; }
+  nav button.on { background: var(--yellow); color: var(--navy); font-weight: 700; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
+  h2 { margin: 0 0 10px; font-size: 18px; color: var(--navy); }
+  .muted { color: var(--muted); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 3px; }
+  input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid #cfc6b2; border-radius: 9px; background: #fff; width: 100%; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; }
+  .btn { font: inherit; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; background: #e9e2d0; color: var(--ink); }
+  .btn.primary { background: var(--teal); color: #fff; font-weight: 600; }
+  .btn.danger { background: #fbe1e6; color: var(--red); }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.activa { background: #d7f3ec; color: #0c7c6a; } .pill.anulada { background: #fbe1e6; color: var(--red); }
+  .pill.pro { background: var(--yellow); color: var(--navy); } .pill.fundador { background: #e5ddff; color: #4b3a99; }
+  code, .code { font-family: ui-monospace, Consolas, monospace; }
+  .msg { min-height: 1.4em; margin-top: 8px; }
+  .msg.err { color: var(--red); } .msg.ok { color: #0c7c6a; }
+  .day { border-top: 1px solid var(--line); padding: 10px 0; }
+  .day h3 { margin: 0 0 6px; font-size: 15px; color: var(--navy); }
+  .block { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; padding: 6px 8px; background: #f6f1e3; border-radius: 9px; }
+  .block input[type=number] { width: 66px; }
+  .block select { width: auto; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip { font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1px solid #cfc6b2; background: #fff; cursor: pointer; user-select: none; }
+  .chip.on { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+  .scroll { overflow-x: auto; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.png" alt="" onerror="this.remove()">
+  <h1>T-Rex Estudio</h1>
+  <nav>
+    <button data-tab="teles" class="on">Teles</button>
+    <button data-tab="tv">T-REX BITES TV</button>
+    <button data-tab="ajustes">Ajustes</button>
+  </nav>
+</header>
+<main>
+  <!-- TELES -->
+  <section id="tab-teles">
+    <div class="card">
+      <h2>Activar una tele</h2>
+      <p class="muted">Encendida y con internet, la tele muestra un código como <span class="code">7KQ2-9XMA</span>. Escríbelo aquí con los datos del cliente: la tele se activa sola en menos de un minuto.</p>
+      <div class="grid2">
+        <div><label>Código de la tele</label><input id="a-codigo" placeholder="XXXX-XXXX" autocomplete="off"></div>
+        <div><label>Nombre del cliente</label><input id="a-nombre"></div>
+        <div><label>Teléfono</label><input id="a-telefono"></div>
+        <div><label>Sector</label><input id="a-sector"></div>
+        <div><label>Nivel</label><select id="a-nivel"><option value="fundador">Fundador (primeros 50)</option><option value="normal">Normal</option><option value="pro">Pro</option></select></div>
+        <div><label>Canales de los papás</label><input id="a-canales" type="number" min="2" max="20" value="2"></div>
+      </div>
+      <label>Notas</label><input id="a-notas">
+      <div class="row"><button class="btn primary" id="a-go">Activar</button></div>
+      <p class="msg" id="a-msg"></p>
+    </div>
+    <div class="card" id="pend-card" hidden>
+      <h2>Teles esperando activación</h2>
+      <div class="scroll"><table><thead><tr><th>Código</th><th>Visto</th><th></th></tr></thead><tbody id="pend"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-top:0"><h2 style="margin:0">Clientes y teles</h2><span class="muted" id="t-count"></span>
+        <input id="t-buscar" placeholder="Buscar nombre, teléfono, serial…" style="max-width:260px;margin-left:auto">
+        <button class="btn small" id="t-reload">Actualizar</button></div>
+      <div class="scroll"><table><thead><tr><th>Cliente</th><th>Serial / código</th><th>Nivel</th><th>Canales</th><th>Estado</th><th>Visto</th><th></th></tr></thead><tbody id="teles"></tbody></table></div>
+      <p class="msg" id="t-msg"></p>
+    </div>
+  </section>
+
+  <!-- T-REX BITES TV -->
+  <section id="tab-tv" hidden>
+    <div class="card">
+      <h2>Videos de la semana</h2>
+      <p class="muted">Una carpeta en este computador con una sub-carpeta por programa (por ejemplo <span class="code">comerciales</span>, <span class="code">miniserie-dinos</span>, <span class="code">educativo</span>). Nombres solo con minúsculas, números o guiones. Videos en .mp4.</p>
+      <div class="row"><input id="v-carpeta" placeholder="Carpeta de videos" style="flex:1;min-width:240px">
+        <button class="btn" id="v-elegir">Elegir…</button><button class="btn" id="v-guardar">Usar esta</button></div>
+      <div id="v-programas" class="row"></div>
+    </div>
+    <div class="card">
+      <h2>Grilla de la semana</h2>
+      <p class="muted">Cada bloque: desde qué hora, hasta qué hora y qué programas pasan (si eliges varios, se mezclan). "Fin de transmisión" apaga el canal con la carta de ajuste hasta el día siguiente.</p>
+      <div id="grid"></div>
+      <div class="row">
+        <button class="btn" id="g-copiar">Copiar el lunes a todos los días</button>
+        <button class="btn" id="g-guardar">Guardar grilla</button>
+        <button class="btn primary" id="g-publicar">Publicar a todas las teles</button>
+      </div>
+      <p class="msg" id="g-msg"></p>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="tab-ajustes" hidden>
+    <div class="card">
+      <h2>Ajustes</h2>
+      <div class="grid2">
+        <div><label>Servidor</label><input id="c-servidor"></div>
+        <div><label>Clave de administración <span id="c-clave-ok" class="muted"></span></label><input id="c-clave" type="password" autocomplete="off" placeholder="(sin cambios)"></div>
+        <div><label>Repositorio de GitHub</label><input id="c-repo"></div>
+        <div><label>Token de GitHub (para publicar videos) <span id="c-token-ok" class="muted"></span></label><input id="c-token" type="password" autocomplete="off" placeholder="(sin cambios)"></div>
+      </div>
+      <p class="muted">La clave y el token se guardan solo en este computador. El token de GitHub necesita permiso "Contents: Read and write" sobre el repositorio.</p>
+      <div class="row"><button class="btn primary" id="c-go">Guardar</button></div>
+      <p class="msg" id="c-msg"></p>
+      <p class="muted" id="c-version"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DAYS = [["monday","Lunes"],["tuesday","Martes"],["wednesday","Miércoles"],["thursday","Jueves"],["friday","Viernes"],["saturday","Sábado"],["sunday","Domingo"]];
+const NIVEL = { normal: "Normal", fundador: "Fundador", pro: "Pro" };
+let teles = [], programas = [], grid = {};
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let data = {};
+  try { data = await r.json(); } catch (_) {}
+  if (!r.ok) throw new Error(data.error || "Error " + r.status);
+  return data;
+}
+function msg(id, text, kind) { const m = $(id); m.textContent = text || ""; m.className = "msg " + (kind || ""); }
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : String(k));
+  return e;
+}
+const fecha = (iso) => iso ? new Date(iso).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }) : "—";
+
+// ---------- tabs ----------
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+  for (const t of ["teles", "tv", "ajustes"]) $("tab-" + t).hidden = t !== b.dataset.tab;
+}));
+
+// ---------- teles ----------
+async function loadTeles() {
+  msg("t-msg", "Cargando…");
+  try {
+    const d = await api("/api/teles");
+    teles = d.teles.sort((a, b) => (b.creada || "").localeCompare(a.creada || ""));
+    $("pend-card").hidden = !d.pendientes.length;
+    $("pend").replaceChildren(...d.pendientes.map((p) => h("tr", {},
+      h("td", { class: "code" }, p.codigo), h("td", {}, fecha(p.visto)),
+      h("td", {}, h("button", { class: "btn small", onclick: () => { $("a-codigo").value = p.codigo; $("a-nombre").focus(); } }, "Activar esta")))));
+    drawTeles();
+    msg("t-msg", "");
+  } catch (e) { msg("t-msg", e.message, "err"); }
+}
+function drawTeles() {
+  const q = $("t-buscar").value.trim().toLowerCase();
+  const list = teles.filter((t) => !q || JSON.stringify(t).toLowerCase().includes(q));
+  const activas = teles.filter((t) => t.estado === "activa").length;
+  $("t-count").textContent = `${activas} activas · ${teles.length} en total`;
+  $("teles").replaceChildren(...list.map((t) => h("tr", {},
+    h("td", {}, h("b", {}, t.cliente?.nombre || "—"), h("div", { class: "muted" }, [t.cliente?.telefono, t.cliente?.sector].filter(Boolean).join(" · ")),
+      t.cliente?.notas ? h("div", { class: "muted" }, t.cliente.notas) : null),
+    h("td", { class: "code" }, t.serial, h("div", { class: "muted" }, t.codigo)),
+    h("td", {}, h("span", { class: "pill " + t.nivel }, NIVEL[t.nivel] || t.nivel)),
+    h("td", {}, t.canales),
+    h("td", {}, h("span", { class: "pill " + t.estado }, t.estado === "activa" ? "Activa" : "Anulada")),
+    h("td", {}, fecha(t.visto), h("div", { class: "muted" }, t.version ? "v" + t.version : "")),
+    h("td", {}, h("button", { class: "btn small", onclick: () => editTele(t) }, "Editar")))));
+}
+async function editTele(t) {
+  const nombre = prompt("Nombre del cliente", t.cliente?.nombre || ""); if (nombre === null) return;
+  const telefono = prompt("Teléfono", t.cliente?.telefono || ""); if (telefono === null) return;
+  const sector = prompt("Sector", t.cliente?.sector || ""); if (sector === null) return;
+  const notas = prompt("Notas", t.cliente?.notas || ""); if (notas === null) return;
+  const nivel = prompt("Nivel: normal, fundador o pro", t.nivel); if (nivel === null) return;
+  const canales = prompt("Canales de los papás (2 a 20)", t.canales); if (canales === null) return;
+  let estado = t.estado;
+  if (t.estado === "activa" && confirm("¿Anular la licencia de esta tele? Deja de funcionar esta noche.\n\nAceptar = anular · Cancelar = dejarla activa")) estado = "anulada";
+  else if (t.estado === "anulada" && confirm("Esta tele está anulada. ¿Reactivarla?")) estado = "activa";
+  try {
+    await api("/api/tele", { serial: t.serial, cliente: { nombre, telefono, sector, notas }, nivel: nivel.trim().toLowerCase(), canales: Number(canales), estado });
+    msg("t-msg", "Guardado. La tele recibe el cambio esta noche.", "ok");
+    loadTeles();
+  } catch (e) { msg("t-msg", e.message, "err"); }
+}
+$("a-codigo").addEventListener("input", (e) => {
+  let v = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").slice(0, 8);
+  e.target.value = v.length > 4 ? v.slice(0, 4) + "-" + v.slice(4) : v;
+});
+$("a-go").addEventListener("click", async () => {
+  msg("a-msg", "Activando…");
+  try {
+    const r = await api("/api/activar", {
+      codigo: $("a-codigo").value, nivel: $("a-nivel").value, canales: Number($("a-canales").value),
+      cliente: { nombre: $("a-nombre").value, telefono: $("a-telefono").value, sector: $("a-sector").value, notas: $("a-notas").value } });
+    msg("a-msg", `¡Listo! ${r.tele.cliente.nombre}: ${r.tele.serial}. La tele empieza en menos de un minuto.`, "ok");
+    for (const id of ["a-codigo", "a-nombre", "a-telefono", "a-sector", "a-notas"]) $(id).value = "";
+    loadTeles();
+  } catch (e) { msg("a-msg", e.message, "err"); }
+});
+$("t-reload").addEventListener("click", loadTeles);
+$("t-buscar").addEventListener("input", drawTeles);
+
+// ---------- T-REX BITES TV ----------
+function drawPrograms(d) {
+  $("v-carpeta").value = d.carpeta || "";
+  programas = d.programas || [];
+  $("v-programas").replaceChildren(...(d.ok ? programas.map((p) => h("span", { class: "pill " + (p.valido ? "activa" : "anulada"), title: p.valido ? "" : "Renombra la carpeta: solo minúsculas, números o guiones" },
+    `${p.tag} · ${p.videos} videos · ${(p.bytes / 1e9).toFixed(1)} GB`)) : [h("span", { class: "muted" }, "Elige la carpeta de videos.")]));
+  drawGrid();
+}
+async function loadPrograms() { try { drawPrograms(await api("/api/programas")); } catch (e) { msg("g-msg", e.message, "err"); } }
+$("v-elegir").addEventListener("click", async () => { try { drawPrograms(await api("/api/elegir-carpeta", {})); } catch (e) { msg("g-msg", e.message, "err"); } });
+$("v-guardar").addEventListener("click", async () => { try { await api("/api/config", { carpeta: $("v-carpeta").value }); loadPrograms(); } catch (e) { msg("g-msg", e.message, "err"); } });
+
+function blockRow(day, b, i) {
+  const list = grid[day];
+  const num = (key, min, max) => h("input", { type: "number", min, max, value: b[key], onchange: (e) => { b[key] = Number(e.target.value); } });
+  const del = h("button", { class: "btn small danger", onclick: () => { list.splice(i, 1); drawGrid(); } }, "Quitar");
+  if (b.kind === "signoff") return h("div", { class: "block" }, "Fin de transmisión a las", num("start", 0, 23), "h", del);
+  const valid = programas.filter((p) => p.valido && p.videos);
+  return h("div", { class: "block" }, "De", num("start", 0, 23), "a", num("end", 1, 24), "h",
+    h("div", { class: "chips" }, valid.length ? valid.map((p) => h("span", {
+      class: "chip" + (b.tags.includes(p.tag) ? " on" : ""),
+      onclick: () => { b.tags = b.tags.includes(p.tag) ? b.tags.filter((t) => t !== p.tag) : [...b.tags, p.tag]; drawGrid(); } }, p.tag))
+      : h("span", { class: "muted" }, "(sin programas)")),
+    b.tags.filter((t) => !valid.some((p) => p.tag === t)).map((t) => h("span", { class: "pill anulada" }, t + " (no está)")),
+    h("select", { onchange: (e) => { b.mode = e.target.value; } },
+      h("option", { value: "random", selected: b.mode !== "sequential" }, "al azar"),
+      h("option", { value: "sequential", selected: b.mode === "sequential" }, "en orden")),
+    del);
+}
+function drawGrid() {
+  $("grid").replaceChildren(...DAYS.map(([day, label]) => {
+    grid[day] = grid[day] || [];
+    return h("div", { class: "day" }, h("h3", {}, label),
+      grid[day].map((b, i) => blockRow(day, b, i)),
+      h("div", { class: "row", style: "margin-top:4px" },
+        h("button", { class: "btn small", onclick: () => { const last = grid[day].filter((x) => x.kind !== "signoff").pop(); grid[day].push({ start: last ? last.end : 7, end: Math.min(24, (last ? last.end : 7) + 3), tags: [], mode: "random" }); drawGrid(); } }, "+ Bloque"),
+        grid[day].some((b) => b.kind === "signoff") ? null : h("button", { class: "btn small", onclick: () => { grid[day].push({ start: 21, kind: "signoff" }); drawGrid(); } }, "+ Fin de transmisión")));
+  }));
+}
+async function saveGrid() { grid = await api("/api/grilla", grid); drawGrid(); }
+$("g-copiar").addEventListener("click", () => { for (const [d] of DAYS.slice(1)) grid[d] = JSON.parse(JSON.stringify(grid.monday || [])); drawGrid(); });
+$("g-guardar").addEventListener("click", async () => { try { await saveGrid(); msg("g-msg", "Grilla guardada (todavía no publicada).", "ok"); } catch (e) { msg("g-msg", e.message, "err"); } });
+$("g-publicar").addEventListener("click", async () => {
+  if (!confirm("¿Publicar esta grilla? Todas las teles la reciben esta noche.")) return;
+  try { await saveGrid(); await api("/api/publicar", {}); watchJob(); } catch (e) { msg("g-msg", e.message, "err"); }
+});
+async function watchJob() {
+  const j = await api("/api/publicar");
+  msg("g-msg", j.mensaje, j.estado === "error" ? "err" : j.estado === "listo" ? "ok" : "");
+  $("g-publicar").disabled = j.estado === "publicando";
+  if (j.estado === "publicando") setTimeout(watchJob, 1500);
+}
+
+// ---------- ajustes ----------
+async function loadConfig() {
+  const c = await api("/api/config");
+  $("c-servidor").value = c.servidor; $("c-repo").value = c.repo;
+  $("c-clave-ok").textContent = c.clave_guardada ? "(guardada)" : "(falta)";
+  $("c-token-ok").textContent = c.github_token_guardada ? "(guardado)" : "(falta)";
+  $("c-version").textContent = "T-Rex Estudio " + c.version;
+  return c;
+}
+$("c-go").addEventListener("click", async () => {
+  try {
+    await api("/api/config", { servidor: $("c-servidor").value, repo: $("c-repo").value, clave: $("c-clave").value, github_token: $("c-token").value });
+    $("c-clave").value = ""; $("c-token").value = "";
+    await loadConfig(); msg("c-msg", "Guardado.", "ok"); loadTeles();
+  } catch (e) { msg("c-msg", e.message, "err"); }
+});
+
+(async () => {
+  const c = await loadConfig();
+  grid = await api("/api/grilla");
+  await loadPrograms();
+  watchJob();
+  if (c.clave_guardada) loadTeles();
+  else { document.querySelector('nav button[data-tab="ajustes"]').click(); msg("c-msg", "Para empezar, escribe la clave de administración.", ""); }
+})();
+</script>
+</body>
+</html>
