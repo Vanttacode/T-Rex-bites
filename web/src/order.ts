@@ -16,6 +16,8 @@ export interface Order {
   tiene_hdmi: string;
   notas: string;
   regalo: boolean;
+  recomendado: string;
+  origen: string;
 }
 
 export interface Line {
@@ -43,6 +45,9 @@ export function parseOrder(raw: Record<string, unknown>): Order | null {
     tiene_hdmi: text(raw.tiene_hdmi, 20),
     notas: text(raw.notas, 600),
     regalo: raw.regalo === true || raw.regalo === 'on' || raw.regalo === 'true',
+    recomendado: text(raw.recomendado, 80),
+    // where the person came from: ?ref=facebook, ?ref=jardin… (kept by the page)
+    origen: text(raw.origen, 40).toLowerCase().replace(/[^a-z0-9_-]/g, ''),
   };
   if (o.plan === 'instalacion') o.hermanos = false;
   if (!plan || !o.nombre || o.telefono.replace(/\D/g, '').length < 8 || !o.sector) return null;
@@ -80,6 +85,8 @@ export function summary(o: Order, extra = ''): string {
     o.tiene_hdmi && `Tele con HDMI: ${o.tiene_hdmi}`,
     o.regalo && 'Es un regalo 🎁',
     o.notas && `Notas: ${o.notas}`,
+    o.recomendado && `Me recomendó: ${o.recomendado} (canal extra para los dos 🎁)`,
+    o.origen && `Llegué por: ${o.origen}`,
   ]
     .filter((l) => l !== false && l !== '')
     .join('\n');

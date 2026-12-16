@@ -21,6 +21,7 @@ const day = [
 ];
 
 const faqs = [
+  ['¿Cómo funciona lo de recomendar?', 'Si un amigo pide T-Rex Bites y pone tu nombre en el pedido, los dos ganan un canal extra en su tele, gratis. Te llega solo, sin que tengas que hacer nada. Sin límite: cada amigo que se suma es un canal más para ti.'],
   ['¿Qué pasa con las actualizaciones?', 'Los primeros 50 clientes reciben gratis, de por vida, cada actualización importante del software. Se instalan solas de noche, sin que tengas que hacer nada.'],
   ['¿Alguien de afuera puede ver o entrar?', 'No. T-Rex Bites funciona solo dentro de tu casa: no tiene cuentas ni nube. El panel y el control se abren solo desde el WiFi de tu casa y con el PIN de papás.'],
   ['¿Necesito internet?', 'No. Todo queda guardado en el computador. Solo usa el WiFi de tu casa para que el celular funcione como control.'],
@@ -184,6 +185,22 @@ const faqs = [
       </div>
     </section>
 
+    <section id="recomienda" class="ref-sec">
+      <div class="wrap ref-box">
+        <div>
+          <span class="osd rec">Rec · Recomienda a T-Rex</span>
+          <h2>Recomienda y ganan los dos un canal extra</h2>
+          <p>Cuando un amigo pide su T-Rex Bites con tu nombre, a ti y a tu amigo les sumamos <strong>un canal más</strong> en la tele, gratis. Llega solo, de noche. Cada amigo es un canal más.</p>
+        </div>
+        <form class="ref-card" id="refForm">
+          <label for="refName">Tu nombre</label>
+          <input id="refName" maxlength="60" placeholder="Ej.: Camila Soto" autocomplete="name" />
+          <button class="btn teal" type="submit">💬 Compartir por WhatsApp</button>
+          <p class="fine">Se abre WhatsApp con un mensaje listo para enviar a tus amigos o a tu grupo de apoderados.</p>
+        </form>
+      </div>
+    </section>
+
     <section id="precios" class="prices">
       <div class="wrap">
         <div class="center">
@@ -323,7 +340,26 @@ const faqs = [
   <a class="wa-float" href={waLink('¡Hola! Quiero saber más de T-Rex Bites 🦖📺')} target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">💬</a>
 </Base>
 
+<script>
+  const refForm = document.getElementById('refForm') as HTMLFormElement | null;
+  refForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = (document.getElementById('refName') as HTMLInputElement).value.trim();
+    const link = `${location.origin}/?ref=amigo${name ? '&de=' + encodeURIComponent(name) : ''}#pedido`;
+    const text = `Miren lo que tenemos en la casa: T-Rex Bites 🦖📺 Una tele con varios canales, como la de antes, que controlamos nosotros los papás (horarios, hora de dormir, sin anuncios de internet). Es de acá de Punta Arenas y la instalan en tu casa.${name ? ` Si la piden con mi nombre (${name}) los dos ganamos un canal extra 🎁` : ''}\n${link}`;
+    location.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  });
+</script>
+
 <style>
+.ref-sec { background: #e3f6f1; border-bottom: 3px solid var(--navy); }
+.ref-box { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+.ref-box h2 { margin-top: 10px; }
+.ref-card { background: var(--white); border: 3px solid var(--navy); border-radius: 22px; box-shadow: 6px 6px 0 var(--teal); padding: 22px; display: grid; gap: 10px; }
+.ref-card label { font-weight: 700; }
+.ref-card input { font: inherit; padding: 11px 14px; border-radius: 12px; border: 2.5px solid #cbbf9f; }
+.ref-card .fine { font-size: .9rem; color: var(--muted); margin: 0; }
+@media (max-width: 760px) { .ref-box { grid-template-columns: 1fr; gap: 20px; } }
 .promo { background: var(--navy); color: var(--cream); text-align: center; font-weight: 700; font-size: .95rem; padding: 8px 16px; }
 .promo strong { color: var(--yellow); }
 .top { position: sticky; top: 0; z-index: 20; background: rgba(255,248,232,.92); backdrop-filter: blur(8px); border-bottom: 3px solid var(--navy); }

@@ -6,5 +6,6 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: process.env.SITE_URL || undefined,
   output: 'static',
-  adapter: vercel(),
+  // Vercel Web Analytics: visits and where they come from, without cookies
+  adapter: vercel({ webAnalytics: { enabled: true } }),
 });

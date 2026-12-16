@@ -49,7 +49,11 @@ import { PLANS, EXTRAS, CITY, PAGO_EN_LINEA, clp } from '../config';
       <label class="wide">¿Para quién es? <small>(nombres, edades y lo que les gusta)</small>
         <input name="ninos" placeholder="Ej.: Martina, 5 años, le encantan los dinosaurios" />
       </label>
+      <label class="wide">¿Te recomendó alguien? <small>(su nombre: los dos ganan un canal extra 🎁)</small>
+        <input name="recomendado" id="recomendado" placeholder="Ej.: Camila Soto" />
+      </label>
       <label class="wide">Notas <small>(opcional)</small><textarea name="notas" rows="3"></textarea></label>
+      <input type="hidden" name="origen" id="origen" />
     </div>
   </fieldset>
 
@@ -94,6 +98,17 @@ import { PLANS, EXTRAS, CITY, PAGO_EN_LINEA, clp } from '../config';
   const linesEl = document.getElementById('lines')!;
   const totalEl = document.getElementById('total')!;
   let pay = (form.querySelector('[data-pay]') as HTMLElement).dataset.pay!;
+
+  // ?ref=facebook (or ?ref=amigo&de=Camila from a recommendation): remembered
+  // for the visit, so the order says where it came from
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('ref')) sessionStorage.setItem('trex-origen', q.get('ref')!);
+    if (q.get('de')) sessionStorage.setItem('trex-de', q.get('de')!);
+    (document.getElementById('origen') as HTMLInputElement).value = sessionStorage.getItem('trex-origen') || '';
+    const de = sessionStorage.getItem('trex-de');
+    if (de) (document.getElementById('recomendado') as HTMLInputElement).value = de.slice(0, 80);
+  } catch {}
 
   const data = () => {
     const fd = new FormData(form);
