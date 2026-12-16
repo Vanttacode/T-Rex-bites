@@ -175,7 +175,71 @@ def main():
         trexbites_tv(story)
         privada(story)
     reel_recomienda()
+    flyer_grupos()
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "flyer" not in sys.argv:
     main()
+
+
+# ---------------------------------------------------------------- Facebook group flyer
+def flyer_grupos():
+    """Scroll-stopper for Facebook groups: dark background, one big question."""
+    from PIL import ImageDraw
+    from kit import color_bars, osd as _osd, tv_with
+    W, H = 1080, 1350
+    c = canvas(W, H, NAVY)
+    d = ImageDraw.Draw(c)
+    # faint scanlines over the whole background
+    for y in range(0, H, 6):
+        d.line((0, y, W, y), fill=(28, 38, 70, 255), width=2)
+    color_bars(c, (0, 0, W, 16))
+    # the hook
+    y = puffy(c, W // 2, 60, [("¿Peleas para", CREAM), ("apagar la tele?", YELLOW)], 100, max_w=980)
+    paragraph(c, W // 2, y + 6, "Esta tele se despide sola a la hora de dormir.", 42, 960, fill=CREAM, kind="body7")
+    # the TV showing bedtime
+    scr = Image.new("RGBA", (1280, 1100), (14, 20, 44, 255))
+    color_bars(scr, (0, 0, 1280, 70))
+    paste(scr, sprite("trex_durmiendo", height=640), 640, 560)
+    green = (190, 255, 170)
+    _osd(scr, (60, 120), "20:30", 96, green)
+    _osd(scr, (1220, 120), "CH 03", 96, green, anchor="rt")
+    _osd(scr, (640, 1040), "¡BUENAS NOCHES!", 92, green, anchor="mb")
+    tv = shadowed(tv_with(scr, 580), (14, 16), color=(6, 10, 26))
+    ty = y + 70
+    paste(c, tv, W // 2 - 110, ty, "mt")
+    # price sticker, tilted
+    st = Image.new("RGBA", (360, 360), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(st)
+    sd.ellipse((14, 20, 346, 352), fill=(6, 10, 26, 255))
+    sd.ellipse((8, 8, 340, 340), fill=CORAL + (255,), outline=NAVY + (255,), width=8)
+    draw_text(st, (174, 112), "desde", font("body7", 40), fill=CREAM)
+    draw_text(st, (174, 178), PRICES["instalacion"], font("title", 70), fill=CREAM, stroke=4, stroke_fill=NAVY)
+    draw_text(st, (174, 250), "pago único", font("body7", 34), fill=CREAM)
+    paste(c, st.rotate(12, resample=Image.BICUBIC, expand=True), 860, ty + 400)
+    # three short benefits
+    by = ty + tv.height + 10
+    items = ["Canales con horario", "La manejan los papás", "Sin internet"]
+    from kit import text_size
+    ws = [text_size(t, font("title", 30))[0] + 40 for t in items]
+    gap = (W - 80 - sum(ws)) / 2
+    xs, x = [], 40
+    for w_ in ws:
+        xs.append(round(x + w_ / 2))
+        x += w_ + gap
+    for i, t in enumerate(items):
+        pill(c, xs[i], by + 30, t, 30, fill=[TEAL, YELLOW, CORAL][i],
+             color=NAVY if i == 1 else CREAM, pad=(20, 14))
+    # call to action
+    cy = by + 95
+    rounded(c, (60, cy, W - 60, cy + 170), 40, fill=YELLOW, outline=CREAM, width=6, shadow=(0, 12))
+    draw_text(c, (W // 2, cy + 52), "Mira cómo funciona en", font("body7", 40), fill=NAVY)
+    draw_text(c, (W // 2, cy + 115), SITE, font("title", 76), fill=NAVY)
+    draw_text(c, (W // 2, cy + 212), f"Te la instalamos en {CITY} · Navidad: pedidos hasta el 20/12",
+              font("body7", 30), fill=CREAM)
+    color_bars(c, (0, H - 16, W, H))
+    save(c, V + "flyer_grupos_facebook.png")
+
+
+if __name__ == "__main__" and "flyer" in sys.argv:
+    flyer_grupos()
