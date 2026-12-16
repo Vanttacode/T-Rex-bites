@@ -153,7 +153,10 @@ fi
 #   whole disk  (preseed.cfg)        erases the disk; for a computer used only as the TV
 #   free space  (preseed-libre.cfg)  keeps every existing partition and only uses
 #                                    unpartitioned space; the boot menu lists both systems
+# swap stays small (at most ~1 GB): small disks keep their space for videos,
+# and the TV uses compressed memory (zram) instead
 DISK_WHOLE="d-i partman-auto/method string regular
+d-i partman-auto/cap-ram string 512
 d-i partman-auto/choose_recipe select atomic
 d-i partman-lvm/device_remove_lvm boolean true
 d-i partman-md/device_remove_md boolean true
@@ -164,11 +167,15 @@ d-i partman/choose_partition select finish
 d-i partman/confirm boolean true
 d-i partman/confirm_nooverwrite boolean true
 d-i partman-efi/non_efi_system boolean true"
+# also copy GRUB to the fallback path EFI/BOOT/BOOTX64.EFI: many cheap mini
+# PCs and laptops only boot from there (only when the disk is all ours)
 GRUB_WHOLE="d-i grub-installer/only_debian boolean true
-d-i grub-installer/with_other_os boolean false"
+d-i grub-installer/with_other_os boolean false
+d-i grub-installer/force-efi-extra-removable boolean true"
 # no LVM/RAID removal here: those answers would wipe existing volumes
 DISK_FREE="d-i partman-auto/init_automatically_partition select biggest_free
 d-i partman-auto/method string regular
+d-i partman-auto/cap-ram string 512
 d-i partman-auto/choose_recipe select atomic
 d-i partman/choose_partition select finish
 d-i partman/confirm boolean true
@@ -185,7 +192,10 @@ d-i lilo-installer/skip boolean true
 d-i nobootloader/confirmation_common note"
 
 kernel_args() {
-    echo "auto=true priority=critical preseed/file=/cdrom/trexbites/$1 locale=$LOCALE keyboard-configuration/xkb-keymap=$KEYMAP vga=788 --- quiet"
+    # $2: extra options for the installer AND the installed system (after ---).
+    # "nomodeset" is the safe video mode: screens that stay black or garbled
+    # with the normal graphics driver (some old or unusual graphics chips)
+    echo "auto=true priority=critical preseed/file=/cdrom/trexbites/$1 locale=$LOCALE keyboard-configuration/xkb-keymap=$KEYMAP vga=788 ${2:-}--- quiet ${2:-}"
 }
 
 fill() {
@@ -199,6 +209,7 @@ fill() {
         | sed -e "s|@LOCALE@|$LOCALE|g" -e "s|@KEYMAP@|$KEYMAP|g" -e "s|@TIMEZONE@|$TIMEZONE|g" \
               -e "s|@TV_PASSWORD@|$TV_PASSWORD|g" \
               -e "s|@KERNEL_ARGS@|$(kernel_args preseed.cfg)|g" \
+              -e "s|@KERNEL_ARGS_SAFE@|$(kernel_args preseed.cfg 'nomodeset ')|g" \
               -e "s|@KERNEL_ARGS_LIBRE@|$(kernel_args preseed-libre.cfg)|g" \
               -e "s|@KERNEL_ARGS_LINUX@|$(kernel_args preseed-linux.cfg)|g" > "$dst"
 }

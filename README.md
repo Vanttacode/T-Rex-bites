@@ -170,16 +170,26 @@ programa es un bloque de color.
 
 ## ¿En qué computadores funciona?
 
-| Equipo | ¿Funciona? |
-|---|---|
-| Notebooks y PCs de 64 bits (aprox. 2008 en adelante) | ✅ |
-| Mini PCs (Intel NUC, Beelink, etc.) | ✅ |
-| Mac con procesador Intel | ⚠️ En general sí; el WiFi puede fallar |
-| CPUs muy antiguas sin SSE4.1 (Core 2, Atom de 1ª gen., AMD E-350) | ⚠️ Ver [docs/HARDWARE.md](docs/HARDWARE.md) |
-| Raspberry Pi | 🔜 Planeado (otra imagen) |
-| PCs de 32 bits, Mac M1/M2, tablets, celulares, Smart TV | ❌ (los celulares sirven como control remoto) |
+| Equipo | ¿Funciona? | Cómo se instala |
+|---|---|---|
+| Notebooks y PCs de 64 bits (aprox. 2008 en adelante) | ✅ | USB |
+| Mini PCs (Intel NUC, Beelink, etc.) | ✅ | USB |
+| Equipos que con el USB quedan con la pantalla negra | ✅ | USB → "modo de video seguro" |
+| Raspberry Pi 4 y 5 (2 GB o más) | ✅ | Raspberry Pi OS Lite 64-bit + un comando |
+| Otras placas ARM de 64 bits (Orange Pi, Rock Pi…) | ✅ | Armbian (Debian 13) + un comando |
+| PC que ya tiene Debian 13 o Ubuntu 24.04+ | ✅ | Un comando |
+| Mac con procesador Intel | ⚠️ En general sí; el WiFi puede fallar | USB |
+| CPUs muy antiguas sin SSE4.1 (Core 2, Atom de 1ª gen., AMD E-350) | ⚠️ Ver [docs/HARDWARE.md](docs/HARDWARE.md) | USB |
+| PCs de 32 bits, Raspberry Pi 3 o anteriores, Mac M1/M2, tablets, celulares, Smart TV | ❌ (los celulares sirven como control remoto) | |
 
-Requisitos mínimos recomendados: 2 GB de RAM (4 GB ideal) y 32 GB de disco.
+El comando (con internet, en el equipo ya con Linux):
+
+```bash
+curl -fsSL https://trexbites.vercel.app/instalar.sh | sudo bash
+```
+
+Requisitos mínimos: 1 GB de RAM (2 GB recomendado) y 16 GB de disco (más el espacio
+para los videos). Con poca RAM la tele usa memoria comprimida (zram).
 
 ---
 

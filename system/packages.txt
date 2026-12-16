@@ -53,6 +53,8 @@ avahi-utils
 libnss-mdns
 mesa-va-drivers
 mesa-vdpau-drivers
+# compressed memory: computers with 1-2 GB of RAM run smoothly
+zram-tools
 # importar videos desde un pendrive
 udisks2
 ntfs-3g

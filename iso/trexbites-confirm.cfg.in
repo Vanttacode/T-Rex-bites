@@ -16,3 +16,8 @@ label yes
     menu label ^Si, borrar el disco e instalar T-Rex Bites
     kernel /install.amd/vmlinuz
     append initrd=/install.amd/initrd.gz @KERNEL_ARGS@
+
+label safe
+    menu label Si, borrar e instalar en modo de ^video seguro (si la pantalla queda negra)
+    kernel /install.amd/vmlinuz
+    append initrd=/install.amd/initrd.gz @KERNEL_ARGS_SAFE@

@@ -27,6 +27,10 @@ submenu 'Instalar T-Rex Bites' {
         linux /install.amd/vmlinuz @KERNEL_ARGS@
         initrd /install.amd/initrd.gz
     }
+    menuentry 'Si, BORRAR TODO e instalar en modo de video seguro (si la pantalla queda negra)' {
+        linux /install.amd/vmlinuz @KERNEL_ARGS_SAFE@
+        initrd /install.amd/initrd.gz
+    }
 }
 submenu 'Instalar al lado de otro Linux (Fedora, Ubuntu...)' {
     set menu_color_highlight=black/yellow

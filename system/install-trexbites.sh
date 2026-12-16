@@ -36,6 +36,33 @@ fi
 exec > >(tee -a "$LOG") 2>&1
 echo "=== T-Rex Bites: instalación iniciada $(date) ==="
 
+# ---------------------------------------------------------------------------
+# What this machine has. T-Rex Bites runs on any 64-bit computer (PC, mini PC,
+# laptop, Raspberry Pi 4/5 and other ARM boards) with Debian 13 or a system
+# based on it. Little memory or disk only gets a warning.
+ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+case "$ARCH" in
+    amd64|arm64) ;;
+    *)
+        echo "ERROR: T-Rex Bites necesita un equipo de 64 bits (amd64 o arm64); este es $ARCH." >&2
+        echo "En una Raspberry Pi, instala la versión de 64 bits de Raspberry Pi OS." >&2
+        exit 1
+        ;;
+esac
+RAM_MB=$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)
+DISK_GB=$(df -P -BG / | awk 'NR == 2 { gsub("G", "", $4); print $4 }')
+echo "Equipo: $ARCH, ${RAM_MB} MB de RAM, ${DISK_GB} GB libres en el disco."
+if [ "${RAM_MB:-0}" -lt 1500 ]; then
+    echo "(aviso) Poca memoria: la tele funciona, pero el panel puede andar lento. Se usará memoria comprimida (zram)."
+fi
+if [ "$ARCH" = amd64 ] && ! grep -qw sse4_1 /proc/cpuinfo; then
+    echo "(aviso) Procesador muy antiguo (sin SSE4.1): la tele puede cerrarse sola. Ver docs/HARDWARE.md."
+fi
+if [ "${DISK_GB:-0}" -lt 4 ] && [ ! -f "$STATE_DIR/installed" ]; then
+    echo "ERROR: quedan solo ${DISK_GB} GB libres; T-Rex Bites necesita al menos 4 GB (más el espacio para videos)." >&2
+    exit 1
+fi
+
 # systemd is not running inside the installer's chroot: only enable units there
 if [ -d /run/systemd/system ] && ! systemd-detect-virt --chroot -q 2>/dev/null; then
     LIVE_SYSTEMD=1
@@ -126,6 +153,18 @@ fi
 for pkg in "${OPTIONAL_PACKAGES[@]}"; do
     "${APT[@]}" install -y --no-install-recommends "$pkg" || echo "(aviso) no se pudo instalar $pkg, sigo"
 done
+
+# small machines: compressed memory instead of a swap partition (also saves
+# disk for videos). Up to half the RAM, compressed with zstd.
+if [ -f /etc/default/zramswap ] || dpkg -s zram-tools >/dev/null 2>&1; then
+    cat > /etc/default/zramswap <<'ZRAM'
+# T-Rex Bites: compressed memory, so 1-2 GB machines run smoothly
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
+ZRAM
+    systemctl enable zramswap.service 2>/dev/null || true
+fi
 
 # ---------------------------------------------------------------------------
 step "Creando el usuario de la tele ($TV_USER)"
@@ -449,7 +488,10 @@ fi
 
 step "Menú de arranque"
 if [ -f /etc/default/grub ]; then
-    sed -i -E 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3"/' /etc/default/grub
+    # keep "nomodeset" (installed in safe video mode: some graphics chips need it)
+    SAFE_VIDEO=""
+    grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=.*nomodeset' /etc/default/grub && SAFE_VIDEO=" nomodeset"
+    sed -i -E "s/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT=\"quiet loglevel=3$SAFE_VIDEO\"/" /etc/default/grub
     # list other systems on the disk (a Linux or Windows installed before) in the menu
     if grep -q '^#\?GRUB_DISABLE_OS_PROBER' /etc/default/grub; then
         sed -i -E 's/^#?GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub
