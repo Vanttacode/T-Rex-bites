@@ -41,6 +41,12 @@ class FakeFS42Stations:
 def env(tmp_path, monkeypatch):
     fs42 = tmp_path / "fs42"
     shutil.copytree(DEFAULT_CONFS, fs42 / "confs")
+    # the older tests were written with the parents' channels on 3 and 5
+    # (new TVs use 5 and 7: T-REX BITES TV takes 3, see test_trexbites_tv.py)
+    for file, number in (("trex_tv.json", 3), ("dino_loop.json", 5)):
+        data = json.loads((fs42 / "confs" / file).read_text())
+        data["station_conf"]["channel_number"] = number
+        (fs42 / "confs" / file).write_text(json.dumps(data))
     (fs42 / "confs" / "main_config.json").write_text(json.dumps({"api_key": "k" * 20}))
     (fs42 / "catalog" / "biblioteca").mkdir(parents=True)
     shutil.copy(REPO / "system" / "defaults" / "biblioteca.json", fs42 / "catalog" / "biblioteca" / ".trexbites.json")
@@ -66,6 +72,11 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("TREXBITES_VERSION_FILE", str(tmp_path / "VERSION"))
     monkeypatch.setenv("TREXBITES_UPDATE_STATE", str(tmp_path / "state" / "update.json"))
     monkeypatch.setenv("TREXBITES_FS42_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("TREXBITES_TV_FEED", "none")
+    monkeypatch.setenv("TREXBITES_TV_FEED_STATE", str(tmp_path / "state" / "trexbites_tv.json"))
+    # older tests make several channels; the 2-channel limit has its own test
+    (tmp_path / "trexbites.conf").write_text('TREX_CANALES="20"\n')
+    monkeypatch.setenv("TREXBITES_CONF", str(tmp_path / "trexbites.conf"))
 
     # settings are read when the modules load: reload them all with this test's folders
     from trexbites_panel import (core, routes_channels, routes_library, routes_settings, routes_tanda, routes_tv,

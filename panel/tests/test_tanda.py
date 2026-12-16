@@ -32,10 +32,10 @@ def break_env(env, tmp_path):
 def test_commercials_page(break_env):
     c = break_env["client"]
     login(c)
-    c.put("/api/channels/T-Rex TV", json={"long_name": "T-Rex TV", "number": 3,
+    c.put("/api/channels/Mi canal", json={"long_name": "Mi canal", "number": 3,
                                           "ads": {"enabled": True, "strategy": "end", "duration": 60}})
     r = c.get("/api/tanda").json()
-    assert r["channels"] == ["T-Rex TV"]
+    assert r["channels"] == ["Mi canal"]
     assert r["ready"] == {"enabled": True, "items": [
         {"file": "manos_limpias.mp4", "title": "Manos limpias", "seconds": 12, "about": None}]}
     assert r["music"]["custom"] is False and r["music"]["name"] == "Música de T-Rex Bites"
@@ -48,7 +48,7 @@ def test_commercials_page(break_env):
     assert up.status_code == 200, up.text
     folder = break_env["fs42"] / "catalog" / "biblioteca" / "_tanda"
     assert (folder / "cepillate.mp4").exists() and not (folder / "_ident_trexbites.mp4").exists()
-    assert ("T-Rex TV", False) in break_env["rebuilds"]
+    assert ("Mi canal", False) in break_env["rebuilds"]
     assert [v["name"] for v in c.get("/api/tanda").json()["folder"]["videos"]] == ["cepillate.mp4"]
     # the folder is not a library category
     assert "_tanda" not in [f["tag"] for f in c.get("/api/channels").json()["library"]["folders"]]

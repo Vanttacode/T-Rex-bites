@@ -48,6 +48,7 @@ class DuplicateBody(BaseModel):
 @router.post("/api/channels", dependencies=[Depends(require_session)])
 async def create_channel(body: NewChannelBody, request: Request):
     try:
+        channels.check_room(channels.load_stations(_confs_dir()), channel_limit())
         conf = channels.new_station_conf(
             channels.load_stations(_confs_dir()),
             body.long_name,
@@ -70,6 +71,7 @@ async def create_channel(body: NewChannelBody, request: Request):
 
 @router.put("/api/channels/{name}", dependencies=[Depends(require_session)])
 async def edit_channel(name: str, body: EditChannelBody, request: Request):
+    editable_station(name)
     try:
         old = channels.find_station(_confs_dir(), name)
         conf = channels.update_station_conf(
@@ -110,6 +112,7 @@ async def edit_channel(name: str, body: EditChannelBody, request: Request):
 
 @router.delete("/api/channels/{name}", dependencies=[Depends(require_session)])
 async def delete_channel(name: str, request: Request):
+    editable_station(name)
     try:
         channels.find_station(_confs_dir(), name)
     except channels.ChannelError as e:
@@ -122,6 +125,7 @@ async def delete_channel(name: str, request: Request):
 
 @router.put("/api/channels/{name}/schedule", dependencies=[Depends(require_session)])
 async def save_schedule(name: str, body: ScheduleBody, request: Request):
+    editable_station(name)
     try:
         conf = channels.set_blocks(channels.find_station(_confs_dir(), name), body.blocks, library_tags())
     except channels.ChannelError as e:
@@ -135,7 +139,9 @@ async def save_schedule(name: str, body: ScheduleBody, request: Request):
 
 @router.post("/api/channels/{name}/duplicate", dependencies=[Depends(require_session)])
 async def duplicate_channel(name: str, body: DuplicateBody, request: Request):
+    editable_station(name)
     try:
+        channels.check_room(channels.load_stations(_confs_dir()), channel_limit())
         source = channels.find_station(_confs_dir(), name)
         conf = channels.duplicate_station_conf(
             source, channels.load_stations(_confs_dir()), body.long_name, body.number, FS42_DIR
@@ -171,7 +177,7 @@ async def get_logo(name: str):
 
 @router.post("/api/channels/{name}/logo", dependencies=[Depends(require_session)])
 async def upload_logo(name: str, request: Request, file: UploadFile = File(...)):
-    conf = _logo_conf(name)
+    conf = editable_station(name)
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in channels.LOGO_EXTENSIONS:
         raise HTTPException(status_code=400, detail="El logo debe ser una imagen PNG, JPG o GIF.")
@@ -205,7 +211,7 @@ class StickerBody(BaseModel):
 @router.post("/api/channels/{name}/logo/sticker", dependencies=[Depends(require_session)])
 async def sticker_logo(name: str, body: StickerBody, request: Request):
     """A ready-made T-Rex Bites sticker as the channel's logo."""
-    conf = _logo_conf(name)
+    conf = editable_station(name)
     known = {s["id"] for s in json.loads((STICKERS_DIR / "stickers.json").read_text(encoding="utf-8"))}
     if body.sticker not in known:
         raise HTTPException(status_code=400, detail="Ese dibujo no existe.")
@@ -215,7 +221,7 @@ async def sticker_logo(name: str, body: StickerBody, request: Request):
 
 @router.delete("/api/channels/{name}/logo", dependencies=[Depends(require_session)])
 async def delete_logo(name: str, request: Request):
-    conf = _logo_conf(name)
+    conf = editable_station(name)
     for old in channels.logo_folder(conf, FS42_DIR).glob("logo.*"):
         old.unlink()
     channels.set_logo(conf, None, "")
@@ -299,6 +305,7 @@ class SpecialsBody(BaseModel):
 @router.put("/api/channels/{name}/specials", dependencies=[Depends(require_session)])
 async def save_specials(name: str, body: SpecialsBody, request: Request):
     """Holidays, birthdays, vacations: those dates use another weekday's schedule."""
+    editable_station(name)
     try:
         conf = channels.find_station(_confs_dir(), name)
         channels.set_specials(conf, body.specials)
@@ -324,6 +331,7 @@ async def get_templates(name: str):
 @router.put("/api/channels/{name}/templates", dependencies=[Depends(require_session)])
 async def save_templates(name: str, body: TemplatesBody, request: Request):
     """Saved weeks ("Semana de colegio", "Vacaciones") to apply with one click."""
+    editable_station(name)
     try:
         conf = channels.find_station(_confs_dir(), name)
         channels.set_templates(conf, body.templates, library_tags())
@@ -331,3 +339,26 @@ async def save_templates(name: str, body: TemplatesBody, request: Request):
         raise _channel_error(e)
     await _save_on_tv(fs42_client(request).update_station(name, conf))
     return {"ok": True, "templates": channels.templates(conf)}
+
+
+@router.get("/api/trexbites-tv", dependencies=[Depends(require_session)])
+async def trexbites_tv_status(request: Request):
+    """T-REX BITES TV: which week it has and when it last checked."""
+    return {**request.app.state.tvfeed.status(), "limit": channel_limit()}
+
+
+@router.post("/api/trexbites-tv/sync", dependencies=[Depends(require_session)])
+async def trexbites_tv_sync(request: Request):
+    """Look for this week's programming now instead of waiting for the night."""
+    app_ = request.app
+    feed = app_.state.tvfeed
+    if TV_FEED_BACKEND == "none":
+        raise HTTPException(status_code=400, detail="La actualización de T-REX BITES TV está desactivada.")
+    if feed.running:
+        return {"ok": True, "message": "Ya se está actualizando."}
+
+    async def run():
+        msg = await feed.sync(lambda week, tags: save_trexbites_tv(app_, week, tags))
+        log_event("ok" if feed.state().get("status") == "ok" else "warn", msg)
+    asyncio.create_task(run())
+    return {"ok": True, "message": "Buscando la programación de esta semana…"}

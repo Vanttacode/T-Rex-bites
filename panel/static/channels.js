@@ -40,16 +40,60 @@ function drawChannels() {
   updateSelbar();
 }
 
+let tvFeed = null;  // T-REX BITES TV: {version, checked, message, running, limit}
+
+async function loadTvFeed() {
+  try { tvFeed = await api("/api/trexbites-tv"); } catch (e) { tvFeed = null; }
+}
+
+function tvFeedText() {
+  if (!tvFeed) return "";
+  if (tvFeed.running) return tvFeed.progress || "Actualizando…";
+  const when = tvFeed.checked ? new Date(tvFeed.checked * 1000).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }) : null;
+  return [tvFeed.version ? `Semana ${tvFeed.version}` : "Programación de inicio", when ? `revisado ${when}` : ""].filter(Boolean).join(" · ");
+}
+
 function drawChannelList() {
   history.replaceState(null, "", "#channels");
-  $("ch-cards").replaceChildren(...channelsCache.map((c) => el("button", {
-    class: "ch-card" + (c.number === currentChannel ? " live" : ""), type: "button",
-    onclick: () => { chOpen = c.name; chSub = "prog"; drawChannels(); },
-  }, el("img", { class: "chlogo", alt: "", loading: "lazy", src: logoUrl(c) }),
-  el("span", { class: "chtext" }, el("span", { class: "num" }, String(c.number)), el("b", {}, c.long_name),
-    el("small", {}, channelSummary(c)),
-    c.number === currentChannel ? el("span", { class: "live-tag" }, "En pantalla") : ""))),
-  el("button", { class: "ch-card new", type: "button", onclick: openWizard }, el("span", { class: "big" }, ic("plus")), el("b", {}, "Nuevo canal")));
+  const own = channelsCache.filter((c) => !c.managed);
+  const limit = tvFeed && tvFeed.limit ? tvFeed.limit : 2;
+  const full = own.length >= limit;
+  const cards = channelsCache.map((c) => c.managed
+    ? el("div", { class: "ch-card managed" + (c.number === currentChannel ? " live" : "") },
+      el("img", { class: "chlogo", alt: "", loading: "lazy", src: logoUrl(c) }),
+      el("span", { class: "chtext" }, el("span", { class: "num" }, String(c.number)), el("b", {}, c.long_name),
+        el("small", {}, "Lo programamos nosotros. Se actualiza solo cada semana."),
+        el("small", { class: "muted" }, tvFeedText()),
+        el("button", { class: "small", type: "button", onclick: syncTvFeed }, "Buscar programación nueva"),
+        c.number === currentChannel ? el("span", { class: "live-tag" }, "En pantalla") : ""))
+    : el("button", {
+      class: "ch-card" + (c.number === currentChannel ? " live" : ""), type: "button",
+      onclick: () => { chOpen = c.name; chSub = "prog"; drawChannels(); },
+    }, el("img", { class: "chlogo", alt: "", loading: "lazy", src: logoUrl(c) }),
+    el("span", { class: "chtext" }, el("span", { class: "num" }, String(c.number)), el("b", {}, c.long_name),
+      el("small", {}, channelSummary(c)),
+      c.number === currentChannel ? el("span", { class: "live-tag" }, "En pantalla") : "")));
+  cards.push(full
+    ? el("div", { class: "ch-card new full" }, el("span", { class: "big" }, ic("tv")),
+      el("b", {}, `Tus ${limit} canales`), el("small", {}, "Edita uno o bórralo para hacer otro. Pronto: niveles Pro con más canales."))
+    : el("button", { class: "ch-card new", type: "button", onclick: openWizard }, el("span", { class: "big" }, ic("plus")),
+      el("b", {}, "Nuevo canal"), el("small", {}, `Puedes tener ${limit} canales tuyos (te quedan ${limit - own.length}).`)));
+  $("ch-cards").replaceChildren(...cards);
+  if (!tvFeed) loadTvFeed().then(() => { if (tvFeed && currentTab === "channels" && !chOpen) drawChannelList(); });
+}
+
+async function syncTvFeed(ev) {
+  if (ev) ev.stopPropagation();
+  try {
+    const r = await api("/api/trexbites-tv/sync", { method: "POST" });
+    toast(r.message);
+  } catch (e) { toast(e.message); return; }
+  for (let i = 0; i < 20; i++) {
+    await new Promise((ok) => setTimeout(ok, 3000));
+    await loadTvFeed();
+    if (currentTab === "channels" && !chOpen) drawChannelList();
+    if (tvFeed && !tvFeed.running) { if (tvFeed.message) toast(tvFeed.message); break; }
+  }
 }
 
 // ---------- one channel ----------

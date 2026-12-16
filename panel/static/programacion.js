@@ -710,7 +710,7 @@ async function loadChannels(selectName) {
   const data = await api("/api/channels");
   st.channels = data.channels;
   st.library = data.library;
-  const scheduled = st.channels.filter((c) => c.kind === "schedule");
+  const scheduled = st.channels.filter((c) => c.kind === "schedule" && !c.managed);
   const sel = $("channel");
   sel.replaceChildren(...scheduled.map((c) => el("option", { value: c.name }, `${c.number} · ${c.long_name}`)));
   if (!scheduled.length) {

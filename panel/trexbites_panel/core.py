@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from urllib.parse import quote
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import backup, bedtime, channels, library, media, migrate, updates, usb, watch
+from . import backup, bedtime, channels, library, media, migrate, tvfeed, updates, usb, watch
 from .fs42 import FS42Client, FS42Error
 from .history import History
 from .state import PanelState, _hash_pin
@@ -614,6 +614,46 @@ async def _save_on_tv(coro):
         await coro
     except FS42Error as e:
         raise HTTPException(status_code=502, detail=f"No se pudo guardar: {e}")
+
+
+# T-REX BITES TV: "systemd"-style backends download the weekly programming; "none" disables it (tests)
+TV_FEED_BACKEND = os.environ.get("TREXBITES_TV_FEED", "http")
+TV_FEED_STATE = Path(os.environ.get("TREXBITES_TV_FEED_STATE", str(STATE_DIR / "trexbites_tv.json")))
+
+
+def channel_limit():
+    return tvfeed.channel_limit(TREX_CONF)
+
+
+async def save_trexbites_tv(app_, week, valid_tags):
+    """Put the week's programming on T-REX BITES TV (making the channel if it's missing)."""
+    client = app_.state.fs42
+    stations = channels.load_stations(_confs_dir())
+    current = channels.find_managed(stations)
+    try:
+        if current is None:
+            conf = channels.managed_station_conf(stations, week, valid_tags)
+            ensure_folders(conf)
+            await client.create_station(conf)
+            client.schedule_rebuild(conf["network_name"], restart=True, delay=2)
+        else:
+            conf = channels.set_managed_week(current, week, valid_tags)
+            ensure_folders(conf)
+            await client.update_station(current["network_name"], conf)
+            client.schedule_rebuild(conf["network_name"], delay=3)
+    except (channels.ChannelError, FS42Error) as e:
+        raise tvfeed.FeedError(f"No se pudo poner la programación en la tele: {e}")
+
+
+def editable_station(name):
+    """A channel parents may change (404 if missing, 403 for T-REX BITES TV)."""
+    try:
+        conf = channels.find_station(_confs_dir(), name)
+    except channels.ChannelError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    if channels.is_managed(conf):
+        raise HTTPException(status_code=403, detail=channels.MANAGED_LOCKED)
+    return conf
 
 
 def _logo_conf(name):

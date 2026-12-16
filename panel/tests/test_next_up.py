@@ -61,7 +61,7 @@ def test_turning_next_up_off_and_on(env):
     from conftest import login
     c = env["client"]
     login(c)
-    name = "T-Rex TV"
+    name = "Mi canal"
     ch = [x for x in c.get("/api/channels").json()["channels"] if x["name"] == name][0]
     assert ch["next_up"] is True
     body = {"long_name": ch["long_name"], "number": ch["number"], "next_up": False}

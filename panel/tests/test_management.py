@@ -29,7 +29,7 @@ def block(start, end, tags, **extra):
 def test_management_requires_pin(env):
     c = env["client"]
     assert c.post("/api/channels", json={"long_name": "X", "number": 7}).status_code == 401
-    assert c.put("/api/channels/T-Rex TV/schedule", json={"blocks": {}}).status_code == 401
+    assert c.put("/api/channels/Mi canal/schedule", json={"blocks": {}}).status_code == 401
     assert c.put("/api/library", json={"categories": []}).status_code == 401
     assert c.get("/api/bedtime").status_code == 401
     assert c.post("/api/power", json={"mode": "off"}).status_code == 401
@@ -106,7 +106,7 @@ def test_same_name_gets_unique_id(env):
 def test_edit_channel_name_and_number(env):
     c = env["client"]
     login(c)
-    resp = c.put("/api/channels/T-Rex TV", json={"long_name": "T-Rex Kids", "number": 4})
+    resp = c.put("/api/channels/Mi canal", json={"long_name": "T-Rex Kids", "number": 4})
     assert resp.status_code == 200, resp.text
     # the TV shows network_name: it follows the new name; the folder stays
     assert resp.json()["name"] == "T-Rex Kids"
@@ -123,8 +123,8 @@ def test_edit_channel_name_and_number(env):
 def test_edit_without_number_change_does_not_restart(env):
     c = env["client"]
     login(c)
-    c.put("/api/channels/T-Rex TV", json={"long_name": "T-Rex TV", "number": 3})
-    assert env["rebuilds"] == [("T-Rex TV", False)]
+    c.put("/api/channels/Mi canal", json={"long_name": "Mi canal", "number": 3})
+    assert env["rebuilds"] == [("Mi canal", False)]
 
 
 def test_delete_channel_keeps_videos(env):
@@ -147,10 +147,10 @@ def test_save_blocks(env):
         block(12, 14, ["dibujos", "peliculas"]),
         {"start": 20, "end": 23, "kind": "signoff"},
     ]
-    resp = c.put("/api/channels/T-Rex TV/schedule", json={"blocks": week})
+    resp = c.put("/api/channels/Mi canal/schedule", json={"blocks": week})
     assert resp.status_code == 200, resp.text
 
-    saved = conf_file(env, "T-Rex TV")
+    saved = conf_file(env, "Mi canal")
     assert saved["monday"] == {}
     sat = saved["saturday"]
     assert sat["9"] == {"tags": "dibujos", "sequence": "orden-dibujos", "break_strategy": "end", "max_duration": 30,
@@ -162,10 +162,10 @@ def test_save_blocks(env):
                          "start_bump": "../a_continuacion/dibujos"}
     assert sat["20"] == {"event": "signoff"} and "21" not in sat
 
-    blocks = channels_by_name(c)["T-Rex TV"]["blocks"]["saturday"]
+    blocks = channels_by_name(c)["Mi canal"]["blocks"]["saturday"]
     assert [(b["start"], b["end"], b["kind"]) for b in blocks] == [(9, 12, "show"), (12, 14, "show"), (20, 21, "signoff")]
     assert blocks[0]["mode"] == "order" and blocks[0]["max_minutes"] == 30
-    assert env["rebuilds"] == [("T-Rex TV", False)]
+    assert env["rebuilds"] == [("Mi canal", False)]
 
 
 def test_block_validation(env):
@@ -173,7 +173,7 @@ def test_block_validation(env):
     login(c)
 
     def put(blocks):
-        return c.put("/api/channels/T-Rex TV/schedule", json={"blocks": {"monday": blocks}})
+        return c.put("/api/channels/Mi canal/schedule", json={"blocks": {"monday": blocks}})
 
     assert put([block(9, 10, ["nope"])]).status_code == 400
     assert put([block(23, 25, ["dibujos"])]).status_code == 400
@@ -182,17 +182,17 @@ def test_block_validation(env):
     assert put([block(9, 10, ["dibujos"], breaks="nunca")]).status_code == 400
     assert put([block(9, 10, ["dibujos"], min_minutes=40, max_minutes=20)]).status_code == 400
     assert put([block(9, 10, [])]).status_code == 400
-    assert c.put("/api/channels/Nope/schedule", json={"blocks": {}}).status_code == 400
+    assert c.put("/api/channels/Nope/schedule", json={"blocks": {}}).status_code == 404
 
 
 def test_duplicate_channel(env):
     c = env["client"]
     login(c)
-    c.post("/api/channels/T-Rex TV/logo", files={"file": ("l.png", b"\x89PNG", "image/png")})
-    resp = c.post("/api/channels/T-Rex TV/duplicate", json={"long_name": "T-Rex Fin de semana", "number": 4})
+    c.post("/api/channels/Mi canal/logo", files={"file": ("l.png", b"\x89PNG", "image/png")})
+    resp = c.post("/api/channels/Mi canal/duplicate", json={"long_name": "T-Rex Fin de semana", "number": 4})
     assert resp.status_code == 200, resp.text
     name = resp.json()["name"]
-    copy, orig = channels_by_name(c)[name], channels_by_name(c)["T-Rex TV"]
+    copy, orig = channels_by_name(c)[name], channels_by_name(c)["Mi canal"]
     assert copy["number"] == 4 and copy["long_name"] == "T-Rex Fin de semana"
     assert copy["blocks"] == orig["blocks"]
     conf = conf_file(env, name)
@@ -201,7 +201,7 @@ def test_duplicate_channel(env):
     assert conf["bump_dir"] == "canales/t_rex_fin_de_semana/bumps"
     assert conf["logo_dir"] == "canales/t_rex_fin_de_semana/logos"
     assert lib(env, "canales", "t_rex_fin_de_semana", "logos", "logo.png").read_bytes() == b"\x89PNG"
-    assert c.post("/api/channels/T-Rex TV/duplicate", json={"long_name": "X", "number": 3}).status_code == 400
+    assert c.post("/api/channels/Mi canal/duplicate", json={"long_name": "X", "number": 3}).status_code == 400
 
 
 def test_library_categories_and_programs(env):
@@ -294,9 +294,9 @@ def test_history_endpoint(env):
     history = env["module"].app.state.history
     now = dt.datetime.now()
     for _ in range(3):
-        history.record_minute(now, {"status": "playing", "network_name": "T-Rex TV", "channel_number": 3, "title": "Dinos"})
+        history.record_minute(now, {"status": "playing", "network_name": "Mi canal", "channel_number": 3, "title": "Dinos"})
     days = c.get("/api/history?days=3").json()["days"]
     assert len(days) == 3
     assert days[0]["total_minutes"] == 3
-    assert days[0]["programs"][0] == {"channel": 3, "network": "T-Rex TV", "title": "Dinos",
-                                      "minutes": 3, "channel_name": "T-Rex TV"}
+    assert days[0]["programs"][0] == {"channel": 3, "network": "Mi canal", "title": "Dinos",
+                                      "minutes": 3, "channel_name": "Mi canal"}

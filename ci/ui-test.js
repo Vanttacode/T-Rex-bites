@@ -67,7 +67,7 @@ async function newPage(browser, viewport, cookies) {
 
   // computer: the schedule editor inside a channel
   await d.click("#ch-back");
-  await d.click('.ch-card:has-text("T-Rex TV")');
+  await d.click('.ch-card:has-text("Mi canal")');
   await d.waitForTimeout(2500);
   const frame = d.frameLocator(".editor-frame");
   check(await frame.locator(".block").count() > 0, "el editor de programación muestra los bloques");

@@ -149,6 +149,81 @@ def is_channel(conf):
     return conf.get("network_type") == "standard" and conf.get("content_dir") == library.CONTENT_DIR
 
 
+# ---------- T-REX BITES TV and the channels parents make ----------
+# T-REX BITES TV is programmed by T-Rex Bites and updated every week on every TV
+# (see tvfeed.py): parents watch it but don't edit it. Parents make their own
+# channels, up to USER_CHANNELS (more with the Pro levels, see TREX_CANALES).
+MANAGED_NAME = "T-REX BITES TV"
+MANAGED_FOLDER = f"{library.CHANNELS_DIR}/trexbitestv"
+MANAGED_TAG_ROOT = "_trexbitestv"
+USER_CHANNELS = 2
+MANAGED_LOCKED = "T-REX BITES TV lo programamos nosotros y se actualiza solo cada semana. Tus canales los editas tú."
+
+
+STARTER_TAG = "inicio"
+
+
+def managed_tag(tag):
+    """Library tag of a folder of T-REX BITES TV's own content."""
+    return f"{MANAGED_TAG_ROOT}/{tag}"
+
+
+def starter_week():
+    """Before the first weekly programming arrives: the starter videos from 7 to 20 h."""
+    return default_week(managed_tag(STARTER_TAG))
+
+
+def is_managed(conf):
+    return bool((conf.get("trexbites") or {}).get("managed"))
+
+
+def find_managed(stations):
+    return next((s for s in stations if is_channel(s) and is_managed(s)), None)
+
+
+def user_channels(stations):
+    return [s for s in stations if is_channel(s) and not is_managed(s)]
+
+
+def check_room(stations, limit=USER_CHANNELS):
+    """Parents can make up to `limit` channels of their own."""
+    if len(user_channels(stations)) >= limit:
+        raise ChannelError(f"Tu T-Rex Bites incluye {limit} canales tuyos y ya los tienes. "
+                           "Puedes editarlos o borrar uno para hacer otro. Pronto vienen los niveles Pro con más canales.")
+
+
+def managed_station_conf(stations, week, valid_tags, number=3):
+    """The T-REX BITES TV channel, with `week` ({day: [block]}) as its schedule."""
+    taken = {s.get("channel_number") for s in stations if not is_managed(s)}
+    while number in taken:
+        number += 1
+    conf = {
+        "network_name": MANAGED_NAME,
+        "network_long_name": MANAGED_NAME,
+        "channel_number": number,
+        "network_type": "standard",
+        "content_dir": library.CONTENT_DIR,
+        "schedule_increment": 30,
+        "commercial_free": True,
+        "fallback_tag": MANAGED_TAG_ROOT,
+        "break_strategy": "end",
+        "break_duration": 120,
+        **RUNTIME_MEDIA,
+        **({"sign_off_video": TREX_SIGNOFF} if Path(TREX_SIGNOFF).is_file() else {}),
+        "bump_dir": f"{MANAGED_FOLDER}/{BUMP_DIR}",
+        "trexbites": {"kind": "schedule", "folder": MANAGED_FOLDER, "managed": True, "a_continuacion": False},
+    }
+    _write_week(conf, week, set(valid_tags))
+    return conf
+
+
+def set_managed_week(conf, week, valid_tags):
+    conf = copy.deepcopy(conf)
+    _write_week(conf, week, set(valid_tags))
+    conf["fallback_tag"] = MANAGED_TAG_ROOT
+    return conf
+
+
 def kind(conf):
     return "allday" if (conf.get("trexbites") or {}).get("kind") == "allday" else "schedule"
 
@@ -591,6 +666,7 @@ def channel_summaries(confs_dir, fs42_dir):
         k = kind(conf)
         channels.append({
             "name": conf["network_name"],
+            "managed": is_managed(conf),
             "long_name": conf.get("network_long_name") or conf["network_name"],
             "number": conf.get("channel_number"),
             "kind": k,
@@ -604,7 +680,8 @@ def channel_summaries(confs_dir, fs42_dir):
             "specials": specials(conf) if k == "schedule" else [],
             "templates": sorted(templates(conf)) if k == "schedule" else [],
             "tags": schedule_tags(conf),
-            "folders": [{"tag": tag, "label": folder_label(tag, pautas), "path": str(path)}
+            "folders": [] if is_managed(conf) else
+                       [{"tag": tag, "label": folder_label(tag, pautas), "path": str(path)}
                         for tag, path in station_folders(conf, fs42_dir)],
         })
     return channels

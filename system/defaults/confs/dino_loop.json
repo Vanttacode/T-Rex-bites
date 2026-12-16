@@ -2,7 +2,7 @@
   "station_conf": {
     "network_name": "Dino Loop",
     "network_long_name": "Dino Loop",
-    "channel_number": 5,
+    "channel_number": 7,
     "network_type": "standard",
     "content_dir": "catalog/biblioteca",
     "monday": {

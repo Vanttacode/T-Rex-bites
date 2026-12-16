@@ -1,8 +1,8 @@
 {
   "station_conf": {
-    "network_name": "T-Rex TV",
-    "network_long_name": "T-Rex TV",
-    "channel_number": 3,
+    "network_name": "Mi canal",
+    "network_long_name": "Mi canal",
+    "channel_number": 5,
     "network_type": "standard",
     "schedule_increment": 30,
     "commercial_free": true,

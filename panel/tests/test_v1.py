@@ -79,7 +79,7 @@ def test_daily_limit(env):
     # the "extra hour" counts from the real clock, so the test uses it too
     now = dt.datetime.now()
     for _ in range(3):
-        module.app.state.history.record_minute(now, {"status": "playing", "network_name": "T-Rex TV",
+        module.app.state.history.record_minute(now, {"status": "playing", "network_name": "Mi canal",
                                                      "channel_number": 3, "title": "x"})
     power = asyncio.run(module.apply_power(module.app, now))
     assert (power["state"], power["reason"]) == ("off", "limit")
@@ -110,12 +110,12 @@ def _db_with_blocks(fs42, station, blocks):
 
 def test_now_next(env):
     now = dt.datetime.now().replace(microsecond=0)
-    _db_with_blocks(env["fs42"], "T-Rex TV", [(now - dt.timedelta(minutes=10), now + dt.timedelta(minutes=20), "Bluey"),
+    _db_with_blocks(env["fs42"], "Mi canal", [(now - dt.timedelta(minutes=10), now + dt.timedelta(minutes=20), "Bluey"),
                                               (now + dt.timedelta(minutes=20), now + dt.timedelta(minutes=50), "Peppa")])
     c = env["client"]
     login(c)
     chans = {x["name"]: x for x in c.get("/api/now-next").json()["channels"]}
-    assert chans["T-Rex TV"]["now"]["title"] == "Bluey" and chans["T-Rex TV"]["next"]["title"] == "Peppa"
+    assert chans["Mi canal"]["now"]["title"] == "Bluey" and chans["Mi canal"]["next"]["title"] == "Peppa"
     assert chans["Dino Loop"]["now"] is None
 
 
@@ -124,11 +124,11 @@ def test_diagnostics_and_repair(env):
     login(c)
     d = c.get("/api/diagnostics").json()
     assert d["engine"]["online"] is False
-    assert {ch["name"] for ch in d["channels"]} == {"T-Rex TV", "Dino Loop"}
+    assert {ch["name"] for ch in d["channels"]} == {"Mi canal", "Dino Loop"}
     assert d["channels"][0]["problem"]  # no schedule built in tests
     r = c.post("/api/repair")
     assert r.json()["channels"] == 2
-    assert sorted(env["rebuilds"]) == [("Dino Loop", True), ("T-Rex TV", True)]
+    assert sorted(env["rebuilds"]) == [("Dino Loop", True), ("Mi canal", True)]
     report = c.get("/api/diagnostics/report")
     assert report.status_code == 200 and "Informe de T-Rex Bites" in report.text
 
@@ -174,23 +174,23 @@ def test_rename_and_reorder(env):
 def test_special_days_and_templates(env):
     c = env["client"]
     login(c)
-    r = c.put("/api/channels/T-Rex TV/specials", json={"specials": [
+    r = c.put("/api/channels/Mi canal/specials", json={"specials": [
         {"label": "Navidad", "from": "12-24", "to": "12-26", "like": "sunday"}]})
     assert r.status_code == 200, r.text
-    conf = conf_file(env, "T-Rex TV")
+    conf = conf_file(env, "Mi canal")
     assert conf["week_overrides"]["December 24 - December 26"]["monday"] == conf["sunday"]
-    assert c.put("/api/channels/T-Rex TV/specials", json={"specials": [
+    assert c.put("/api/channels/Mi canal/specials", json={"specials": [
         {"label": "Mal", "from": "13-40", "like": "sunday"}]}).status_code == 400
     # the overrides follow later schedule changes
-    week = [ch for ch in c.get("/api/channels").json()["channels"] if ch["name"] == "T-Rex TV"][0]["blocks"]
+    week = [ch for ch in c.get("/api/channels").json()["channels"] if ch["name"] == "Mi canal"][0]["blocks"]
     week["sunday"] = [{"start": 9, "end": 10, "kind": "show", "tags": ["peliculas"]}]
-    c.put("/api/channels/T-Rex TV/schedule", json={"blocks": week})
-    assert conf_file(env, "T-Rex TV")["week_overrides"]["December 24 - December 26"]["friday"]["9"]["tags"] == "peliculas"
-    r = c.put("/api/channels/T-Rex TV/templates", json={"templates": {"Vacaciones": week}})
+    c.put("/api/channels/Mi canal/schedule", json={"blocks": week})
+    assert conf_file(env, "Mi canal")["week_overrides"]["December 24 - December 26"]["friday"]["9"]["tags"] == "peliculas"
+    r = c.put("/api/channels/Mi canal/templates", json={"templates": {"Vacaciones": week}})
     assert r.status_code == 200
-    assert c.get("/api/channels/T-Rex TV/templates").json()["templates"]["Vacaciones"]["sunday"][0]["start"] == 9
+    assert c.get("/api/channels/Mi canal/templates").json()["templates"]["Vacaciones"]["sunday"][0]["start"] == 9
     bad = {"Mala": {"monday": [{"start": 9, "end": 10, "kind": "show", "tags": ["nope"]}]}}
-    assert c.put("/api/channels/T-Rex TV/templates", json={"templates": bad}).status_code == 400
+    assert c.put("/api/channels/Mi canal/templates", json={"templates": bad}).status_code == 400
 
 
 def test_weekly_auto_backup(env):

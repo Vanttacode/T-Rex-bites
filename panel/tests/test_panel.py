@@ -73,7 +73,7 @@ def test_upload_lands_in_library_and_rebuilds_channels_using_it(env):
     target = env["fs42"].joinpath(*LIB, "dibujos", "Capitulo 1.mp4")
     assert target.read_bytes() == b"fake-video"
     # both default channels play dibujos
-    assert sorted(env["rebuilds"]) == [("Dino Loop", False), ("T-Rex TV", False)]
+    assert sorted(env["rebuilds"]) == [("Dino Loop", False), ("Mi canal", False)]
 
     # same name again gets a new name instead of overwriting
     resp = c.post("/api/upload", data={"tag": "dibujos"},
@@ -139,5 +139,5 @@ def test_control_local_serves_the_phone_remote(env):
     assert c.get("/api/remote-channels").status_code == 401
     login(c)
     chans = c.get("/api/remote-channels").json()["channels"]
-    assert [(ch["number"], ch["long_name"]) for ch in chans] == [(3, "T-Rex TV"), (5, "Dino Loop")]
+    assert [(ch["number"], ch["long_name"]) for ch in chans] == [(3, "Mi canal"), (5, "Dino Loop")]
     assert "folders" not in chans[0]

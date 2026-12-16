@@ -115,13 +115,13 @@ def test_refresh_script_runs_once_for_several_channels(fake_fs42, tmp_path):
     client.refresh_cmd = [sys.executable, str(script)]
 
     async def scenario():
-        for name in ("T-Rex TV", "Dino Loop", "Roto"):
+        for name in ("Mi canal", "Dino Loop", "Roto"):
             client.schedule_rebuild(name)
         await client._batch_task
 
     asyncio.run(scenario())
-    assert log.read_text().splitlines() == ["Dino Loop Roto T-Rex TV"]  # one run, all channels
-    assert client.rebuilds["T-Rex TV"]["status"] == "done"
+    assert log.read_text().splitlines() == ["Dino Loop Mi canal Roto"]  # one run, all channels
+    assert client.rebuilds["Mi canal"]["status"] == "done"
     assert client.rebuilds["Roto"] == {"status": "error", "detail": "sin videos"}
     assert not [c for c in calls if c[1].startswith("/build/")]  # FieldStation42's cutting rebuild unused
 

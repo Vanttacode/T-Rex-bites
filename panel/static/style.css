@@ -364,6 +364,11 @@ details[open] summary { margin-bottom: 12px; }
 }
 .ch-card:hover { border-color: var(--navy); transform: translateY(-1px); }
 .ch-card.live { border-color: var(--teal); }
+.ch-card.managed { background: var(--navy); color: var(--cream, #fff8e8); cursor: default; }
+.ch-card.managed:hover { transform: none; }
+.ch-card.managed small, .ch-card.managed .num { color: #d6deea; }
+.ch-card.managed button { align-self: flex-start; margin-top: 6px; }
+.ch-card.new.full { cursor: default; opacity: .85; }
 .ch-card .chlogo { width: 72px; height: 54px; object-fit: contain; flex: none; background: var(--navy); border-radius: 12px; padding: 6px; }
 .ch-card .chtext { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .ch-card .num { font: 700 0.85rem var(--font-body); color: var(--teal-dark); text-transform: uppercase; letter-spacing: 0.06em; }

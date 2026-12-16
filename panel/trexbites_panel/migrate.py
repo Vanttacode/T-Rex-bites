@@ -384,15 +384,37 @@ def rebrand_osd(osd_path):
     return changed
 
 
+def add_trexbites_tv(confs_dir):
+    """Every TV gets T-REX BITES TV (channel 3, or the next free number). Until the
+    first weekly programming arrives it plays the starter videos."""
+    stations = channels.load_stations(confs_dir)
+    if channels.find_managed(stations):
+        return False
+    conf = channels.managed_station_conf(stations, channels.starter_week(),
+                                         {channels.managed_tag(channels.STARTER_TAG)})
+    path = Path(confs_dir) / "trexbites_tv.json"
+    n = 2
+    while path.exists():
+        path = Path(confs_dir) / f"trexbites_tv{n}.json"
+        n += 1
+    path.write_text(json.dumps({"station_conf": conf}, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(f"Canal {conf['channel_number']}: T-REX BITES TV")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Move T-Rex Bites channels into the shared library")
     parser.add_argument("--confs", required=True)
     parser.add_argument("--fs42", required=True)
     parser.add_argument("--signoff", help="T-Rex Bites' sign-off video, for channels still on FieldStation42's")
+    parser.add_argument("--trexbites-tv", action="store_true", help="add the T-REX BITES TV channel if missing")
     parser.add_argument("--osd", help="FieldStation42's osd.json: old default colors become the brand's")
     args = parser.parse_args()
     if args.osd:
         rebrand_osd(args.osd)
+        return
+    if args.trexbites_tv:
+        add_trexbites_tv(args.confs)
         return
     if args.signoff:
         use_signoff(args.confs, args.signoff)

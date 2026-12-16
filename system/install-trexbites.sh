@@ -293,6 +293,14 @@ if [ ! -d "$FS42_DIR/catalog/_tanda_apagados/trexbites" ]; then
         [ -f "$TANDA/trexbites/$(basename "$video")" ] || as_tv cp "$video" "$TANDA/trexbites/"
     done
 fi
+# T-REX BITES TV: the channel T-Rex Bites programs and updates every week. Until
+# the first week arrives it plays T-Rex Bites' own clips.
+STARTER=$FS42_DIR/catalog/biblioteca/_trexbitestv/inicio
+as_tv mkdir -p "$STARTER"
+for video in "$MEDIA_ASSETS"/comerciales/*.mp4 "$IDENT"; do
+    [ -f "$video" ] && { [ -f "$STARTER/$(basename "$video")" ] || as_tv cp "$video" "$STARTER/"; }
+done
+trex_py trexbites_panel.migrate --confs "$FS42_DIR/confs" --fs42 "$FS42_DIR" --trexbites-tv
 chown -R "$TV_USER:$TV_USER" "$FS42_DIR/confs" "$FS42_DIR/catalog/a_continuacion"
 # what the sleep screen shows: the panel points it at a_dormir.png or se_acabo.png
 if [ ! -e "$STATE_DIR/pantalla.png" ]; then

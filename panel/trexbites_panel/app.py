@@ -45,6 +45,13 @@ async def night_jobs(app_, now):
                 log_event("ok", f"Respaldo automático guardado: {made.name}")
         except OSError as e:
             log_event("error", f"No se pudo guardar el respaldo automático: {e}")
+    feed = app_.state.tvfeed
+    if TV_FEED_BACKEND != "none" and feed.due(now):
+        # new week of T-REX BITES TV (runs in the background: downloads can take a while)
+        async def run():
+            msg = await feed.sync(lambda week, tags: save_trexbites_tv(app_, week, tags), now)
+            log_event("ok" if feed.state().get("status") == "ok" else "warn", msg)
+        asyncio.create_task(run())
     if settings.get("auto_update") and now.hour == 4 and night["update_day"] != now.date():
         night["update_day"] = now.date()
         await auto_update(app_)
@@ -113,6 +120,7 @@ app.state.next_up = nextup.NextUp(
 )
 app.state.tanda = tanda.Tanda(FS42_DIR, MEDIA_ASSETS, STATE_DIR, bump_folders, on_change=tanda_changed)
 app.state.watchdog = {"failures": 0, "restarts": 0, "last_restart": None}
+app.state.tvfeed = tvfeed.TVFeed(FS42_DIR, TV_FEED_STATE, tvfeed.feed_url(TREX_CONF, updates.DEFAULT_REPO))
 app.state.night = {"backup_day": None, "update_day": None}
 app.state.usb_job = usb.ImportJob()
 
