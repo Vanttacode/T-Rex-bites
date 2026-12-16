@@ -176,6 +176,7 @@ def main():
         privada(story)
     reel_recomienda()
     flyer_grupos()
+    flyer_navidad()
 
 
 if __name__ == "__main__" and "flyer" not in sys.argv:
@@ -241,5 +242,53 @@ def flyer_grupos():
     save(c, V + "flyer_grupos_facebook.png")
 
 
+def flyer_navidad():
+    """Facebook groups, Christmas: an original gift — their own channel with their name."""
+    import random
+    from PIL import ImageDraw
+    from kit import color_bars, text_size, tv_with
+    W, H = 1080, 1350
+    c = canvas(W, H, NAVY)
+    d = ImageDraw.Draw(c)
+    rnd = random.Random(7)
+    for _ in range(110):  # snow, kept away from the small text
+        x, y, r = rnd.randint(0, W), rnd.randint(0, H), rnd.choice([3, 4, 5, 7])
+        if 245 < y < 320 or y > 1285 or 1015 < y < 1080:
+            continue
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(235, 240, 255, rnd.choice([70, 110, 160])))
+    color_bars(c, (0, 0, W, 16))
+    y = puffy(c, W // 2, 52, [("El regalo de Navidad", CREAM), ("más original", YELLOW)], 92, max_w=1000)
+    paragraph(c, W // 2, y + 4, "Su propia tele, con un canal que lleva su nombre.", 42, 980, fill=CREAM,
+              kind="body7")
+    ty = y + 80
+    tv = shadowed(tv_with(channel_screen("Martina", "07"), 600), (14, 16), color=(6, 10, 26))
+    paste(c, tv, W // 2 - 90, ty, "mt")
+    rex = shadowed(sprite("trex_navidad", height=430), (10, 12), color=(6, 10, 26))
+    paste(c, rex, W - 175, ty + tv.height - 10, "mb")
+    # gift tag sticker
+    st = Image.new("RGBA", (380, 200), (0, 0, 0, 0))
+    rounded(st, (6, 6, 366, 180), 34, fill=CORAL, outline=CREAM, width=6, shadow=(8, 10))
+    draw_text(st, (186, 64), "Incluye tarjeta", font("title", 40), fill=CREAM)
+    draw_text(st, (186, 120), "de regalo impresa", font("title", 40), fill=CREAM)
+    paste(c, st.rotate(8, resample=Image.BICUBIC, expand=True), W - 210, ty + 90)
+    by = ty + tv.height + 14
+    items = ["Su canal y su logo", "Comerciales con su nombre", "Hora de dormir"]
+    ws = [text_size(t, font("title", 30))[0] + 40 for t in items]
+    gap = (W - 80 - sum(ws)) / 2
+    x = 40
+    for i, t in enumerate(items):
+        pill(c, round(x + ws[i] / 2), by + 30, t, 30, fill=[TEAL, YELLOW, CORAL][i],
+             color=NAVY if i == 1 else CREAM, pad=(20, 14))
+        x += ws[i] + gap
+    cy = by + 95
+    rounded(c, (60, cy, W - 60, cy + 170), 40, fill=YELLOW, outline=CREAM, width=6, shadow=(0, 12))
+    draw_text(c, (W // 2, cy + 52), "Mira cómo es y pídela en", font("body7", 40), fill=NAVY)
+    draw_text(c, (W // 2, cy + 115), SITE, font("title", 76), fill=NAVY)
+    draw_text(c, (W // 2, cy + 212), f"Pedidos hasta el 20/12 · La instalamos antes del 24 en {CITY}",
+              font("body7", 30), fill=CREAM)
+    color_bars(c, (0, H - 16, W, H))
+    save(c, V + "flyer_navidad_facebook.png")
+
+
 if __name__ == "__main__" and "flyer" in sys.argv:
-    flyer_grupos()
+    flyer_navidad()
