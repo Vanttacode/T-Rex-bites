@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Demo from '../components/Demo.astro';
 import Pedido from '../components/Pedido.astro';
-import { FOUNDERS, PLANS, EXTRAS, CITY, DEADLINE, PHONE, PAGO_EN_LINEA, clp, waLink } from '../config';
+import { XMAS, FOUNDERS, PLANS, EXTRAS, CITY, DEADLINE, PHONE, PAGO_EN_LINEA, clp, waLink } from '../config';
 
 const steps = [
   { img: 'paso1_pc_viejo', title: 'Tu computador viejo', text: 'Ese notebook o PC que ya no usas. Lo retiramos en tu casa.' },
@@ -36,7 +36,7 @@ const faqs = [
 ---
 <Base title="T-Rex Bites · La tele de antes, para tus hijos de hoy">
   <div class="bars"></div>
-  <div class="promo">🎄 Pedidos para Navidad hasta el <strong>{DEADLINE}</strong> · Primeros {FOUNDERS.total} clientes: <strong>actualizaciones gratis de por vida</strong></div>
+  <a class="promo xmas-only" href="#pedido" data-until={XMAS.until}>🎄 <strong>Últimos {XMAS.slots} cupos</strong> para tenerla antes de Navidad · Pedidos hasta el <strong>{DEADLINE}</strong> →</a>
 
   <header class="top">
     <div class="wrap nav">
@@ -62,6 +62,11 @@ const faqs = [
             <a class="btn coral" href="#pedido">Quiero mi T-Rex Bites</a>
             <a class="btn ghost" href="#demo">▶ Ver la demo</a>
           </div>
+          <a class="xmas-slots xmas-only" href="#pedido" data-until={XMAS.until}>
+            <span class="xs-title">🎄 Últimos <strong>{XMAS.slots} cupos</strong> antes de Navidad</span>
+            <span class="xs-dots" aria-hidden="true">{Array.from({ length: XMAS.slots }, () => <span></span>)}</span>
+            <span class="xs-note">La instalamos en tu casa antes del 24 · pedidos hasta el {DEADLINE}</span>
+          </a>
           <a class="founders" href="#fundadores">
             <span class="f-top"><strong>Primeros {FOUNDERS.total} clientes:</strong> actualizaciones gratis de por vida</span>
             <span class="f-bar"><span style={`width:${Math.round(FOUNDERS.taken / FOUNDERS.total * 100)}%`}></span></span>
@@ -236,6 +241,7 @@ const faqs = [
           <h2>Un regalo que se ve todos los días</h2>
           <p>El canal con su nombre, sus comerciales y su hora de dormir. Con la Programación personalizada va <strong>una tarjeta de regalo impresa</strong> para poner bajo el árbol.</p>
           <p>Coordinamos todo para que sea sorpresa. Pedidos hasta el <strong>{DEADLINE}</strong>.</p>
+          <p class="xmas-only" data-until={XMAS.until}>⏰ Quedan solo <strong>{XMAS.slots} cupos</strong> de instalación antes del 24.</p>
           <a class="btn coral" href="#pedido" data-plan="personalizada">Regalar T-Rex Bites</a>
         </div>
       </div>
@@ -338,6 +344,12 @@ const faqs = [
   </footer>
 
   <a class="wa-float" href={waLink('¡Hola! Quiero saber más de T-Rex Bites 🦖📺')} target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">💬</a>
+  <script>
+    // Hide the Christmas urgency once its date has passed.
+    for (const el of document.querySelectorAll<HTMLElement>('.xmas-only')) {
+      if (Date.now() > Date.parse(el.dataset.until || '')) el.remove();
+    }
+  </script>
 </Base>
 
 <script>
@@ -362,6 +374,17 @@ const faqs = [
 @media (max-width: 760px) { .ref-box { grid-template-columns: 1fr; gap: 20px; } }
 .promo { background: var(--navy); color: var(--cream); text-align: center; font-weight: 700; font-size: .95rem; padding: 8px 16px; }
 .promo strong { color: var(--yellow); }
+a.promo { display: block; text-decoration: none; background: var(--coral); }
+a.promo strong { color: var(--cream); text-decoration: underline; }
+.xmas-slots { display: block; margin: 4px 0 12px; padding: 12px 16px; max-width: 460px; background: var(--navy); color: var(--cream); border: 3px solid var(--navy); border-radius: 16px; box-shadow: 4px 4px 0 var(--coral); text-decoration: none; }
+.xmas-slots strong { color: var(--yellow); }
+.xs-title { display: block; font-weight: 700; font-size: 1.05rem; }
+.xs-dots { display: flex; gap: 8px; margin: 10px 0 6px; }
+.xs-dots span { width: 22px; height: 22px; border-radius: 50%; background: var(--coral); border: 2px solid var(--cream); animation: xs-pulse 1.6s ease-in-out infinite; }
+.xs-dots span:nth-child(2n) { animation-delay: .4s; }
+.xs-note { display: block; font-size: .85rem; opacity: .9; }
+@keyframes xs-pulse { 50% { transform: scale(.82); opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { .xs-dots span { animation: none; } }
 .top { position: sticky; top: 0; z-index: 20; background: rgba(255,248,232,.92); backdrop-filter: blur(8px); border-bottom: 3px solid var(--navy); }
 .nav { display: flex; align-items: center; gap: 20px; height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 1.35rem Fredoka, sans-serif; color: var(--navy); text-decoration: none; }

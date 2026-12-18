@@ -4,6 +4,10 @@ export const WHATSAPP = 'https://wa.me/56937766334';
 export const CITY = 'Punta Arenas';
 export const DEADLINE = '20 de diciembre';
 
+// Christmas urgency: installation slots left before the 24th. Change `slots` by hand.
+// The banner hides itself after `until` (end of that day, Chile time).
+export const XMAS = { slots: 7, until: '2026-12-20T23:59:59-03:00' };
+
 // true once MP_ACCESS_TOKEN is set in Vercel: the form then offers paying online.
 // false: every order goes to WhatsApp and the payment link is sent by hand.
 // Founders' offer: the first FOUNDERS.total customers get every major update free, for life.
