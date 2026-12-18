@@ -177,9 +177,10 @@ def main():
     reel_recomienda()
     flyer_grupos()
     flyer_navidad()
+    campaign_7()
 
 
-if __name__ == "__main__" and "flyer" not in sys.argv:
+if __name__ == "__main__" and len(sys.argv) == 1:
     main()
 
 
@@ -289,6 +290,152 @@ def flyer_navidad():
     color_bars(c, (0, H - 16, W, H))
     save(c, V + "flyer_navidad_facebook.png")
 
+
+# ---------------------------------------------------------------- last Christmas slots
+XMAS_SLOTS = 7
+
+
+def gift(size, color=CORAL, ribbon=YELLOW):
+    """A little gift box."""
+    from PIL import ImageDraw
+    g = Image.new("RGBA", (size + 8, size + 10), (0, 0, 0, 0))
+    d = ImageDraw.Draw(g)
+    s, b = size, max(3, size // 14)
+    d.rounded_rectangle((8, size * 0.32 + 10, s + 8, s + 10), s // 10, fill=NAVY)  # shadow
+    d.rounded_rectangle((0, size * 0.32, s, s), s // 10, fill=color, outline=NAVY, width=b)
+    d.rounded_rectangle((-2 + s * 0.02, size * 0.22, s * 0.98 + 2, size * 0.42), s // 12, fill=color, outline=NAVY,
+                        width=b)
+    d.rectangle((s * 0.42, size * 0.22, s * 0.58, s - b), fill=ribbon, outline=NAVY, width=b)
+    d.ellipse((s * 0.18, 0, s * 0.5, size * 0.26), outline=NAVY, fill=ribbon, width=b)
+    d.ellipse((s * 0.5, 0, s * 0.82, size * 0.26), outline=NAVY, fill=ribbon, width=b)
+    return g
+
+
+def gifts_row(c, cy, n, size, max_w):
+    colors = [CORAL, TEAL, YELLOW]
+    gap = min(30, (max_w - n * size) // max(1, n - 1))
+    total = n * size + (n - 1) * gap
+    x = (c.width - total) // 2
+    for i in range(n):
+        col = colors[i % 3]
+        paste(c, gift(size, col, CREAM if col == YELLOW else YELLOW), x + size // 2, cy)
+        x += size + gap
+
+
+def snow(c, seed=7, n=110, skip=()):
+    import random
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(c)
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x, y, r = rnd.randint(0, c.width), rnd.randint(0, c.height), rnd.choice([3, 4, 5, 7])
+        if any(a < y < b for a, b in skip):
+            continue
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(235, 240, 255, rnd.choice([70, 110, 160])))
+
+
+def ultimos_cupos(story=False, name=None):
+    from kit import color_bars, tv_with
+    W, H = (SW, SH) if story else (PW, PH)
+    k = 1.15 if story else 0.9
+    c = canvas(W, H, NAVY)
+    top = 120 if story else 40
+    snow(c, n=150 if story else 70, skip=((top + 250 * k, top + 330 * k), (H - 420, H)))
+    color_bars(c, (0, 0, W, 16))
+    y = puffy(c, W // 2, top, [("¡Últimos", CREAM), (f"{XMAS_SLOTS} cupos!", YELLOW)], round(118 * k), max_w=1000)
+    y = paragraph(c, W // 2, y, "para tenerla antes de Navidad", round(46 * k), 980, fill=CREAM, kind="body7")
+    gifts_row(c, y + round(75 * k), XMAS_SLOTS, round(104 * k), 960)
+    ty = y + round(150 * k)
+    tvw = 640 if story else 480
+    tv = shadowed(tv_with(channel_screen("Martina", "07"), tvw), (14, 16), color=(6, 10, 26))
+    paste(c, tv, W // 2 - round(90 * k), ty, "mt")
+    rex = shadowed(sprite("trex_navidad", height=round(380 * k)), (10, 12), color=(6, 10, 26))
+    paste(c, rex, W - round(160 * k), ty + tv.height - 10, "mb")
+    y = ty + tv.height + round(18 * k)
+    y = paragraph(c, W // 2, y, "Su propia tele, con un canal que lleva su nombre. Instalada en tu casa antes del 24.",
+                  round(36 * k), 960, fill=CREAM, kind="body7")
+    cy = y + round(20 * k)
+    hh = round(165 * k)
+    rounded(c, (60, cy, W - 60, cy + hh), 40, fill=YELLOW, outline=CREAM, width=6, shadow=(0, 12))
+    draw_text(c, (W // 2, cy + round(50 * k)), "Pedidos hasta el 20 de diciembre en", font("body7", round(38 * k)),
+              fill=NAVY)
+    draw_text(c, (W // 2, cy + round(112 * k)), SITE, font("title", round(72 * k)), fill=NAVY)
+    contact(c, W // 2, cy + hh + round(62 * k), round(40 * k), CREAM)
+    color_bars(c, (0, H - 16, W, H))
+    save(c, V + (name or (("story" if story else "feed") + "_ultimos_7_cupos.png")))
+
+
+def reel_ultimos_cupos():
+    from kit import color_bars
+    W, H = R.W, R.H
+
+    def night(f, seed=0):
+        c = canvas(W, H, NAVY)
+        snow(c, seed=7 + (f // 6) % 3, n=150)
+        color_bars(c, (0, 0, W, 16))
+        color_bars(c, (0, H - 16, W, H))
+        return c
+
+    t1 = R.title_layer([("¿Todavía sin", CREAM), ("regalo de Navidad?", YELLOW)], 100)
+    rex = shadowed(sprite("trex_navidad", height=820), (12, 14), color=(6, 10, 26))
+
+    def s1(f):
+        c = night(f)
+        R.pop(c, t1, W // 2, 430, R.prog(f, 2, 16))
+        R.slide(c, rex, W // 2, 1250 - abs(np.sin(f / 8)) * 24, R.prog(f, 12, 16), dy=600)
+        return c
+
+    tv = R.TV(980)
+    screen = tv.render(tv.still(channel_screen("Martina", "07")))
+    t2 = R.title_layer([("Regálale", CREAM), ("su propio canal", YELLOW)], 104)
+    p2 = R.pill_layer("con su nombre", 64, CORAL)
+
+    def s2(f):
+        c = night(f)
+        R.pop(c, t2, W // 2, 380, R.prog(f, 0, 16))
+        R.slide(c, screen, W // 2, 1060, R.prog(f, 8, 16), dy=600)
+        R.pop(c, p2, W // 2, 1620, R.prog(f, 26, 14))
+        return c
+
+    t3 = R.title_layer([("¡Últimos", CREAM), (f"{XMAS_SLOTS} cupos!", YELLOW)], 150)
+    gifts = [shadowed(gift(220, col, CREAM if col == YELLOW else YELLOW), (0, 0)) for col in
+             [CORAL, TEAL, YELLOW, CORAL, TEAL, YELLOW, CORAL]]
+    pos = [(250, 980), (540, 980), (830, 980), (250, 1250), (540, 1250), (830, 1250), (540, 1520)]
+    t3b = R.text_layer("para tenerla antes del 24", 54, kind="body7", color=CREAM)
+
+    def s3(f):
+        c = night(f)
+        R.pop(c, t3, W // 2, 470, R.prog(f, 0, 16))
+        R.slide(c, t3b, W // 2, 730, R.prog(f, 10, 12), dy=40)
+        for i, (g, (x, y)) in enumerate(zip(gifts, pos)):
+            R.pop(c, g, x, y, R.prog(f, 16 + i * 6, 12))
+        return c
+
+    t4 = R.title_layer([("Pedidos hasta el", CREAM), ("20 de diciembre", YELLOW)], 100)
+    site = R.pill_layer(SITE, 66, CORAL)
+    wa = R.layer(lambda im: contact(im, W // 2, 60, 50, CREAM), h=140)
+    lg = logo(560)
+
+    def s4(f):
+        c = night(f)
+        R.pop(c, lg, W // 2, 560, R.prog(f, 0, 18))
+        R.pop(c, t4, W // 2, 1130, R.prog(f, 12, 14))
+        R.pop(c, site, W // 2, 1440, R.prog(f, 24, 14))
+        R.slide(c, wa, W // 2, 1600, R.prog(f, 32, 12), dy=40)
+        return c
+
+    return R.encode("reel_5_ultimos_7_cupos", [(90, s1), (110, s2), (130, s3), (150, s4)], music_start=30)
+
+
+def campaign_7():
+    ultimos_cupos(False)
+    ultimos_cupos(True)
+    ultimos_cupos(False, "flyer_ultimos_7_cupos_facebook.png")
+    reel_ultimos_cupos()
+
+
+if __name__ == "__main__" and "cupos7" in sys.argv:
+    campaign_7()
 
 if __name__ == "__main__" and "flyer" in sys.argv:
     flyer_navidad()
