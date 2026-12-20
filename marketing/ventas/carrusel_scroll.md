@@ -19,7 +19,7 @@ El problema no es la tele: es lo que no termina nunca.
 
 Guárdalo y compártelo con otra mamá o papá 💛
 
-#PuntaArenas #Magallanes #Crianza #CrianzaConsciente #TiempoDePantalla #MenosPantallas #AntiScroll #TeleDeAntes #MamásPuntaArenas #TRexBites
+#puntaarenas #magallanes #crianza #crianzaconsciente #tiempodepantalla #menospantallas #antiscroll #teledeantes #mamáspuntaarenas #trexbites
 
 ## Para la historia (al publicar el carrusel)
 

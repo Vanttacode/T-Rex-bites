@@ -3,8 +3,8 @@
 WhatsApp: **+56 9 3776 6334** · Link directo: https://wa.me/56937766334
 Todo presencial en **Punta Arenas**: retiro, instalación y entrega en la casa del cliente.
 
-Hashtags base (elige 5–8): #PuntaArenas #Magallanes #MamásPuntaArenas #CrianzaConsciente #MenosPantallas
-#AntiScroll #TeleDeAntes #Nostalgia90s #RegalosDeNavidad #NavidadPuntaArenas #TRexBites
+Hashtags base (elige 5–8): #puntaarenas #magallanes #mamáspuntaarenas #crianzaconsciente #menospantallas
+#antiscroll #teledeantes #nostalgia90s #regalosdenavidad #navidadpuntaarenas #trexbites
 
 ---
 
@@ -73,15 +73,15 @@ Programación personalizada: $79.990. Lo conversamos en persona y lo dejamos lis
 
 **reel_1_la_tele_de_antes.mp4**
 ¿Te acuerdas cuando la tele se terminaba? 📺🦖 Con T-Rex Bites tus hijos vuelven a ver tele como antes: canales con horario, comerciales que enseñan y fin de transmisiones a la hora de dormir. Punta Arenas · WhatsApp +56 9 3776 6334
-#AntiScroll #TeleDeAntes #PuntaArenas #CrianzaConsciente #Nostalgia90s
+#antiscroll #teledeantes #puntaarenas #crianzaconsciente #nostalgia90s
 
 **reel_2_como_funciona.mp4**
 Tu PC viejo → una tele para tus hijos, en 4 pasos 🦖 Retiramos, transformamos, instalamos y tú lo controlas desde el celular. Todo en persona en Punta Arenas.
-#PuntaArenas #Reciclaje #MenosPantallas #TRexBites
+#puntaarenas #reciclaje #menospantallas #trexbites
 
 **reel_3_navidad.mp4**
 Esta Navidad, regálale la tele de antes 🎄📺 Pedidos hasta el 20 de diciembre, cupos limitados. Instalación desde $29.990.
-#NavidadPuntaArenas #RegalosDeNavidad #PuntaArenas
+#navidadpuntaarenas #regalosdenavidad #puntaarenas
 
 ---
 

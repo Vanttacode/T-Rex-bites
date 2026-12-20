@@ -42,7 +42,7 @@ Quedan [X] cupos. Su propia tele, con su canal y su nombre, instalada en tu casa
 ¡Últimos 7 cupos para Navidad! 🎄🦖
 Regálale su propio canal, con su nombre. La instalamos en tu casa antes del 24.
 Pedidos hasta el 20 de diciembre · link en la bio.
-#PuntaArenas #Magallanes #RegalosDeNavidad #NavidadPuntaArenas #RegaloOriginal #MamásPuntaArenas #TRexBites
+#puntaarenas #magallanes #regalosdenavidad #navidadpuntaarenas #regalooriginal #mamáspuntaarenas #trexbites
 
 ## Estado de WhatsApp (con la historia o el reel)
 

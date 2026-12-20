@@ -136,11 +136,11 @@ Fotos sugeridas: `feed_ultima_semana_navidad.png`, `feed_la_manejan_ustedes.png`
 ## 5. Instagram (captions) y estados de WhatsApp
 
 **Captions (copiar con los hashtags):**
-1. `Recomienda y ganan los dos un canal extra 🎁 Cada amigo es un canal más. Link en la bio. #puntaarenas #magallanes #mamasdepuntaarenas #crianza #TRexBites`
-2. `Quedan 27 cupos de fundador 🦖 Los primeros 50 tienen las actualizaciones gratis de por vida. #puntaarenas #regalodenavidad #TRexBites`
-3. `Última semana para Navidad 🎄 Pedidos hasta el 20 de diciembre, la instalamos antes del 24. #navidad2026 #puntaarenas #TRexBites`
-4. `Vacaciones con horario ☀️ Ustedes ponen los horarios; la tele se despide sola. #vacaciones #puntaarenas #crianza #TRexBites`
-5. `Un canal nuevo cada semana 📺 T-REX BITES TV llega solo a todas las teles. #TRexBites #puntaarenas`
+1. `Recomienda y ganan los dos un canal extra 🎁 Cada amigo es un canal más. Link en la bio. #puntaarenas #magallanes #mamasdepuntaarenas #crianza #trexbites`
+2. `Quedan 27 cupos de fundador 🦖 Los primeros 50 tienen las actualizaciones gratis de por vida. #puntaarenas #regalodenavidad #trexbites`
+3. `Última semana para Navidad 🎄 Pedidos hasta el 20 de diciembre, la instalamos antes del 24. #navidad2026 #puntaarenas #trexbites`
+4. `Vacaciones con horario ☀️ Ustedes ponen los horarios; la tele se despide sola. #vacaciones #puntaarenas #crianza #trexbites`
+5. `Un canal nuevo cada semana 📺 T-REX BITES TV llega solo a todas las teles. #trexbites #puntaarenas`
 
 **Estados de WhatsApp** (usa las versiones `story_*.png` y el reel `reel_4_recomienda_canal_extra.mp4`):
 - Lun: `story_ultima_semana_navidad.png` + "Pedidos hasta el 20 🎄"

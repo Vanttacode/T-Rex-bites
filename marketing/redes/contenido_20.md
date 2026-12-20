@@ -1,7 +1,7 @@
 # 20 publicaciones y 20 historias · T-Rex Bites
 
 Imágenes en `salida/publicaciones/` (1080×1350) y `salida/historias_20/` (1080×1920).
-Hashtags sugeridos para todas: `#PuntaArenas #Magallanes #TRexBites #CrianzaConsciente #TiempoDePantalla #TeleDeAntes`
+Hashtags sugeridos para todas: `#puntaarenas #magallanes #trexbites #crianzaconsciente #tiempodepantalla #teledeantes`
 
 Ritmo sugerido: 1 publicación al día por 20 días y 1 a 3 historias diarias (las historias pueden repetirse).
 
