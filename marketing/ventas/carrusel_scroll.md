@@ -24,3 +24,20 @@ Guárdalo y compártelo con otra mamá o papá 💛
 ## Para la historia (al publicar el carrusel)
 
 Compartir la portada en historias con el sticker de encuesta: "¿Tu hijo hace scroll?" Sí / A veces / No.
+
+## Reel gancho (reel_6_scroll_cerebro.mp4, 25 s)
+
+Texto del reel:
+
+¿Qué le hace esto al cerebro de tu hijo? 🧠📱 Mira hasta el final 👇
+
+El scroll no tiene final y está diseñado para que sea difícil dejarlo. Cada video nuevo es un pequeño "premio" para un cerebro que todavía se está formando.
+
+📺 Con T-Rex Bites vuelves a la tele de antes: canales con horario, programas que terminan y una tele que se despide sola a la hora de dormir.
+
+👉 trexbites.vercel.app (link en la bio) · Instalada en tu casa en Punta Arenas
+💬 WhatsApp +56 9 3776 6334
+
+Compártelo con otra mamá o papá 💛
+
+#puntaarenas #magallanes #crianza #crianzaconsciente #tiempodepantalla #menospantallas #antiscroll #teledeantes #mamáspuntaarenas #trexbites

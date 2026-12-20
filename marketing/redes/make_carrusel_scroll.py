@@ -23,7 +23,7 @@ SITE = "trexbites.vercel.app"
 DARK = (6, 10, 26)
 
 
-def phone(h, glitch=False):
+def phone(h, glitch=False, offset=0.0):
     """A phone showing an endless feed."""
     w = round(h * 0.52)
     im = Image.new("RGBA", (w + 24, h + 28), (0, 0, 0, 0))
@@ -35,8 +35,8 @@ def phone(h, glitch=False):
     d.rounded_rectangle((sx0, sy0, sx1, sy1), w // 12, fill=(14, 16, 26))
     colors = [CORAL, TEAL, YELLOW, (120, 90, 200), (60, 160, 230)]
     card_h = round((sy1 - sy0) * 0.42)
-    y = sy0 - card_h * 0.35
-    i = 0
+    y = sy0 - card_h * 0.35 - (offset % 1) * card_h
+    i = int(offset)
     while y < sy1:
         top, bot = max(sy0 + 4, y), min(sy1 - 4, y + card_h - 14)
         if bot > top:
